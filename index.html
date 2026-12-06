@@ -26,6 +26,11 @@
     padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #d9c3a0; cursor: pointer; }
   footer button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
   footer button.aktif { background: var(--ahsap); color: #fff3dc; box-shadow: 0 2px 0 #1e140d; }
+  #krank { display: flex; gap: 12px; padding: 4px 14px 0; }
+  #krank button { font-size: 18px; font-weight: 600; padding: 14px 6px; background: var(--ahsap); color: #fff3dc; box-shadow: 0 3px 0 #1e140d; }
+  #krank button .ok { font-size: 24px; vertical-align: -3px; }
+  @keyframes nabiz { 0%, 100% { box-shadow: 0 3px 0 #1e140d, 0 0 0 0 rgba(255, 200, 70, .9); } 50% { box-shadow: 0 3px 0 #1e140d, 0 0 0 8px rgba(255, 200, 70, .0); } }
+  #krank button.vurgu { background: #c8963e; color: #2a1b10; animation: nabiz .8s infinite; }
   #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 86%;
     background: var(--ahsap); color: #fff3dc; padding: 10px 16px; border-radius: 14px; font-size: 14px;
     text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; }
@@ -58,6 +63,10 @@
   </header>
   <canvas id="tuval" aria-label="Oyun alanı"></canvas>
   <div id="bilgi" role="status"></div>
+  <div id="krank">
+    <button id="sol" aria-label="Krankı sola çevir"><span class="ok">↺</span> Sola çevir</button>
+    <button id="sag" aria-label="Krankı sağa çevir">Sağa çevir <span class="ok">↻</span></button>
+  </div>
   <footer>
     <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
     <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
@@ -90,11 +99,11 @@
   <div class="kutu">
     <h2>Nasıl oynanır?</h2>
     <div id="nasil">
-      <p>Her çarkın renkli bir ibresi, ortasında da aynı renkte bir hedef noktası var.</p>
-      <p><b>Dokun:</b> Çark döner. Gerçek dişlilerdeki gibi, ona bağlı <b>bütün</b> çarklar da birlikte döner ve her geçişte yön değişir.</p>
-      <p><b>Basılı tut:</b> Çark yerinden kalkar ve zincirden ayrılır. Kalkık çark dönmez ve hareketi iletmez. Tekrar dokununca yerine oturur.</p>
-      <p>Küçük çark bir dişte daha büyük açıyla döner. Kilit işaretli çarklar yerinden kaldırılamaz.</p>
-      <p>Bütün çarklar yerindeyken bütün ibreler hedefe gelirse mekanizma çalışır.</p>
+      <p>Her çarkın renkli bir ibresi, ortasında da aynı renkte bir hedef noktası var. Amaç bütün ibreleri hedefe getirmek.</p>
+      <p><b>Krank:</b> Kollu çark. Yalnızca onu çevirebilirsin; <b>Sola çevir / Sağa çevir</b> butonlarıyla ya da krankın sol/sağ yarısına dokunarak. Her seferinde 1 diş döner.</p>
+      <p>Gerçek dişliler gibi bağlı bütün çarklar birlikte döner, her geçişte yön değişir. Küçük çark bir dişte daha büyük açıyla döner.</p>
+      <p><b>Mandallı çark</b> (gri, oklu): Sadece ok yönünde döner. Ters yöne itilirse boşa kayar ve arkasındakileri döndürmez.</p>
+      <p><b>Eksik dişli çark:</b> Dişsiz kısmı komşusuna gelince onu döndürmez.</p>
     </div>
     <button class="birincil" id="nasilKapat">Anladım</button>
   </div>

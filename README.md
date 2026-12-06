@@ -4,11 +4,11 @@ Dişli çarklarla oynanan bir bulmaca oyunu. Her çarkın renkli ibresini, aynı
 
 ## Kurallar
 
-- **Dokun:** Çark 1 diş saat yönünde döner. Gerçek dişlilerdeki gibi ona dişleriyle bağlı **bütün** çarklar da birlikte döner ve her geçişte yön değişir.
-- **Basılı tut:** Çark yerinden kalkar ve zincirden ayrılır. Kalkık çark dönmez ve hareketi iletmez. Tekrar dokununca yerine oturur.
-- Diş sayısı az olan çark bir dişte daha büyük açıyla döner (6 dişli çark 60°, 12 dişli çark 30°).
-- Kilit işaretli çarklar yerinden kaldırılamaz.
-- Bütün çarklar yerindeyken bütün ibreler hedefe gelirse bölüm biter. Kaldırma ve indirme de hamle sayılır. En az hamleyle bitirirsen 3 yıldız alırsın.
+- **Krank:** Kollu çark. Oyuncu yalnızca onu çevirir: **Sola çevir / Sağa çevir** butonlarıyla ya da krankın sol/sağ yarısına dokunarak. Her hamle 1 diş.
+- Gerçek dişliler gibi bağlı bütün çarklar birlikte döner, her geçişte yön değişir. Küçük çark bir dişte daha büyük açıyla döner.
+- **Mandallı çark** (gri, oklu): Sadece ok yönünde döner. Ters yöne itilirse boşa kayar; kendisi durur ve arkasındaki çarkları döndürmez.
+- **Eksik dişli çark:** Bir bölümünde diş yoktur. Dişsiz kısım komşusuna denk gelince o iki çark birbirini döndürmez. Bu yüzden hamle sırası önemlidir.
+- Bütün ibreler hedefe gelince bölüm biter. En az hamleyle bitirirsen 3 yıldız alırsın.
 - **Sen çöz:** Oyun en kısa çözümü adım adım oynar. Ekrana dokunursan durur. Bu şekilde çözülen bölüme yıldız verilmez (🔑), ama sonraki bölümün kilidi açılır.
 
 ## Çalıştırma
@@ -28,14 +28,14 @@ GitHub Pages açılırsa telefondan da oynanabilir.
 
 ## Bölüm ekleme
 
-1. `tools/bolum-uret.js` içindeki `DUZENLER` listesine yeni düzen ekle (`t` diş sayısı, `p` bağlı olduğu çark, `a` açı).
+1. `tools/bolum-uret.js` içindeki `DUZENLER` listesine yeni düzen ekle (`t` diş sayısı, `p` bağlı olduğu çark, `a` açı, `krank`, `mandal: 1 / -1`, `eksik: [ilk diş, adet]`).
 2. `node tools/bolum-uret.js` çalıştır.
 
-Araç, üst üste binen çarkları yakalar. Hedeften geriye doğru tüm durumları tarar. Böylece her bölüm kesin çözülebilir ve en az hamle sayısı kesin olarak bilinir. 2. bölümden itibaren yalnızca çevirerek çözülemeyen başlangıçlar seçilir, yani kaldırmak gerekir.
+Araç, üst üste binen çarkları ve halka şeklinde bağlanmış çarkları yakalar. Bütün durumların hamle grafiğini çıkarıp hedeften geriye tarar. Böylece her bölüm kesin çözülebilir ve en az hamle sayısı kesin olarak bilinir. Mümkün olduğunda yön değiştirmeyi en çok gerektiren başlangıç seçilir.
 
 ## Yol haritası
 
-- [x] 1. aşama: Prototip. Gerçek dişli fiziği, kaldırma/indirme, animasyon, hamle sayacı, geri al, ipucu, sen çöz, 10 bölüm
+- [x] 1. aşama: Prototip. Krank, mandallı ve eksik dişli çarklar, animasyon, hamle sayacı, geri al, ipucu, sen çöz, 10 bölüm
 - [ ] 2. aşama: Otomatik bölüm üretici ile 50+ bölüm, paslı çark, kayış
 - [ ] 3. aşama: Ses ve görsel cila, ayarlar, gece modu
 - [ ] 4. aşama: Capacitor ile Android, ikon, imzalı AAB, Play Store kapalı testi

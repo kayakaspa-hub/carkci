@@ -3,10 +3,9 @@
   var E = window.CarkEngine;
   var BOLUMLER = window.CARKCI_BOLUMLER;
   var RENKLER = ['#d8572a', '#1f9e89', '#7b61c9', '#d4537e', '#2f7fd1', '#b8901a'];
-  var KAYIT_ANAHTARI = 'carkci-ilerleme-v2';
-  var ANIM_MS = 260;
-  var BASILI_TUT_MS = 380;
-  var SEN_COZ_ARALIK = 750;
+  var KAYIT_ANAHTARI = 'carkci-ilerleme-v3';
+  var ANIM_MS = 230;
+  var SEN_COZ_ARALIK = 650;
 
   var tuval = document.getElementById('tuval');
   var ctx = tuval.getContext('2d');
@@ -24,46 +23,54 @@
   var kayit = kayitOku();
 
   // ---------- Oyun durumu ----------
-  var no, bolum, yapi, durum, hedef, gecmis, hamle, bitti;
-  var gorsel, animBas, animBit, animZaman;      // dönme animasyonu (diş birimi, sürekli)
-  var kalkma;                                   // 0 = inik, 1 = kalkık (görsel, yumuşak geçiş)
-  var vurgu = null;                             // { g, tur, zaman } ipucu / sen çöz vurgusu
-  var sarsCark = -1, sarsZaman = 0;
-  var senCoz = null;                            // { yol, adim, zamanlayici }
-  var cozduruldu = false;
+  var no, bolum, yapi, durum, hedef, gecmis, hamle, bitti, cozduruldu;
+  var gorsel, animBas, animBit, animZaman;
+  var kayanlar = [], kaymaZaman = 0;   // mandalı boşa kayan çarklar (görsel titreme)
+  var senCoz = null;
+
+  // Yeni öğeler ilk göründüğünde bir kez anlatılır
+  var TANITIM = [
+    { anahtar: 'mandal', kosul: function (b) { return b.carklar.some(function (c) { return c.mandal; }); },
+      metin: 'Yeni: mandallı çark. Sadece üstündeki ok yönünde döner. Ters yöne itilirse boşa kayar; arkasındaki çarkları da döndürmez.' },
+    { anahtar: 'eksik', kosul: function (b) { return b.carklar.some(function (c) { return c.eksik; }); },
+      metin: 'Yeni: eksik dişli çark. Dişsiz kısmı komşusuna gelince onu döndürmez. Hamle sırası önemli!' }
+  ];
 
   function bolumYukle(n) {
     senCozDurdur();
     no = Math.max(0, Math.min(n, BOLUMLER.length - 1));
     bolum = BOLUMLER[no];
     yapi = E.kur(bolum);
-    durum = { p: bolum.baslangic.slice(), k: bolum.baslangic.map(function () { return false; }) };
+    durum = bolum.baslangic.slice();
     hedef = bolum.hedef.slice();
     gecmis = []; hamle = 0; bitti = false; cozduruldu = false;
-    gorsel = durum.p.slice(); animBas = gorsel.slice(); animBit = gorsel.slice(); animZaman = 0;
-    kalkma = durum.p.map(function () { return 0; });
-    vurgu = null; sarsCark = -1;
+    gorsel = durum.slice(); animBas = gorsel.slice(); animBit = gorsel.slice(); animZaman = 0;
+    kayanlar = [];
     kayit.son = no; kayitYaz();
     $('seviyeNo').textContent = no + 1;
     $('seviyeAd').textContent = bolum.ad;
     $('par').textContent = bolum.par;
     gostergeGuncelle();
     boyutla();
-    if (no === 0 && !kayit.nasilGoruldu) { kayit.nasilGoruldu = true; kayitYaz(); perdeAc('nasilPerde'); }
-    if (no === 1 && !kayit.kaldirmaGoruldu) {
-      kayit.kaldirmaGoruldu = true; kayitYaz();
-      setTimeout(function () { ipucuMetni('Yeni: bir çarka basılı tut, zincirden ayrılsın. Ayrılan çark dönmez.'); }, 400);
+    if (no === 0 && !kayit.nasilGoruldu) { kayit.nasilGoruldu = true; kayitYaz(); perdeAc('nasilPerde'); return; }
+    for (var i = 0; i < TANITIM.length; i++) {
+      var t = TANITIM[i];
+      if (!kayit['tanit_' + t.anahtar] && t.kosul(bolum)) {
+        kayit['tanit_' + t.anahtar] = true; kayitYaz();
+        bilgi(t.metin, 6000);
+        break;
+      }
     }
   }
 
   function gostergeGuncelle() { $('hamle').textContent = hamle; }
 
-  var ipucuZamanlayici = null;
-  function ipucuMetni(metin) {
+  var bilgiZamanlayici = null;
+  function bilgi(metin, sure) {
     var el = $('bilgi');
     el.textContent = metin; el.classList.add('acik');
-    clearTimeout(ipucuZamanlayici);
-    ipucuZamanlayici = setTimeout(function () { el.classList.remove('acik'); }, 3500);
+    clearTimeout(bilgiZamanlayici);
+    bilgiZamanlayici = setTimeout(function () { el.classList.remove('acik'); }, sure || 3500);
   }
 
   // ---------- Çizim ölçeği ----------
@@ -75,11 +82,11 @@
     if (!yapi) return;
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     yapi.carklar.forEach(function (c) {
-      var r = c.r + E.MODUL * 1.6;
+      var r = c.r * (c.krank ? 1.25 : 1) + E.MODUL * 1.6;
       minX = Math.min(minX, c.x - r); maxX = Math.max(maxX, c.x + r);
       minY = Math.min(minY, c.y - r); maxY = Math.max(maxY, c.y + r);
     });
-    var pay = 30;
+    var pay = 26;
     olcek = Math.min((w - pay * 2) / (maxX - minX), (h - pay * 2) / (maxY - minY), 3.2);
     ox = w / 2 - ((minX + maxX) / 2) * olcek;
     oy = h / 2 - ((minY + maxY) / 2) * olcek;
@@ -87,10 +94,10 @@
   window.addEventListener('resize', boyutla);
 
   // ---------- Çark çizimi ----------
-  function disliYol(r, t, dis) {
-    var p = new Path2D(), adim = (Math.PI * 2) / t;
+  function disliYol(c, r, dis) {
+    var p = new Path2D(), t = c.t, adim = (Math.PI * 2) / t;
     for (var i = 0; i < t; i++) {
-      var a = i * adim, ic = r - dis * 0.9, dis2 = r + dis;
+      var a = i * adim, ic = r - dis * 0.9, dis2 = E.disVar(c, i) ? r + dis : ic;
       var nk = [[ic, a - adim * 0.5], [ic, a - adim * 0.28], [dis2, a - adim * 0.16], [dis2, a + adim * 0.16], [ic, a + adim * 0.28]];
       for (var k = 0; k < nk.length; k++) {
         var x = Math.cos(nk[k][1]) * nk[k][0], y = Math.sin(nk[k][1]) * nk[k][0];
@@ -101,47 +108,43 @@
     return p;
   }
 
+  function okCiz(r, yon, renk) {
+    // Mandal yönünü gösteren kavisli ok (çarkla dönmez)
+    var R = r * 0.34, bas = -Math.PI * 0.85, son = -Math.PI * 0.15;
+    if (yon < 0) { var tmp = bas; bas = son; son = tmp; }
+    ctx.beginPath(); ctx.arc(0, 0, R, Math.min(bas, son), Math.max(bas, son));
+    ctx.strokeStyle = renk; ctx.lineWidth = Math.max(2.5, r * 0.07); ctx.lineCap = 'round'; ctx.stroke();
+    var ux = Math.cos(son) * R, uy = Math.sin(son) * R;
+    var tan = son + (yon > 0 ? Math.PI / 2 : -Math.PI / 2);
+    var b = Math.max(6, r * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(ux + Math.cos(tan) * b * 0.6, uy + Math.sin(tan) * b * 0.6);
+    ctx.lineTo(ux + Math.cos(tan + 2.5) * b * 0.6, uy + Math.sin(tan + 2.5) * b * 0.6);
+    ctx.lineTo(ux + Math.cos(tan - 2.5) * b * 0.6, uy + Math.sin(tan - 2.5) * b * 0.6);
+    ctx.closePath(); ctx.fillStyle = renk; ctx.fill();
+  }
+
   function carkCiz(c, simdi) {
     var renk = RENKLER[c.i % RENKLER.length];
     var r = c.r * olcek, dis = E.MODUL * 1.1 * olcek;
     var aci = (gorsel[c.i] / c.t) * Math.PI * 2;
-    var faz = (c.i % 2) * (Math.PI / c.t);
     var x = ox + c.x * olcek, y = oy + c.y * olcek;
-    var kk = kalkma[c.i];
-    if (c.i === sarsCark && simdi - sarsZaman < 350) {
-      x += Math.sin((simdi - sarsZaman) / 25) * 4 * (1 - (simdi - sarsZaman) / 350);
-    }
-    var hizali = durum.p[c.i] === hedef[c.i];
+    var kayma = kayanlar.indexOf(c.i) >= 0 ? Math.max(0, 1 - (simdi - kaymaZaman) / 300) : 0;
+    var hizali = durum[c.i] === hedef[c.i];
 
     ctx.save();
     ctx.translate(x, y);
 
-    // Kalkık çarkın gölgesi ve mil
-    if (kk > 0.01) {
-      ctx.beginPath(); ctx.arc(4 * kk, 10 * kk, r + dis, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(59, 42, 30,' + (0.22 * kk) + ')'; ctx.fill();
-      ctx.translate(-3 * kk, -9 * kk);
-      ctx.scale(1 + 0.06 * kk, 1 + 0.06 * kk);
-    }
-
-    // Vurgu (ipucu / sen çöz)
-    if (vurgu && vurgu.g === c.i && simdi - vurgu.zaman < 2200) {
-      var nab = 0.5 + 0.5 * Math.sin((simdi - vurgu.zaman) / 120);
-      ctx.beginPath(); ctx.arc(0, 0, r + dis * 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = vurgu.tur === 'cevir' ? 'rgba(255, 200, 70,' + (0.25 + nab * 0.35) + ')' : 'rgba(80, 160, 255,' + (0.2 + nab * 0.3) + ')';
-      ctx.fill();
-    }
-
     ctx.save();
-    ctx.rotate(aci + faz);
-    var govde = c.sabit ? '#8d8a84' : (kk > 0.5 ? '#ddb06a' : '#c8963e');
-    var koyu = c.sabit ? '#5e5b56' : '#8a5f1f';
+    ctx.rotate(aci + c.faz + Math.sin(kayma * 30) * 0.06 * kayma);
+    var govde = c.krank ? '#b9783a' : c.mandal ? '#a9a39a' : '#c8963e';
+    var koyu = c.krank ? '#6e3f17' : c.mandal ? '#5e5b56' : '#8a5f1f';
     ctx.fillStyle = govde; ctx.strokeStyle = koyu; ctx.lineWidth = Math.max(1, olcek * 0.8);
-    var yol = disliYol(r, c.t, dis);
+    var yol = disliYol(c, r, dis);
     ctx.fill(yol); ctx.stroke(yol);
     ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
     ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
-    if (c.t >= 8) {
+    if (c.t >= 8 && !c.mandal) {
       var delik = c.t >= 12 ? 5 : 4;
       for (var k = 0; k < delik; k++) {
         var da = (k / delik) * Math.PI * 2 + Math.PI / delik;
@@ -151,13 +154,16 @@
     }
     ctx.restore();
 
-    // Hedef nokta (sabit)
+    // Hedef nokta
     var ha = (hedef[c.i] / c.t) * Math.PI * 2 - Math.PI / 2;
     var hx = Math.cos(ha) * r * 0.66, hy = Math.sin(ha) * r * 0.66, hr = Math.max(4, r * 0.11);
     ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2);
     ctx.lineWidth = Math.max(2, r * 0.045); ctx.strokeStyle = renk;
     ctx.fillStyle = hizali ? renk : '#fff8ea';
     ctx.fill(); ctx.stroke();
+
+    // Mandal oku
+    if (c.mandal) okCiz(r, c.mandal, '#3b2a1e');
 
     // İbre
     var ia = aci - Math.PI / 2;
@@ -167,28 +173,20 @@
     ctx.beginPath(); ctx.arc(Math.cos(ia) * r * 0.8, Math.sin(ia) * r * 0.8, Math.max(3, r * 0.07), 0, Math.PI * 2);
     ctx.fillStyle = renk; ctx.fill();
 
-    // Göbek
-    ctx.beginPath(); ctx.arc(0, 0, Math.max(6, r * 0.16), 0, Math.PI * 2);
-    ctx.fillStyle = c.sabit ? '#4a4844' : '#6b4a32'; ctx.fill();
-    if (c.sabit) {
-      var s = Math.max(5, r * 0.1);
-      ctx.fillStyle = '#f3e6cf';
-      ctx.fillRect(-s * 0.7, -s * 0.2, s * 1.4, s * 1.1);
-      ctx.beginPath(); ctx.arc(0, -s * 0.2, s * 0.5, Math.PI, 0);
-      ctx.strokeStyle = '#f3e6cf'; ctx.lineWidth = Math.max(1.5, s * 0.25); ctx.stroke();
+    // Krank kolu (ibrenin tersi yönünde, çarkın dışına uzanır)
+    if (c.krank) {
+      var ka = ia + Math.PI, L = r * 1.18;
+      var kx = Math.cos(ka) * L, ky = Math.sin(ka) * L;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(kx, ky);
+      ctx.strokeStyle = '#4a2c12'; ctx.lineWidth = Math.max(5, r * 0.13); ctx.stroke();
+      ctx.beginPath(); ctx.arc(kx, ky, Math.max(7, r * 0.17), 0, Math.PI * 2);
+      ctx.fillStyle = '#7a1f1f'; ctx.fill();
+      ctx.strokeStyle = '#4a2c12'; ctx.lineWidth = 2; ctx.stroke();
     }
 
-    // Vurgu etiketi
-    if (vurgu && vurgu.g === c.i && simdi - vurgu.zaman < 2200) {
-      var etiket = vurgu.tur === 'cevir' ? 'Dokun: çevir' : vurgu.tur === 'kaldir' ? 'Basılı tut: kaldır' : 'Dokun: indir';
-      ctx.font = '600 13px system-ui, sans-serif';
-      var w = ctx.measureText(etiket).width + 16;
-      var ey = -r - dis - 26;
-      ctx.fillStyle = '#3b2a1e';
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-w / 2, ey, w, 22, 11) : ctx.rect(-w / 2, ey, w, 22); ctx.fill();
-      ctx.fillStyle = '#fff3dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(etiket, 0, ey + 11);
-    }
+    // Göbek
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(6, r * 0.14), 0, Math.PI * 2);
+    ctx.fillStyle = c.krank ? '#4a2c12' : '#6b4a32'; ctx.fill();
     ctx.restore();
   }
 
@@ -206,13 +204,9 @@
       gorsel = animBit.slice();
       if (animZaman) { animZaman = 0; kazanmaKontrol(); }
     }
-    for (var i = 0; i < kalkma.length; i++) {
-      var hedefK = durum.k[i] ? 1 : 0;
-      kalkma[i] += (hedefK - kalkma[i]) * 0.25;
-    }
-    // Önce inik çarklar, sonra kalkıklar (üstte görünsünler)
-    var sira = yapi.carklar.slice().sort(function (a, b) { return kalkma[a.i] - kalkma[b.i]; });
-    sira.forEach(function (c) { carkCiz(c, simdi); });
+    // Krank en son çizilir ki kolu üstte kalsın
+    yapi.carklar.forEach(function (c) { if (!c.krank) carkCiz(c, simdi); });
+    carkCiz(yapi.carklar[yapi.krank], simdi);
   }
 
   function dongu(simdi) { ciz(simdi); requestAnimationFrame(dongu); }
@@ -234,40 +228,32 @@
     o.start(ses.currentTime + bas); o.stop(ses.currentTime + bas + sure + 0.05);
   }
   function tikSesi() { nota(1800, 0, 0.04, 0.12, 'square'); nota(900, 0.05, 0.05, 0.08, 'square'); }
-  function kaldirSesi() { nota(520, 0, 0.12, 0.12, 'triangle'); nota(780, 0.06, 0.12, 0.1, 'triangle'); }
-  function indirSesi() { nota(780, 0, 0.1, 0.1, 'triangle'); nota(390, 0.05, 0.14, 0.14, 'triangle'); }
-  function hataSesi() { nota(140, 0, 0.15, 0.2, 'triangle'); }
+  function mandalSesi() { nota(2600, 0.02, 0.02, 0.06, 'square'); nota(2600, 0.09, 0.02, 0.06, 'square'); }
   function muzikKutusu() {
     [784, 659, 784, 1047, 988, 784, 880, 1175].forEach(function (f, i) { nota(f, i * 0.16, 0.9, 0.18); nota(f * 2, i * 0.16, 0.4, 0.04); });
   }
   function titret(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
   // ---------- Hamle ----------
-  function sars(g) { sarsCark = g; sarsZaman = performance.now(); hataSesi(); titret(30); }
-
-  function hamleYap(h, kayitla) {
-    if (bitti) return false;
-    var yeni = E.uygula(yapi, durum, h);
-    if (!yeni) {
-      sars(h.g);
-      if (h.tur === 'cevir') ipucuMetni('Dişliler sıkıştı: bu zincir dönemez.');
-      else if (yapi.carklar[h.g].sabit) ipucuMetni('Kilitli çark yerinden kaldırılamaz.');
-      return false;
-    }
-    if (kayitla !== false) gecmis.push({ p: durum.p.slice(), k: durum.k.slice() });
-    if (h.tur === 'cevir') {
-      var v = E.donusVektoru(yapi, durum.k, h.g);
-      animBas = gorsel.slice();
-      animBit = animBit.map(function (b, i) { return b + v[i]; });
-      animZaman = performance.now();
-      tikSesi(); titret(10);
-    } else if (h.tur === 'kaldir') { kaldirSesi(); titret(15); }
-    else { indirSesi(); titret(15); }
-    durum = yeni;
+  function cevir(yon, kayitla) {
+    if (bitti) return;
+    var v = E.donusVektoru(yapi, durum, yon);
+    // Boşa kayan mandallar: komşusu döndü, temas var ama kendisi durdu
+    kayanlar = [];
+    yapi.carklar.forEach(function (c) {
+      if (!c.mandal || v[c.i] !== 0) return;
+      var itildi = yapi.komsu[c.i].some(function (k) { return v[k] !== 0 && E.temas(yapi, durum, k, c.i); });
+      if (itildi) kayanlar.push(c.i);
+    });
+    kaymaZaman = performance.now();
+    if (kayitla !== false) gecmis.push(durum.slice());
+    durum = E.uygula(yapi, durum, yon);
+    animBas = gorsel.slice();
+    animBit = animBit.map(function (b, i) { return b + v[i]; });
+    animZaman = performance.now();
     hamle++; gostergeGuncelle();
-    if (vurgu && vurgu.g === h.g) vurgu = null;
-    if (h.tur !== 'cevir') setTimeout(kazanmaKontrol, 200);
-    return true;
+    tikSesi(); if (kayanlar.length) mandalSesi(); titret(10);
+    butonVurgu(null);
   }
 
   function kazanmaKontrol() {
@@ -299,53 +285,39 @@
     }, 900);
   }
 
-  // ---------- Dokunma: kısa dokun = çevir / indir, basılı tut = kaldır ----------
-  function carkBul(px, py) {
-    var en = -1, enD = Infinity;
-    yapi.carklar.forEach(function (c) {
-      var kx = ox + c.x * olcek - 3 * kalkma[c.i], ky = oy + c.y * olcek - 9 * kalkma[c.i];
-      var d = Math.hypot(px - kx, py - ky);
-      // Kalkık çark üstte durduğu için önceliklidir
-      var oncelik = d - kalkma[c.i] * 1000;
-      if (d <= (c.r + E.MODUL) * olcek && oncelik < enD) { en = c.i; enD = oncelik; }
-    });
-    return en;
+  function butonVurgu(yon) {
+    $('sol').classList.toggle('vurgu', yon === -1);
+    $('sag').classList.toggle('vurgu', yon === 1);
   }
 
-  var basma = null;
+  // ---------- Kontroller ----------
+  function oyuncuCevir(yon) {
+    sesBaslat();
+    if (senCoz) { senCozDurdur(); }
+    cevir(yon);
+  }
+  $('sol').onclick = function () { oyuncuCevir(-1); };
+  $('sag').onclick = function () { oyuncuCevir(1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') oyuncuCevir(-1);
+    else if (e.key === 'ArrowRight') oyuncuCevir(1);
+  });
+  // Krank çarkına dokunmak da çevirir: sağ yarısı sağa, sol yarısı sola
   tuval.addEventListener('pointerdown', function (ev) {
     sesBaslat();
-    if (senCoz) { senCozDurdur(); ipucuMetni('Sen çöz durdu, sıra sende.'); return; }
-    if (bitti) return;
-    var k = tuval.getBoundingClientRect();
-    var g = carkBul(ev.clientX - k.left, ev.clientY - k.top);
-    if (g < 0) return;
-    basma = { g: g, uzun: false, id: ev.pointerId };
-    basma.zamanlayici = setTimeout(function () {
-      if (!basma || basma.g !== g) return;
-      basma.uzun = true;
-      if (!durum.k[g]) hamleYap({ g: g, tur: 'kaldir' });
-    }, BASILI_TUT_MS);
+    if (senCoz) { senCozDurdur(); bilgi('Sen çöz durdu, sıra sende.'); return; }
+    var k = tuval.getBoundingClientRect(), px = ev.clientX - k.left, py = ev.clientY - k.top;
+    var c = yapi.carklar[yapi.krank], cx = ox + c.x * olcek, cy = oy + c.y * olcek;
+    if (Math.hypot(px - cx, py - cy) <= c.r * olcek * 1.3) cevir(px >= cx ? 1 : -1);
   });
-  function birak() {
-    if (!basma) return;
-    clearTimeout(basma.zamanlayici);
-    var b = basma; basma = null;
-    if (b.uzun) return;
-    hamleYap({ g: b.g, tur: durum.k[b.g] ? 'indir' : 'cevir' });
-  }
-  tuval.addEventListener('pointerup', birak);
-  tuval.addEventListener('pointercancel', function () { if (basma) clearTimeout(basma.zamanlayici); basma = null; });
-  tuval.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  // ---------- Butonlar ----------
   $('geriAl').onclick = function () {
     senCozDurdur();
     if (bitti || !gecmis.length) return;
     var onceki = gecmis.pop();
     animBas = gorsel.slice();
     animBit = animBit.map(function (b, i) {
-      var t = yapi.carklar[i].t, fark = ((onceki.p[i] - durum.p[i]) % t + t) % t;
+      var t = yapi.carklar[i].t, fark = ((onceki[i] - durum[i]) % t + t) % t;
       if (fark > t / 2) fark -= t;
       return b + fark;
     });
@@ -358,9 +330,10 @@
     if (bitti) return;
     var s = E.coz(yapi, durum, hedef);
     if (!s.yol.length) return;
-    vurgu = { g: s.yol[0].g, tur: s.yol[0].tur, zaman: performance.now() };
+    butonVurgu(s.yol[0]);
   };
   $('senCoz').onclick = function () {
+    sesBaslat();
     if (bitti) return;
     if (senCoz) { senCozDurdur(); return; }
     var s = E.coz(yapi, durum, hedef);
@@ -373,19 +346,20 @@
   function senCozAdim() {
     if (!senCoz) return;
     if (senCoz.adim >= senCoz.yol.length) { senCozDurdur(); return; }
-    var h = senCoz.yol[senCoz.adim];
-    vurgu = { g: h.g, tur: h.tur, zaman: performance.now() };
+    var y = senCoz.yol[senCoz.adim];
+    butonVurgu(y);
     senCoz.zamanlayici = setTimeout(function () {
       if (!senCoz) return;
-      hamleYap(h);
+      cevir(y);
       senCoz.adim++;
-      senCoz.zamanlayici = setTimeout(senCozAdim, SEN_COZ_ARALIK - 400);
-    }, 400);
+      senCoz.zamanlayici = setTimeout(senCozAdim, SEN_COZ_ARALIK - 300);
+    }, 300);
   }
   function senCozDurdur() {
     if (senCoz) clearTimeout(senCoz.zamanlayici);
     senCoz = null;
     var b = $('senCoz'); if (b) b.classList.remove('aktif');
+    butonVurgu(null);
   }
 
   $('bolumler').onclick = function () { senCozDurdur(); izgaraKur(); perdeAc('bolumPerde'); };
@@ -416,7 +390,7 @@
 
   // Otomatik testler için salt okunur durum bilgisi
   window.CarkciDurum = function () {
-    return { no: no, ox: ox, oy: oy, olcek: olcek, carklar: yapi.carklar, durum: { p: durum.p.slice(), k: durum.k.slice() }, hedef: hedef.slice(), hamle: hamle, bitti: bitti, senCoz: !!senCoz };
+    return { no: no, durum: durum.slice(), hedef: hedef.slice(), hamle: hamle, bitti: bitti, senCoz: !!senCoz, ox: ox, oy: oy, olcek: olcek, carklar: yapi.carklar, krank: yapi.krank };
   };
 
   bolumYukle(Math.min(kayit.son || 0, kayit.acik));
