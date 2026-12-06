@@ -1,8 +1,8 @@
 // Bu dosya tools/bolum-uret.js tarafından üretilir. Elle düzenlemeyin.
 window.CARKCI_BOLUMLER = [
  {
-  "ad": "İlk tık",
-  "par": 1,
+  "ad": "İlk tur",
+  "par": 2,
   "carklar": [
    {
     "t": 12
@@ -14,17 +14,17 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   6,
-   0
+   4,
+   7
   ],
   "hedef": [
-   5,
-   1
+   2,
+   9
   ]
  },
  {
-  "ad": "Küçük ve büyük",
-  "par": 2,
+  "ad": "Ayır ve çevir",
+  "par": 4,
   "carklar": [
    {
     "t": 12
@@ -36,17 +36,17 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   5,
-   3
+   4,
+   6
   ],
   "hedef": [
    3,
-   5
+   0
   ]
  },
  {
   "ad": "Üçlü zincir",
-  "par": 3,
+  "par": 5,
   "carklar": [
    {
     "t": 10
@@ -63,19 +63,19 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
+   0,
    6,
-   1,
-   9
+   6
   ],
   "hedef": [
-   4,
-   2,
+   3,
+   3,
    8
   ]
  },
  {
   "ad": "Dirsek",
-  "par": 3,
+  "par": 6,
   "carklar": [
    {
     "t": 12
@@ -92,19 +92,19 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   4,
-   2,
-   5
+   3,
+   5,
+   7
   ],
   "hedef": [
-   6,
    5,
-   6
+   4,
+   0
   ]
  },
  {
   "ad": "Dörtgen",
-  "par": 4,
+  "par": 7,
   "carklar": [
    {
     "t": 10
@@ -126,21 +126,21 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   1,
-   4,
-   9,
-   1
-  ],
-  "hedef": [
+   7,
    0,
    3,
-   8,
-   0
+   5
+  ],
+  "hedef": [
+   5,
+   7,
+   2,
+   6
   ]
  },
  {
   "ad": "Yıldız",
-  "par": 5,
+  "par": 8,
   "carklar": [
    {
     "t": 12
@@ -162,21 +162,21 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   11,
-   4,
-   0,
-   4
+   3,
+   5,
+   2,
+   3
   ],
   "hedef": [
-   0,
-   2,
-   5,
-   2
+   7,
+   1,
+   3,
+   7
   ]
  },
  {
   "ad": "Kelebek",
-  "par": 6,
+  "par": 9,
   "carklar": [
    {
     "t": 10
@@ -203,23 +203,23 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   3,
+   9,
    0,
-   3,
-   3,
-   3
+   4,
+   2,
+   0
   ],
   "hedef": [
+   6,
+   4,
+   5,
    0,
-   1,
-   2,
-   2,
-   4
+   1
   ]
  },
  {
-  "ad": "Kilitli köprü",
-  "par": 6,
+  "ad": "Sabit köprü",
+  "par": 9,
   "carklar": [
    {
     "t": 12
@@ -228,7 +228,7 @@ window.CARKCI_BOLUMLER = [
     "t": 8,
     "p": 0,
     "a": 0,
-    "kilit": true
+    "sabit": true
    },
    {
     "t": 12,
@@ -247,90 +247,83 @@ window.CARKCI_BOLUMLER = [
    }
   ],
   "baslangic": [
-   5,
+   9,
    3,
-   6,
-   3,
-   5
+   0,
+   0,
+   1
   ],
   "hedef": [
+   8,
    6,
-   0,
-   5,
-   2,
-   0
+   10,
+   1,
+   5
   ]
  },
  {
   "ad": "Haç",
-  "par": 7,
+  "par": 10,
   "carklar": [
    {
-    "t": 12
+    "t": 10
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": -90
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": 0
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": 90
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": 180
-   },
-   {
-    "t": 6,
-    "p": 2,
-    "a": -45
    }
   ],
   "baslangic": [
-   7,
+   1,
+   2,
    4,
-   6,
-   4,
-   4,
+   1,
    1
   ],
   "hedef": [
-   3,
-   5,
-   3,
-   6,
-   5,
+   7,
+   0,
+   0,
+   2,
    4
   ]
  },
  {
   "ad": "Saat kulesi",
-  "par": 8,
+  "par": 11,
   "carklar": [
    {
     "t": 12,
-    "kilit": true
+    "sabit": true
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": -90
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": 30
    },
    {
-    "t": 8,
+    "t": 6,
     "p": 0,
     "a": 150
    },
@@ -338,28 +331,21 @@ window.CARKCI_BOLUMLER = [
     "t": 6,
     "p": 1,
     "a": -90
-   },
-   {
-    "t": 6,
-    "p": 2,
-    "a": 30
    }
   ],
   "baslangic": [
-   7,
-   1,
-   7,
-   2,
-   1,
-   1
+   9,
+   3,
+   4,
+   0,
+   3
   ],
   "hedef": [
-   5,
-   7,
-   4,
-   3,
-   3,
-   4
+   10,
+   2,
+   1,
+   2,
+   2
   ]
  }
 ];

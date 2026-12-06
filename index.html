@@ -21,9 +21,15 @@
   #seviyeAd { font-size: 14px; color: var(--yazi-soluk); text-align: center; margin-top: 2px; }
   .orta { text-align: center; }
   #tuval { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
-  footer { display: flex; justify-content: space-around; gap: 10px; padding: 10px 14px 18px; }
+  footer { display: flex; justify-content: space-around; gap: 7px; padding: 10px 10px 18px; }
   button { font: inherit; border: none; border-radius: 14px; background: var(--kart); color: var(--yazi);
     padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #d9c3a0; cursor: pointer; }
+  footer button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
+  footer button.aktif { background: var(--ahsap); color: #fff3dc; box-shadow: 0 2px 0 #1e140d; }
+  #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 86%;
+    background: var(--ahsap); color: #fff3dc; padding: 10px 16px; border-radius: 14px; font-size: 14px;
+    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; }
+  #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
   button:active { transform: translateY(2px); box-shadow: none; }
   button .ikon { display: block; font-size: 20px; line-height: 1.2; }
   .perde { position: fixed; inset: 0; background: rgba(59, 42, 30, .55); display: none;
@@ -51,10 +57,12 @@
     <div style="text-align:right"><div class="etiket">En az</div><div class="deger" id="par">1</div></div>
   </header>
   <canvas id="tuval" aria-label="Oyun alanı"></canvas>
+  <div id="bilgi" role="status"></div>
   <footer>
     <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
     <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
     <button id="ipucu"><span class="ikon">✦</span>İpucu</button>
+    <button id="senCoz"><span class="ikon">▶</span>Sen çöz</button>
     <button id="bolumler"><span class="ikon">▦</span>Bölümler</button>
   </footer>
 </div>
@@ -82,10 +90,11 @@
   <div class="kutu">
     <h2>Nasıl oynanır?</h2>
     <div id="nasil">
-      <p>Her çarkın üzerinde renkli bir ibre, ortasında da aynı renkte bir hedef nokta var.</p>
-      <p>Bir çarka dokununca çark <b>bir diş</b> saat yönünde döner. Ona geçmiş komşu çarklar da bir diş <b>ters yöne</b> döner.</p>
-      <p>Küçük çarklar bir dişte daha büyük açıyla döner. Kilit işaretli çarklara dokunulamaz, onları yalnızca komşuları çevirebilir.</p>
-      <p>Bütün ibreler hedef noktalara gelince mekanizma çalışır.</p>
+      <p>Her çarkın renkli bir ibresi, ortasında da aynı renkte bir hedef noktası var.</p>
+      <p><b>Dokun:</b> Çark döner. Gerçek dişlilerdeki gibi, ona bağlı <b>bütün</b> çarklar da birlikte döner ve her geçişte yön değişir.</p>
+      <p><b>Basılı tut:</b> Çark yerinden kalkar ve zincirden ayrılır. Kalkık çark dönmez ve hareketi iletmez. Tekrar dokununca yerine oturur.</p>
+      <p>Küçük çark bir dişte daha büyük açıyla döner. Kilit işaretli çarklar yerinden kaldırılamaz.</p>
+      <p>Bütün çarklar yerindeyken bütün ibreler hedefe gelirse mekanizma çalışır.</p>
     </div>
     <button class="birincil" id="nasilKapat">Anladım</button>
   </div>
