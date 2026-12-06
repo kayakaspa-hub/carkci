@@ -1,16 +1,16 @@
 (function () {
   'use strict';
-  var H = window.HalkaMotor;
-  var BOLUMLER = window.HALKA_BOLUMLER;
-  var RENKLER = ['#ef5350', '#42a5f5', '#66bb6a', '#ffb300', '#ab47bc', '#ff7043', '#26c6da'];
-  var KAYIT_ANAHTARI = 'halka-ilerleme-v1';
-  var ACIKLIK = 46 * Math.PI / 180;      // açıklığın genişliği
-  var ADIM_MS = 70;                      // dönerken bir adımın süresi
-  var DUSME_MS = 380, UCMA_MS = 520;
+  var E = window.EbruMotor;
+  var BOLUMLER = window.EBRU_BOLUMLER;
+  var KAYIT_ANAHTARI = 'ebru-ilerleme-v1';
+  var ANIM_MS = 750;
+  var COZUNURLUK = 0.6;          // tekne, ekran pikselinin bu oranında hesaplanır, sonra yumuşatılarak büyütülür
+  var ESIK = [0.80, 0.90, 0.98];   // 1, 2, 3 yıldız
 
-  var tuval = document.getElementById('tuval');
-  var ctx = tuval.getContext('2d');
   var $ = function (id) { return document.getElementById(id); };
+  var tekne = $('tekne'), tctx = tekne.getContext('2d');
+  var ara = document.createElement('canvas'), actx = ara.getContext('2d');
+  var RGB = E.RENKLER.map(function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; });
 
   // ---------- Kayıt ----------
   function kayitOku() {
@@ -24,38 +24,24 @@
   var kayit = kayitOku();
 
   // ---------- Durum ----------
-  var no, bolum, yapi, durum, gecmis, hata, bitti, cozduruldu;
-  var gorsel;          // her halkanın görsel açısı (adım biriminde, sürekli)
-  var donme = {};      // i -> { bas, bit, zaman, sure }
-  var dusenler = [];   // { k, zaman }
-  var ucanlar = [];    // { i, zaman }
-  var sarsilan = {};   // i -> zaman
-  var parlayan = {};   // bağ k -> zaman (kilitleyen kelepçeler)
-  var vurgu = null;    // { i, zaman }
-  var senCoz = null;
-  var poz = [];        // halkaların ekrandaki merkezleri
+  var no, bolum, oynanan, hedefIzgara, benzer, bitti, cozduruldu, anim = null, senCoz = null, vurguKart = -1;
 
   function bolumYukle(n) {
     senCozDurdur();
     no = Math.max(0, Math.min(n, BOLUMLER.length - 1));
     bolum = BOLUMLER[no];
-    yapi = H.kur(bolum);
-    durum = H.baslangic(yapi);
-    gecmis = []; hata = 0; bitti = false; cozduruldu = false;
-    gorsel = durum.g.slice();
-    donme = {}; dusenler = []; ucanlar = []; sarsilan = {}; parlayan = {}; vurgu = null;
+    oynanan = []; bitti = false; cozduruldu = false; anim = null; vurguKart = -1;
+    hedefIzgara = E.izgara(bolum.cozum.map(function (i) { return bolum.kartlar[i]; }));
     kayit.son = no; kayitYaz();
-    $('seviyeNo').textContent = no + 1;
+    $('seviyeNo').textContent = 'Seviye ' + (no + 1) + ' / ' + BOLUMLER.length;
+    $('seviyeAd').textContent = bolum.ad;
     $('alt').classList.remove('bitti');
-    gostergeler();
+    hedefCiz($('hedef')); hedefCiz($('buyukHedef'));
+    kartlariKur();
     boyutla();
+    benzerlikGuncelle();
     if (no === 0 && !kayit.nasilGoruldu) { kayit.nasilGoruldu = true; kayitYaz(); perdeAc('nasilPerde'); }
-    else if (no === 3 && !kayit.kapaliGoruldu) { kayit.kapaliGoruldu = true; kayitYaz(); bilgi('Kapalı halkaların açıklığı yok: tuttukları halkalar kurtulunca kendiliğinden uçarlar.', 5500); }
-  }
-
-  function gostergeler() {
-    $('kalan').textContent = durum.var.filter(Boolean).length;
-    $('hata').textContent = hata;
+    else if (bolum.not) bilgi(bolum.not, 4000);
   }
 
   var bilgiZ = null;
@@ -64,145 +50,176 @@
     clearTimeout(bilgiZ); bilgiZ = setTimeout(function () { el.classList.remove('acik'); }, sure || 3000);
   }
 
-  // ---------- Ölçek ----------
-  var S = 60, R = 20, W = 6, dpr = 1, merkezX = 0, merkezY = 0;
+  // ---------- Desen çizimi ----------
+  // yumusak: her pikseli 4 noktadan ölçüp ortalar (kenarlar pürüzsüz olur; animasyon sırasında kapalı)
+  var ALT = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]];
+  function desenCiz(ctx, w, h, ops, yumusak) {
+    var img = ctx.createImageData(w, h), d = img.data;
+    for (var j = 0; j < h; j++) {
+      for (var i = 0; i < w; i++) {
+        var r = 0, gg = 0, b = 0, n;
+        if (yumusak) {
+          for (n = 0; n < 4; n++) {
+            var c4 = RGB[E.renk(ops, (i + ALT[n][0]) / w * E.EN, (j + ALT[n][1]) / h * E.BOY)];
+            r += c4[0]; gg += c4[1]; b += c4[2];
+          }
+          r /= 4; gg /= 4; b /= 4;
+        } else {
+          var c = RGB[E.renk(ops, (i + 0.5) / w * E.EN, (j + 0.5) / h * E.BOY)];
+          r = c[0]; gg = c[1]; b = c[2];
+        }
+        var doku = ((i * 73856093) ^ (j * 19349663)) & 7;   // hafif kâğıt dokusu
+        var o = (j * w + i) * 4;
+        d[o] = r - doku; d[o + 1] = gg - doku; d[o + 2] = b - doku; d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function hedefCiz(cv) {
+    var c = cv.getContext('2d');
+    desenCiz(c, cv.width, cv.height, E.hazirla(bolum.cozum.map(function (i) { return bolum.kartlar[i]; })), true);
+  }
+
+  var cssW = 200, cssH = 300;
   function boyutla() {
-    dpr = window.devicePixelRatio || 1;
-    var w = tuval.clientWidth, h = tuval.clientHeight;
-    tuval.width = Math.round(w * dpr); tuval.height = Math.round(h * dpr);
-    if (!bolum) return;
-    var ks = bolum.halkalar.map(H.konum);
-    var minX = Math.min.apply(null, ks.map(function (k) { return k.x; })), maxX = Math.max.apply(null, ks.map(function (k) { return k.x; }));
-    var minY = Math.min.apply(null, ks.map(function (k) { return k.y; })), maxY = Math.max.apply(null, ks.map(function (k) { return k.y; }));
-    S = Math.min((w - 24) / (maxX - minX + 1), (h - 24) / (maxY - minY + 1), 150);
-    R = S * 0.37; W = Math.max(4, R * 0.24);
-    merkezX = w / 2; merkezY = h / 2;
-    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-    poz = ks.map(function (k) { return { x: merkezX + (k.x - cx) * S, y: merkezY + (k.y - cy) * S }; });
+    var kutu = $('tekneKutu');
+    var bw = kutu.clientWidth - 28, bh = kutu.clientHeight - 16;
+    cssW = Math.floor(Math.min(bw, bh * 2 / 3)); cssH = Math.floor(cssW * 1.5);
+    tekne.style.width = cssW + 'px'; tekne.style.height = cssH + 'px';
+    var dpr = window.devicePixelRatio || 1;
+    tekne.width = Math.round(cssW * dpr); tekne.height = Math.round(cssH * dpr);
+    tekneCiz(1);
   }
-  window.addEventListener('resize', boyutla);
+  window.addEventListener('resize', function () { if (bolum) boyutla(); });
 
-  // ---------- Renk yardımcıları ----------
-  function karistir(hex, hedef, oran) {
-    var a = parseInt(hex.slice(1), 16), b = parseInt(hedef.slice(1), 16);
-    var r = Math.round(((a >> 16) & 255) * (1 - oran) + ((b >> 16) & 255) * oran);
-    var g = Math.round(((a >> 8) & 255) * (1 - oran) + ((b >> 8) & 255) * oran);
-    var bl = Math.round((a & 255) * (1 - oran) + (b & 255) * oran);
-    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  // Animasyon karelerinde düşük çözünürlük (akıcılık için), duran karede yüksek çözünürlük + yumuşatma
+  function tekneCiz(guc) {
+    var dpr = window.devicePixelRatio || 1;
+    var gen = guc >= 1 ? Math.min(360, Math.round(cssW * dpr * COZUNURLUK)) : Math.min(150, Math.round(cssW * dpr * 0.4));
+    if (ara.width !== gen) { ara.width = gen; ara.height = Math.round(gen * 1.5); }
+    var kartlar = oynanan.map(function (i) { return bolum.kartlar[i]; });
+    desenCiz(actx, ara.width, ara.height, E.hazirla(kartlar, guc), guc >= 1);
+    tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+    tctx.drawImage(ara, 0, 0, tekne.width, tekne.height);
   }
 
-  // ---------- Çizim ----------
-  function halkaCiz(i, x, y, olcek, alfa, simdi) {
-    var h = bolum.halkalar[i], renk = RENKLER[h.renk];
-    var r = R * olcek, w = W * olcek;
-    ctx.save();
-    ctx.globalAlpha = alfa;
-    // İpucu / sen çöz parıltısı
-    if (vurgu && vurgu.i === i && durum.var[i]) {
-      var n = 0.5 + 0.5 * Math.sin((simdi - vurgu.zaman) / 120);
-      ctx.beginPath(); ctx.arc(x, y, r + w * (1.4 + n), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 190, 60,' + (0.18 + n * 0.25) + ')'; ctx.fill();
+  function dongu(simdi) {
+    if (anim) {
+      var t = Math.min(1, (simdi - anim.zaman) / ANIM_MS);
+      var e = 1 - Math.pow(1 - t, 3);
+      tekneCiz(e);
+      if (t >= 1) { anim = null; benzerlikGuncelle(true); }
     }
-    var bas, bit;
-    if (h.kapali) { bas = 0; bit = Math.PI * 2; }
-    else {
-      var a = gorsel[i] * Math.PI * 2 / H.ADIM;
-      bas = a + ACIKLIK / 2; bit = a + Math.PI * 2 - ACIKLIK / 2;
-    }
-    ctx.lineCap = 'round';
-    // gölge
-    ctx.beginPath(); ctx.arc(x, y + w * 0.35, r, bas, bit);
-    ctx.strokeStyle = 'rgba(120, 80, 40, .16)'; ctx.lineWidth = w; ctx.stroke();
-    // gövde
-    ctx.beginPath(); ctx.arc(x, y, r, bas, bit);
-    ctx.strokeStyle = karistir(renk, '#000000', 0.12); ctx.lineWidth = w; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, r, bas, bit);
-    ctx.strokeStyle = renk; ctx.lineWidth = w * 0.78; ctx.stroke();
-    // parlaklık
-    ctx.beginPath(); ctx.arc(x, y, r - w * 0.14, bas + 0.08, bit - 0.08);
-    ctx.strokeStyle = karistir(renk, '#ffffff', 0.55); ctx.lineWidth = w * 0.22; ctx.stroke();
-    ctx.restore();
+    requestAnimationFrame(dongu);
   }
 
-  function kelepceCiz(k, simdi, dusme) {
-    var b = yapi.baglar[k], A = poz[b.sahip], B = poz[b.tutulan];
-    var renk = RENKLER[bolum.halkalar[b.sahip].renk];
-    var dx = A.x - B.x, dy = A.y - B.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-    var px = B.x + ux * R, py = B.y + uy * R;        // tutulan halkanın kenarındaki nokta
-    var sx = A.x - ux * R, sy = A.y - uy * R;        // sahibin kenarı
-    ctx.save();
-    if (dusme !== undefined) {
-      var t = dusme, e = t * t;
-      ctx.globalAlpha = 1 - t;
-      ctx.translate(px, py); ctx.rotate(t * 2.5); ctx.translate(-px, -py);
-      ctx.translate(-ux * S * 0.25 * t, S * 0.9 * e);
-    }
-    var vurgulu = parlayan[k] && simdi - parlayan[k] < 900;
-    var nab = vurgulu ? 0.5 + 0.5 * Math.sin((simdi - parlayan[k]) / 70) : 0;
-    // sap
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py);
-    ctx.strokeStyle = karistir(renk, '#000000', 0.15); ctx.lineWidth = W * 0.62; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py);
-    ctx.strokeStyle = renk; ctx.lineWidth = W * 0.42; ctx.stroke();
-    // kelepçe (tutulan halkanın kenarına sarılı)
-    ctx.translate(px, py); ctx.rotate(Math.atan2(uy, ux));
-    var kal = W * 1.75, gen = W * 1.35;
-    if (vurgulu) { ctx.beginPath(); ctx.arc(0, 0, kal * (0.9 + nab * 0.4), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,60,60,' + (0.25 + nab * 0.3) + ')'; ctx.fill(); }
-    ctx.fillStyle = karistir(renk, '#000000', 0.18);
-    yuvarlakDik(-kal / 2, -gen / 2, kal, gen, W * 0.35); ctx.fill();
-    ctx.fillStyle = renk;
-    yuvarlakDik(-kal / 2 + W * 0.12, -gen / 2 + W * 0.12, kal - W * 0.24, gen - W * 0.3, W * 0.28); ctx.fill();
-    ctx.fillStyle = karistir(renk, '#ffffff', 0.45);
-    ctx.fillRect(-kal / 2 + W * 0.3, -gen / 2 + W * 0.18, kal - W * 0.6, W * 0.16);
-    ctx.restore();
+  // ---------- Benzerlik ----------
+  function benzerlikGuncelle(hamleSonrasi) {
+    var izg = E.izgara(oynanan.map(function (i) { return bolum.kartlar[i]; }));
+    benzer = oynanan.length ? E.benzerlik(izg, hedefIzgara) : 0;
+    var yuzde = Math.floor(benzer * 100);
+    $('yuzde').textContent = '%' + yuzde;
+    $('dolgu').style.width = Math.min(100, benzer * 100) + '%';
+    $('bitir').classList.toggle('goster', !bitti && benzer >= ESIK[0] && benzer < ESIK[2]);
+    $('bitir').textContent = 'Bitir ' + yildizMetni(yildizSayisi(benzer));
+    if (hamleSonrasi && !bitti && benzer >= ESIK[2]) bitir();
   }
-  function yuvarlakDik(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  function yildizSayisi(b) { return b >= ESIK[2] ? 3 : b >= ESIK[1] ? 2 : b >= ESIK[0] ? 1 : 0; }
+  function yildizMetni(n) { return '★'.repeat(n); }
+
+  // ---------- Kartlar ----------
+  function kartAdi(k) {
+    switch (k.tip) {
+      case 'damla': return E.RENK_ADI[k.renk].charAt(0).toUpperCase() + E.RENK_ADI[k.renk].slice(1) + ' damla';
+      case 'serpme': return E.RENK_ADI[k.renk].charAt(0).toUpperCase() + E.RENK_ADI[k.renk].slice(1) + ' serpme';
+      case 'igne': return 'İğne';
+      case 'tarak': return k.yon === 'dikey' ? 'Dikey tarak' : 'Yatay tarak';
+      case 'gelgit': return 'Gelgit';
+      case 'dalga': return 'Dalga';
+      case 'burgu': return 'Burgu';
+    }
+    return '';
   }
 
-  function ciz(simdi) {
-    var w = tuval.width / dpr, h = tuval.height / dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    if (!bolum) return;
-    // dönme animasyonları
-    Object.keys(donme).forEach(function (i) {
-      var d = donme[i], t = Math.min(1, (simdi - d.zaman) / d.sure);
-      var e = t < 1 ? 1 - Math.pow(1 - t, 2) : 1;
-      gorsel[i] = d.bas + (d.bit - d.bas) * e;
-      if (t >= 1) delete donme[i];
+  function ok(c, x1, y1, x2, y2, renk) {
+    c.strokeStyle = renk; c.fillStyle = renk; c.lineWidth = 2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), u = 5;
+    c.beginPath(); c.moveTo(x2, y2);
+    c.lineTo(x2 - u * Math.cos(a - 0.5), y2 - u * Math.sin(a - 0.5));
+    c.lineTo(x2 - u * Math.cos(a + 0.5), y2 - u * Math.sin(a + 0.5)); c.closePath(); c.fill();
+  }
+
+  // Kart simgesi: küçük tekne üzerinde aracın nerede ve hangi yönde çalışacağı
+  function simgeCiz(cv, k) {
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = 48 * dpr; cv.height = 60 * dpr;
+    var c = cv.getContext('2d'); c.scale(dpr, dpr);
+    var W = 40, H = 60, ox = 4;
+    var X = function (x) { return ox + x * W; }, Y = function (y) { return y / E.BOY * H; };
+    c.fillStyle = '#efe4cf'; c.fillRect(ox, 0, W, H);
+    var koyu = '#3a302b';
+    switch (k.tip) {
+      case 'damla':
+        c.fillStyle = E.RENKLER[k.renk]; c.beginPath(); c.arc(X(k.x), Y(k.y), Math.max(2.5, k.r * W), 0, Math.PI * 2); c.fill(); break;
+      case 'serpme':
+        c.fillStyle = E.RENKLER[k.renk];
+        k.noktalar.forEach(function (n) { c.beginPath(); c.arc(X(n[0]), Y(n[1]), Math.max(2, n[2] * W), 0, Math.PI * 2); c.fill(); }); break;
+      case 'igne': ok(c, X(k.x1), Y(k.y1), X(k.x2), Y(k.y2), koyu); break;
+      case 'tarak': case 'gelgit': {
+        var n = 0;
+        for (var u = (k.ofset || 0); u <= (k.yon === 'dikey' ? 1 : E.BOY) + 1e-6; u += k.aralik) {
+          if (u < 0.02) { n++; continue; }
+          var ters = k.tip === 'gelgit' && (Math.round(((u - (k.ofset || 0)) / k.aralik)) & 1);
+          if (k.yon === 'dikey') ters ? ok(c, X(u), H - 4, X(u), 4, koyu) : ok(c, X(u), 4, X(u), H - 4, koyu);
+          else ters ? ok(c, X(1) - 3, Y(u), X(0) + 3, Y(u), koyu) : ok(c, X(0) + 3, Y(u), X(1) - 3, Y(u), koyu);
+          n++;
+        }
+        break;
+      }
+      case 'dalga': {
+        c.strokeStyle = koyu; c.lineWidth = 2; c.beginPath();
+        for (var t = 0; t <= 1; t += 0.02) {
+          if (k.yon === 'dikey') { var px = X(t), py = H / 2 + Math.sin(2 * Math.PI * t / k.boy) * 9; t ? c.lineTo(px, py) : c.moveTo(px, py); }
+          else { var py2 = t * H, px2 = ox + W / 2 + Math.sin(2 * Math.PI * (t * E.BOY) / k.boy) * 9; t ? c.lineTo(px2, py2) : c.moveTo(px2, py2); }
+        }
+        c.stroke(); break;
+      }
+      case 'burgu': {
+        c.strokeStyle = koyu; c.lineWidth = 2; c.beginPath();
+        for (var a = 0; a < Math.PI * 5; a += 0.15) {
+          var rr = 1 + a * 1.1, sx = X(k.x) + Math.cos(a) * rr, sy = Y(k.y) + Math.sin(a) * rr;
+          a ? c.lineTo(sx, sy) : c.moveTo(sx, sy);
+        }
+        c.stroke(); break;
+      }
+    }
+    c.strokeStyle = '#8a745f'; c.lineWidth = 1; c.strokeRect(ox + 0.5, 0.5, W - 1, H - 1);
+  }
+
+  function kartlariKur() {
+    var kutu = $('kartlar'); kutu.innerHTML = '';
+    bolum.kartlar.forEach(function (k, i) {
+      var b = document.createElement('button');
+      b.className = 'kart'; b.id = 'kart' + i;
+      var cv = document.createElement('canvas'); simgeCiz(cv, k);
+      b.appendChild(cv);
+      b.appendChild(document.createTextNode(kartAdi(k)));
+      b.onclick = function () { kartOyna(i); };
+      kutu.appendChild(b);
     });
-    // halkalar
-    bolum.halkalar.forEach(function (hk, i) {
-      if (!durum.var[i]) return;
-      var p = poz[i], x = p.x;
-      if (sarsilan[i] && simdi - sarsilan[i] < 380) { var s = (simdi - sarsilan[i]) / 380; x += Math.sin(s * 28) * W * 0.9 * (1 - s); }
-      halkaCiz(i, x, p.y, 1, 1, simdi);
-    });
-    // uçan halkalar
-    ucanlar = ucanlar.filter(function (u) {
-      var t = (simdi - u.zaman) / UCMA_MS;
-      if (t < 0) { halkaCiz(u.i, poz[u.i].x, poz[u.i].y, 1, 1, simdi); return true; }
-      if (t >= 1) return false;
-      var p = poz[u.i], dx = p.x - merkezX, dy = p.y - merkezY, L = Math.hypot(dx, dy) || 1;
-      var e = t * t;
-      halkaCiz(u.i, p.x + dx / L * S * 2.5 * e, p.y + dy / L * S * 2.5 * e - S * 0.6 * Math.sin(t * Math.PI), 1 + t * 0.5, 1 - t, simdi);
-      return true;
-    });
-    // kelepçeler
-    yapi.baglar.forEach(function (b, k) { if (durum.aktif[k]) kelepceCiz(k, simdi); });
-    dusenler = dusenler.filter(function (d) {
-      var t = (simdi - d.zaman) / DUSME_MS;
-      if (t < 0) { kelepceCiz(d.k, simdi); return true; }
-      if (t >= 1) return false;
-      kelepceCiz(d.k, simdi, t);
-      return true;
+    kartDurumlari();
+  }
+  function kartDurumlari() {
+    bolum.kartlar.forEach(function (k, i) {
+      var b = $('kart' + i), sira = oynanan.indexOf(i);
+      b.classList.toggle('kullanildi', sira >= 0);
+      b.classList.toggle('vurgu', i === vurguKart);
+      var rozet = b.querySelector('.sira');
+      if (sira >= 0) { if (!rozet) { rozet = document.createElement('span'); rozet.className = 'sira'; b.appendChild(rozet); } rozet.textContent = sira + 1; }
+      else if (rozet) rozet.remove();
     });
   }
-  function dongu(simdi) { ciz(simdi); requestAnimationFrame(dongu); }
 
   // ---------- Ses ----------
   var ses = null;
@@ -215,125 +232,116 @@
     var o = ses.createOscillator(), g = ses.createGain();
     o.type = tip || 'sine'; o.frequency.value = f;
     g.gain.setValueAtTime(0, ses.currentTime + bas);
-    g.gain.linearRampToValueAtTime(guc, ses.currentTime + bas + 0.005);
+    g.gain.linearRampToValueAtTime(guc, ses.currentTime + bas + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, ses.currentTime + bas + sure);
     o.connect(g); g.connect(ses.destination);
     o.start(ses.currentTime + bas); o.stop(ses.currentTime + bas + sure + 0.05);
   }
-  var seri = 0, seriZaman = 0;
-  function klikSesi(gecikme) { nota(1200, gecikme, 0.05, 0.1, 'triangle'); nota(600, gecikme + 0.02, 0.08, 0.08, 'triangle'); }
-  function pitSesi(gecikme) {
-    var f = 520 * Math.pow(1.122, Math.min(seri, 12));
-    nota(f, gecikme, 0.18, 0.16); nota(f * 2, gecikme + 0.03, 0.12, 0.05);
+  function kartSesi(k) {
+    if (k.tip === 'damla' || k.tip === 'serpme') { nota(420, 0, 0.25, 0.18); nota(630, 0.04, 0.2, 0.06); }
+    else { for (var i = 0; i < 4; i++) nota(300 + i * 60, i * 0.06, 0.18, 0.05, 'triangle'); }
   }
-  function kilitSesi() { nota(150, 0, 0.18, 0.22, 'triangle'); nota(110, 0.06, 0.18, 0.18, 'triangle'); }
-  function bitisSesi() { [523, 659, 784, 1047, 1319].forEach(function (f, i) { nota(f, i * 0.1, 0.6, 0.14); }); }
+  function bitisSesi() { [392, 494, 587, 784, 988].forEach(function (f, i) { nota(f, i * 0.12, 0.9, 0.12); nota(f * 1.5, i * 0.12 + 0.05, 0.5, 0.03); }); }
   function titret(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
-  // ---------- Hamle ----------
-  function dokun(i, kayitla) {
-    if (bitti) return;
-    var sonuc = H.dokun(yapi, durum, i);
-    if (sonuc.sonuc === 'yok') return;
-    var simdi = performance.now();
-    if (sonuc.sonuc === 'kilitli') {
-      sarsilan[i] = simdi;
-      (sonuc.kilitleyen || []).forEach(function (k) { parlayan[k] = simdi; });
-      hata++; gostergeler(); kilitSesi(); titret(40); seri = 0;
-      if (hata === 1 && no < 3) bilgi(bolum.halkalar[i].kapali ? 'Kapalı halka dönemez; tuttuğu halkalar kurtulunca kendiliğinden uçar.' : 'Bu halka kilitli: kendi kelepçesi hâlâ başka bir halkayı tutuyor.');
-      return;
-    }
-    if (kayitla !== false) gecmis.push({ durum: durum, hata: hata });
-    var sure = sonuc.adim * ADIM_MS + 60;
-    donme[i] = { bas: gorsel[i], bit: gorsel[i] + sonuc.adim, zaman: simdi, sure: sure };
-    durum = sonuc.durum;
-    // kelepçe düşer, ardından bağı kalmayan halkalar uçar
-    dusenler.push({ k: sonuc.dusen, zaman: simdi + sure });
-    if (simdi - seriZaman > 1500) seri = 0;
-    seriZaman = simdi;
-    klikSesi(sure / 1000);
-    sonuc.giden.forEach(function (g, n) { ucanlar.push({ i: g, zaman: simdi + sure + 90 + n * 80 }); pitSesi(sure / 1000 + 0.09 + n * 0.08); seri++; });
-    titret(12);
-    if (vurgu && vurgu.i === i) vurgu = null;
-    gostergeler();
-    if (H.bitti(durum)) bitir(sure + 400);
+  // ---------- Hamleler ----------
+  function kartOyna(i) {
+    sesBaslat();
+    if (bitti || anim) return;
+    if (senCoz && !senCoz.oynuyor) { senCozDurdur(); }
+    if (oynanan.indexOf(i) >= 0) { bilgi('Bu kartı zaten kullandın. Geri almak için ↶'); return; }
+    oynanan.push(i);
+    vurguKart = -1;
+    kartDurumlari();
+    kartSesi(bolum.kartlar[i]); titret(10);
+    anim = { zaman: performance.now() };
   }
 
-  function bitir(gecikme) {
+  function bitir() {
     bitti = true; senCozDurdur();
-    var yildiz = 0;
-    if (cozduruldu) kayit.anahtar[no] = true;
-    else { yildiz = hata === 0 ? 3 : hata <= 2 ? 2 : 1; kayit.yildiz[no] = Math.max(kayit.yildiz[no] || 0, yildiz); }
+    var y = cozduruldu ? 0 : yildizSayisi(benzer);
+    if (cozduruldu) kayit.anahtar[no] = true; else kayit.yildiz[no] = Math.max(kayit.yildiz[no] || 0, y);
     kayit.acik = Math.max(kayit.acik, Math.min(no + 1, BOLUMLER.length - 1));
     kayitYaz();
-    setTimeout(function () {
-      bitisSesi(); titret(50);
-      var y = '';
-      if (cozduruldu) y = '<span class="bos">★★★</span>';
-      else for (var j = 0; j < 3; j++) y += j < yildiz ? '★' : '<span class="bos">★</span>';
-      $('yildizGoster').innerHTML = y;
-      $('sonucMetin').textContent = cozduruldu ? 'Oyun çözdü. Yıldız için kendin dene!'
-        : hata === 0 ? 'Hatasız! ' + bolum.ad + ' tamam.' : hata + ' kilitli halkaya dokundun.';
-      $('alt').classList.add('bitti');
-    }, gecikme);
+    bitisSesi(); titret(50);
+    var s = '';
+    if (cozduruldu) s = '<span class="bos">★★★</span>';
+    else for (var j = 0; j < 3; j++) s += j < y ? '★' : '<span class="bos">★</span>';
+    $('yildizGoster').innerHTML = s;
+    $('sonucMetin').textContent = cozduruldu ? 'Usta gösterdi. Yıldız için kendin dene!'
+      : y === 3 ? 'Kusursuz ebru! %' + Math.floor(benzer * 100)
+      : '%' + Math.floor(benzer * 100) + ' benzerlik. 3 yıldız için %98 gerekli.';
+    $('bitir').classList.remove('goster');
+    $('alt').classList.add('bitti');
   }
 
-  // ---------- Dokunma ----------
-  tuval.addEventListener('pointerdown', function (ev) {
-    sesBaslat();
-    if (senCoz) { senCozDurdur(); bilgi('Sen çöz durdu, sıra sende.'); return; }
-    var r = tuval.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
-    var en = -1, enD = Infinity;
-    bolum.halkalar.forEach(function (h, i) {
-      if (!durum.var[i]) return;
-      var d = Math.hypot(x - poz[i].x, y - poz[i].y);
-      if (d < R * 1.3 && d < enD) { en = i; enD = d; }
+  // Doğru yolda mıyız? (Boş tekneye uygulanan araçlar etkisizdir, sayılmaz.)
+  function etkiliSira() {
+    var l = [], boyaVar = false;
+    oynanan.forEach(function (i) {
+      var t = bolum.kartlar[i].tip;
+      if (t === 'damla' || t === 'serpme') boyaVar = true;
+      if (boyaVar || t === 'damla' || t === 'serpme') l.push(i);
     });
-    if (en >= 0) dokun(en);
-  });
+    return l;
+  }
+  function sonrakiDogru() {
+    var e = etkiliSira();
+    for (var y = 0; y < bolum.yollar.length; y++) {
+      var yol = bolum.yollar[y], uyar = e.length <= yol.length;
+      for (var k = 0; uyar && k < e.length; k++) if (yol[k] !== e[k]) uyar = false;
+      if (uyar) return e.length < yol.length ? yol[e.length] : null;
+    }
+    return -1; // yoldan çıkıldı
+  }
 
-  // ---------- Butonlar ----------
   $('geriAl').onclick = function () {
     senCozDurdur();
-    if (bitti || !gecmis.length) return;
-    var o = gecmis.pop();
-    durum = o.durum; gorsel = durum.g.slice(); donme = {}; dusenler = []; ucanlar = [];
-    gostergeler(); klikSesi(0);
+    if (bitti || anim || !oynanan.length) return;
+    oynanan.pop(); vurguKart = -1; kartDurumlari(); tekneCiz(1); benzerlikGuncelle();
   };
   $('bastan').onclick = function () { bolumYukle(no); };
   $('ipucu').onclick = function () {
     senCozDurdur();
     if (bitti) return;
-    for (var i = 0; i < bolum.halkalar.length; i++) if (H.serbest(yapi, durum, i)) { vurgu = { i: i, zaman: performance.now() }; return; }
+    var s = sonrakiDogru();
+    if (s === -1) { bilgi('Yanlış yoldasın: son kartları geri al.'); return; }
+    if (s === null) return;
+    vurguKart = s; kartDurumlari();
+    var el = $('kart' + s); if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   };
   $('senCoz').onclick = function () {
     sesBaslat();
     if (bitti) return;
     if (senCoz) { senCozDurdur(); return; }
+    if (sonrakiDogru() === -1) { oynanan = []; kartDurumlari(); tekneCiz(1); benzerlikGuncelle(); }
     cozduruldu = true;
     senCoz = {};
     $('senCoz').classList.add('aktif');
     senCozAdim();
   };
   function senCozAdim() {
-    if (!senCoz) return;
-    var i = -1;
-    for (var k = 0; k < bolum.halkalar.length; k++) if (H.serbest(yapi, durum, k)) { i = k; break; }
-    if (i < 0) { senCozDurdur(); return; }
-    vurgu = { i: i, zaman: performance.now() };
+    if (!senCoz || bitti) return;
+    var s = sonrakiDogru();
+    if (s === null || s === -1) { senCozDurdur(); return; }
+    vurguKart = s; kartDurumlari();
+    var el = $('kart' + s); if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     senCoz.z = setTimeout(function () {
       if (!senCoz) return;
-      dokun(i);
-      if (!senCoz) return;
-      senCoz.z = setTimeout(senCozAdim, 320);
-    }, 260);
+      senCoz.oynuyor = true; kartOyna(s); senCoz.oynuyor = false;
+      senCoz.z = setTimeout(senCozAdim, ANIM_MS + 350);
+    }, 450);
   }
   function senCozDurdur() {
     if (senCoz) clearTimeout(senCoz.z);
     senCoz = null;
     var b = $('senCoz'); if (b) b.classList.remove('aktif');
   }
+  tekne.addEventListener('pointerdown', function () { if (senCoz) { senCozDurdur(); bilgi('Sen çöz durdu, sıra sende.'); } });
 
+  $('bitir').onclick = function () { if (!bitti && !anim && benzer >= ESIK[0]) bitir(); };
+  $('hedefKutu').onclick = function () { perdeAc('hedefPerde'); };
+  $('hedefKapat').onclick = function () { perdeKapat('hedefPerde'); };
   $('sonraki').onclick = function () {
     sesBaslat();
     if (no < BOLUMLER.length - 1) bolumYukle(no + 1); else { izgaraKur(); perdeAc('bolumPerde'); }
@@ -342,7 +350,7 @@
   $('bolumler').onclick = function () { senCozDurdur(); izgaraKur(); perdeAc('bolumPerde'); };
   $('bolumKapat').onclick = function () { perdeKapat('bolumPerde'); };
   $('nasilAc').onclick = function () { perdeKapat('bolumPerde'); perdeAc('nasilPerde'); };
-  $('nasilKapat').onclick = function () { perdeKapat('nasilPerde'); };
+  $('nasilKapat').onclick = function () { perdeKapat('nasilPerde'); if (bolum.not) bilgi(bolum.not, 4000); };
   function perdeAc(id) { $(id).classList.add('acik'); }
   function perdeKapat(id) { $(id).classList.remove('acik'); }
 
@@ -359,9 +367,8 @@
   }
 
   // Otomatik testler için salt okunur durum bilgisi
-  window.HalkaDurum = function () {
-    return { no: no, poz: poz, var: durum.var.slice(), hata: hata, bitti: bitti, senCoz: !!senCoz,
-      serbest: bolum.halkalar.map(function (h, i) { return H.serbest(yapi, durum, i); }) };
+  window.EbruDurum = function () {
+    return { no: no, oynanan: oynanan.slice(), benzer: benzer, bitti: bitti, anim: !!anim, cozum: bolum.cozum.slice() };
   };
 
   bolumYukle(Math.min(kayit.son || 0, kayit.acik));

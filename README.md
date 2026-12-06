@@ -1,41 +1,50 @@
-# Halka Çöz
+# Ebru Ustası
 
-Kelepçelerle birbirine takılmış renkli halkaları tek tek kurtardığın bir bulmaca oyunu.
+Türk ebru sanatından doğan bir bulmaca oyunu. Hedef deseni, kartları **doğru sırayla** oynayarak teknede yeniden yarat.
 
 Oyna: https://kayakaspa-hub.github.io/carkci/
 
 ## Kurallar
 
-- Halkalar kelepçelerle birbirine takılı. **Kelepçe, kendi rengindeki halkaya aittir** ve komşu halkayı tutar.
-- **Bir halkaya dokun:** Halka saat yönünde döner. Açıklığı kendisini tutan bir kelepçeye gelince kelepçeden kayıp kurtulur, kelepçe düşer.
-- Kendi kelepçesi hâlâ başka bir halkayı tutan halka **kilitlidir**, dönemez. Kilitli halkaya dokunmak hata sayılır.
-- **Kapalı halkaların** açıklığı yoktur. Tuttukları halkalar kurtulunca kendiliğinden uçarlar.
-- Hiçbir bağı kalmayan halka uçup gider. Bütün halkalar gidince bölüm biter.
-- Yıldızlar hataya göre: hatasız 3 yıldız, 1-2 hata 2 yıldız, daha fazlası 1 yıldız.
+- Sağ üstte hedef desen var (dokununca büyür).
+- Alttaki kartlara dokun. Her kart teknede belli bir yerde belli bir iş yapar:
+  - **Damla / Serpme:** Boya damlatır. Yeni damla, altındaki boyayı iterek açılır.
+  - **İğne:** Tek bir çizgi boyunca boyayı çeker.
+  - **Dikey / Yatay tarak:** Paralel dişlerle boyayı tarar.
+  - **Gelgit:** Dişleri sırayla bir ileri bir geri çeker.
+  - **Dalga:** Boyayı dalgalandırır.
+  - **Burgu:** Merkezine yakın boyayı daha çok döndürür.
+- Asıl sır **sıra**: önce damlatıp sonra tararsan damla uzar; önce tarayıp sonra damlatırsan yuvarlak kalır.
+- Her kartı kullanmak zorunda değilsin; bazıları tuzaktır.
+- Benzerlik çubuğu canlı gösterir. %80 = 1 yıldız, %90 = 2 yıldız, %98 = 3 yıldız (otomatik biter). %80'i geçince "Bitir" ile daha az yıldızla da bitirebilirsin.
 - Bölüm bitince alttaki zıplayan ok bir sonraki bölüme geçirir.
-- **Sen çöz:** Oyun bölümü kendisi çözer. Ekrana dokunursan durur. Bu şekilde çözülen bölüme yıldız verilmez (🔑), ama sonraki bölümün kilidi açılır.
+- **İpucu** sıradaki doğru kartı parlatır. **Sen çöz** bölümü kartları oynayarak gösterir (yıldız verilmez, 🔑).
 
-## Dosyalar
+## Nasıl çalışıyor?
+
+Her araç, boyayı yırtmadan esneten tersinir bir matematiksel dönüşümdür. Bir pikselin rengi, hamleler sondan başa doğru geri alınarak bulunur: piksel geriye taşınır; yolda bir damlanın içine düşerse o damlanın rengini alır.
 
 | Dosya | Görevi |
 | --- | --- |
 | `index.html` | Ekran düzeni ve stiller |
-| `js/engine.js` | Oyun kuralları (dokunma, kilit, kelepçe düşmesi, halka uçması) ve çözücü |
-| `js/game.js` | Çizim, animasyonlar, ses, dokunma, geri al, ipucu, sen çöz, ilerleme kaydı |
-| `js/levels.js` | Bölümler (otomatik üretilir) |
-| `tools/bolum-uret.js` | Bölüm üretici ve doğrulayıcı |
+| `js/engine.js` | Ebru dönüşümleri, piksel rengi, benzerlik ölçümü |
+| `js/game.js` | Tekne çizimi, animasyon, kartlar, ses, ipucu, sen çöz, ilerleme kaydı |
+| `js/levels.js` | Bölümler (araç tarafından yazılır) |
+| `tools/bolum-uret.js` | Bölüm tasarımları ve doğrulayıcı |
 
-## Bölüm üretme
+## Bölüm ekleme
 
-`node tools/bolum-uret.js`
+Bölümler `tools/bolum-uret.js` içinde elle tasarlanır (kartlar + doğru sıra). `node tools/bolum-uret.js` çalıştırınca doğrulayıcı:
 
-Halkalar petek düzeninde rastgele büyüyen bir küme olarak yerleşir. Komşular arasına kelepçeler konur; her kelepçenin sahibi rastgele bir sıraya göre seçildiği için kilit döngüsü oluşmaz ve her bölüm kesin çözülebilir. Üretici her bölüm için çok sayıda aday dener; başlangıçta serbest halkası az ve kilit zinciri derin olanları seçer. Bölüm boyutları dosyanın başındaki `BOYUTLAR` listesindedir (şu an 3'ten 48 halkaya, 30 bölüm).
+- çözüm kartlarının **bütün sıralamalarını** dener ve 3 yıldız verenleri kaydeder (her bölümde şu an tek doğru sıra var),
+- yanlış sıraların en iyisinin kaç puan aldığını raporlar,
+- tuzak kartların çözüme karışınca deseni gerçekten bozduğunu kontrol eder.
 
 ## Yol haritası
 
-- [x] 1. aşama: 30 bölüm, kilit ve kapalı halka, animasyonlar, ses, ipucu, sen çöz, yıldızlar, hareketli sonraki-bölüm oku
-- [ ] 2. aşama: 100+ bölüm, zorluk kademeleri, toplanabilir objeler, güçlendirmeler
-- [ ] 3. aşama: Maskot, puan, ayarlar, görsel cila
-- [ ] 4. aşama: Capacitor ile Android, ikon, imzalı AAB, Play Store kapalı testi
+- [x] Eğlence testi: 10 bölüm, 8 araç
+- [ ] Beğenilirse: 100+ bölüm, geleneksel motifler (lale, gelgit, hatip, şal, kumlu), serbest çizim modu ve duvar kâğıdı olarak kaydetme
+- [ ] Maskot, ses ve görsel cila
+- [ ] Capacitor ile Android, Play Store
 
-Önceki denemeler (Çarkçı ve Işık Ustası) git geçmişinde duruyor.
+Önceki denemeler (Çarkçı, Işık Ustası, Halka Çöz) git geçmişinde duruyor.

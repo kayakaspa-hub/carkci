@@ -1,112 +1,120 @@
-// Halka Çöz oyun motoru: tarayıcıda ve Node'da (bölüm üretici) aynı kod çalışır.
+// Ebru Ustası motoru: tarayıcıda ve Node'da (bölüm doğrulayıcı) aynı kod çalışır.
 //
-// Kurallar:
-// - Halkalar petek düzeninde durur. Çoğu halkanın bir açıklığı vardır (C şekli).
-// - Kelepçe bir halkaya aittir (onun rengindedir) ve komşu halkanın kenarını tutar.
-// - Bir halkaya dokununca: halkanın kendi kelepçelerinden biri hâlâ başka halkayı tutuyorsa halka
-//   kilitlidir, dönemez. Kilitli değilse saat yönünde döner; açıklığı kendisini tutan bir kelepçeye
-//   gelince kenarı kelepçeden kayıp çıkar ve kelepçe düşer.
-// - Ne tuttuğu ne de tutulduğu kelepçe kalmayan halka uçup gider.
-// - Kapalı (tam) halkalar hiç tutulmaz; kelepçelerinin hepsi düşünce uçar.
-// - Bütün halkalar gidince bölüm biter.
+// Ebru matematiği: her araç, teknedeki boyayı yırtmadan esneten tersinir bir dönüşümdür.
+// Bir pikselin rengini bulmak için hamleler SONDAN BAŞA doğru geri alınır: piksel geriye taşınır;
+// yolda bir damlanın içine düşerse o damlanın rengini alır, hiçbirine düşmezse kâğıt rengindedir.
+// Bu yüzden sıra çok önemlidir: önce damlatıp sonra taramak ile önce tarayıp sonra damlatmak
+// bambaşka desenler verir.
+//
+// Dünya koordinatları: genişlik 1, yükseklik 1.5 (dikey tekne).
 (function (root) {
   'use strict';
 
-  var ADIM = 12; // bir tur = 12 adım (30°)
-  // Petekte 6 komşu yönü (eksenel koordinat) ve 12'lik açı karşılıkları
-  var KOMSU = [[1, 0, 0], [0, 1, 2], [-1, 1, 4], [-1, 0, 6], [0, -1, 8], [1, -1, 10]];
+  var EN = 1, BOY = 1.5;
+  var RENKLER = ['#efe4cf', '#22406e', '#b83a3f', '#e2a72e', '#3f7f56', '#2b9c9a', '#6f4a93', '#2b2622'];
+  var RENK_ADI = ['kâğıt', 'lacivert', 'kırmızı', 'sarı', 'yeşil', 'turkuaz', 'mor', 'is siyahı'];
 
-  function konum(h) { return { x: h.q + h.r / 2, y: h.r * Math.sqrt(3) / 2 }; }
-
-  // Bölüm: { halkalar: [{q, r, renk, g (açıklık açısı, 0-11) | kapali}], baglar: [{sahip, tutulan}] }
-  // Her bağın tutulan halka üzerindeki açısı komşuluk yönünden hesaplanır.
-  function kur(bolum) {
-    var h = bolum.halkalar;
-    var baglar = bolum.baglar.map(function (b) {
-      var A = h[b.sahip], B = h[b.tutulan];
-      var dq = A.q - B.q, dr = A.r - B.r, aci = null;
-      KOMSU.forEach(function (k) { if (k[0] === dq && k[1] === dr) aci = k[2]; });
-      if (aci === null) throw new Error('Bağ komşu olmayan halkalar arasında');
-      return { sahip: b.sahip, tutulan: b.tutulan, aci: aci };
-    });
-    return { halkalar: h, baglar: baglar };
-  }
-
-  function baslangic(yapi) {
-    return {
-      g: yapi.halkalar.map(function (h) { return h.kapali ? -1 : h.g; }),
-      aktif: yapi.baglar.map(function () { return true; }),
-      var: yapi.halkalar.map(function () { return true; })
-    };
-  }
-
-  function kopya(d) { return { g: d.g.slice(), aktif: d.aktif.slice(), var: d.var.slice() }; }
-
-  // i halkasının hâlâ tuttuğu kelepçeler (onu kilitleyenler)
-  function tuttuklari(yapi, d, i) {
-    var l = [];
-    yapi.baglar.forEach(function (b, k) { if (d.aktif[k] && b.sahip === i) l.push(k); });
-    return l;
-  }
-  function tutanlar(yapi, d, i) {
-    var l = [];
-    yapi.baglar.forEach(function (b, k) { if (d.aktif[k] && b.tutulan === i) l.push(k); });
-    return l;
-  }
-  // Dokununca bir şey olacak mı (kilitli değil ve tutuluyor)
-  function serbest(yapi, d, i) {
-    return d.var[i] && !yapi.halkalar[i].kapali && tuttuklari(yapi, d, i).length === 0 && tutanlar(yapi, d, i).length > 0;
-  }
-
-  // Bağı kalmayan halkaları kaldır; kaldırılanları döndür
-  function temizle(yapi, d) {
-    var giden = [];
-    yapi.halkalar.forEach(function (h, i) {
-      if (!d.var[i]) return;
-      if (tuttuklari(yapi, d, i).length === 0 && tutanlar(yapi, d, i).length === 0) { d.var[i] = false; giden.push(i); }
-    });
-    return giden;
-  }
-
-  // Dokunma. Dönüş: { durum, sonuc: 'kilitli' | 'dondu' | 'yok', adim, dusen (bağ no), giden: [halkalar], kilitleyen: [bağlar] }
-  function dokun(yapi, d, i) {
-    var yeni = kopya(d);
-    if (!d.var[i]) return { durum: yeni, sonuc: 'yok' };
-    var kilit = tuttuklari(yapi, d, i);
-    if (yapi.halkalar[i].kapali || kilit.length) return { durum: yeni, sonuc: 'kilitli', kilitleyen: kilit };
-    var tut = tutanlar(yapi, d, i);
-    if (!tut.length) return { durum: yeni, sonuc: 'yok' };
-    // Saat yönünde ilk kelepçeye kadar dön
-    var enIyi = null;
-    tut.forEach(function (k) {
-      var adim = ((yapi.baglar[k].aci - d.g[i]) % ADIM + ADIM) % ADIM;
-      if (adim === 0) adim = ADIM;
-      if (!enIyi || adim < enIyi.adim) enIyi = { k: k, adim: adim };
-    });
-    yeni.g[i] = (d.g[i] + enIyi.adim) % ADIM;
-    yeni.aktif[enIyi.k] = false;
-    var giden = temizle(yapi, yeni);
-    return { durum: yeni, sonuc: 'dondu', adim: enIyi.adim, dusen: enIyi.k, giden: giden };
-  }
-
-  function bitti(d) { return d.var.every(function (v) { return !v; }); }
-
-  // Çözüm sırası: her adımda serbest bir halkaya dokun (bu oyunda yanlış ama geçerli hamle yoktur;
-  // yalnızca kilitli halkaya dokunmak hatadır). Çözülemiyorsa null.
-  function coz(yapi, d) {
-    var yol = [], s = kopya(d), sinir = 1000;
-    while (!bitti(s) && sinir--) {
-      var i = -1;
-      for (var k = 0; k < yapi.halkalar.length; k++) if (serbest(yapi, s, k)) { i = k; break; }
-      if (i < 0) return null;
-      yol.push(i);
-      s = dokun(yapi, s, i).durum;
+  // Kartı temel işlemlere açar. s: 0..1 araç gücü (animasyon için)
+  function islemler(kart, s) {
+    if (s === undefined) s = 1;
+    switch (kart.tip) {
+      case 'damla': return [{ t: 'd', x: kart.x, y: kart.y, r: kart.r * Math.sqrt(s), renk: kart.renk }];
+      case 'serpme': return kart.noktalar.map(function (n) { return { t: 'd', x: n[0], y: n[1], r: n[2] * Math.sqrt(s), renk: kart.renk }; });
+      case 'igne': {
+        // (x1,y1)'den (x2,y2)'ye çekilen tek iğne
+        var dx = kart.x2 - kart.x1, dy = kart.y2 - kart.y1, L = Math.hypot(dx, dy);
+        return [{ t: 'i', bx: kart.x1, by: kart.y1, mx: dx / L, my: dy / L, a: kart.a * s, l: kart.l }];
+      }
+      case 'tarak': case 'gelgit': {
+        // dikey tarak: dişler dikey çizgiler, aşağı çekilir; yatay tarak: dişler yatay, sağa çekilir
+        var dikey = kart.yon === 'dikey';
+        return [{ t: kart.tip === 'tarak' ? 'k' : 'g', dikey: dikey, aralik: kart.aralik, ofset: kart.ofset || 0, a: kart.a * s, l: kart.l }];
+      }
+      case 'dalga': return [{ t: 'w', dikey: kart.yon === 'dikey', A: kart.genlik * s, boy: kart.boy, faz: kart.faz || 0 }];
+      case 'burgu': return [{ t: 'b', x: kart.x, y: kart.y, a: kart.a * s, l: kart.l }];
     }
-    return bitti(s) ? yol : null;
+    return [];
   }
 
-  var api = { ADIM: ADIM, KOMSU: KOMSU, konum: konum, kur: kur, baslangic: baslangic, kopya: kopya,
-    tuttuklari: tuttuklari, tutanlar: tutanlar, serbest: serbest, dokun: dokun, bitti: bitti, coz: coz };
+  // Kart listesini (son kart kısmi güçte olabilir) düz işlem listesine çevirir
+  function hazirla(kartlar, sonGuc) {
+    var l = [];
+    kartlar.forEach(function (k, i) {
+      var s = (i === kartlar.length - 1 && sonGuc !== undefined) ? sonGuc : 1;
+      islemler(k, s).forEach(function (o) { l.push(o); });
+    });
+    return l;
+  }
+
+  // (x, y) noktasının rengi
+  function renk(ops, x, y) {
+    for (var k = ops.length - 1; k >= 0; k--) {
+      var o = ops[k];
+      switch (o.t) {
+        case 'd': {
+          var dx = x - o.x, dy = y - o.y, d2 = dx * dx + dy * dy, r2 = o.r * o.r;
+          if (d2 < r2) return o.renk;
+          var f = Math.sqrt(1 - r2 / d2);
+          x = o.x + dx * f; y = o.y + dy * f;
+          break;
+        }
+        case 'i': {
+          var d = Math.abs((x - o.bx) * o.my - (y - o.by) * o.mx);
+          var z = o.a * o.l / (d + o.l);
+          x -= z * o.mx; y -= z * o.my;
+          break;
+        }
+        case 'k': case 'g': {
+          var u = o.dikey ? x : y;
+          var v = (u - o.ofset) / o.aralik, en = Math.round(v);
+          var dd = Math.abs(v - en) * o.aralik;
+          var zz = o.a * o.l / (dd + o.l);
+          if (o.t === 'g' && (en & 1)) zz = -zz;
+          if (o.dikey) y -= zz; else x -= zz;
+          break;
+        }
+        case 'w': {
+          if (o.dikey) y -= o.A * Math.sin(2 * Math.PI * x / o.boy + o.faz);
+          else x -= o.A * Math.sin(2 * Math.PI * y / o.boy + o.faz);
+          break;
+        }
+        case 'b': {
+          var bx = x - o.x, by = y - o.y, dist = Math.hypot(bx, by);
+          var th = -o.a * Math.exp(-dist / o.l);
+          var c = Math.cos(th), sn = Math.sin(th);
+          x = o.x + bx * c - by * sn; y = o.y + bx * sn + by * c;
+          break;
+        }
+      }
+    }
+    return 0;
+  }
+
+  // w×h ızgarada renk numaraları
+  function ciz(ops, w, h, cikti) {
+    cikti = cikti || new Uint8Array(w * h);
+    for (var j = 0; j < h; j++) {
+      var y = (j + 0.5) / h * BOY;
+      for (var i = 0; i < w; i++) cikti[j * w + i] = renk(ops, (i + 0.5) / w * EN, y);
+    }
+    return cikti;
+  }
+
+  // Benzerlik: boyalı alanlarda aynı renk oranı (ikisi de kâğıt olan yerler sayılmaz)
+  var BW = 48, BH = 72;
+  function benzerlik(a, b) {
+    var ortak = 0, toplam = 0;
+    for (var k = 0; k < a.length; k++) {
+      if (a[k] === 0 && b[k] === 0) continue;
+      toplam++;
+      if (a[k] === b[k]) ortak++;
+    }
+    return toplam ? ortak / toplam : 1;
+  }
+  function izgara(kartlar) { return ciz(hazirla(kartlar), BW, BH); }
+
+  var api = { EN: EN, BOY: BOY, RENKLER: RENKLER, RENK_ADI: RENK_ADI, islemler: islemler, hazirla: hazirla,
+    renk: renk, ciz: ciz, benzerlik: benzerlik, izgara: izgara, BW: BW, BH: BH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.HalkaMotor = api;
+  else root.EbruMotor = api;
 })(this);

@@ -3,70 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f6ead6">
-<title>Halka Çöz</title>
+<meta name="theme-color" content="#2a2320">
+<title>Ebru Ustası</title>
 <style>
-  :root { --zemin: #f6ead6; --kart: #fff7ea; --yazi: #5a3a22; --soluk: #a07b5c; --vurgu: #ff8a3d; --golge: #e2cfb2; }
+  :root { --zemin: #2a2320; --panel: #3a302b; --panel2: #4a3d36; --yazi: #f6ecdb; --soluk: #bfae98; --altin: #e2a72e; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; }
   #uygulama { display: flex; flex-direction: column; height: 100%;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; }
-  .etiket { font-size: 13px; color: var(--soluk); font-weight: 600; }
-  .deger { font-size: 24px; font-weight: 800; }
-  .orta { text-align: center; background: var(--kart); border-radius: 18px; padding: 6px 22px; box-shadow: 0 2px 0 var(--golge); }
-  #tuval { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
-  .alt { padding: 8px 10px 18px; min-height: 96px; display: flex; align-items: center; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 14px 4px; }
+  #baslik { flex: 1; min-width: 0; }
+  .etiket { font-size: 12px; color: var(--soluk); }
+  #seviyeAd { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hedefKutu { text-align: center; cursor: pointer; }
+  #hedef { display: block; width: 62px; height: 93px; border-radius: 8px; border: 2px solid var(--altin); }
+  #hedefKutu .etiket { margin-top: 2px; }
+  #benzerlikSatir { display: flex; align-items: center; gap: 10px; padding: 2px 14px 6px; }
+  #cubuk { flex: 1; height: 12px; background: var(--panel); border-radius: 6px; position: relative; overflow: hidden; }
+  #dolgu { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #b83a3f, #e2a72e, #3f7f56); transition: width .4s; }
+  .cizgi { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.5); }
+  #yuzde { font-size: 20px; font-weight: 700; min-width: 58px; text-align: right; }
+  #bitir { flex: 0 0 auto; padding: 6px 12px; font-size: 13px; background: var(--altin); color: #2a2320; display: none; }
+  #bitir.goster { display: block; }
+  #tekneKutu { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 14px; }
+  #tekne { border-radius: 14px; box-shadow: 0 0 0 6px #5a4636, 0 0 0 8px #2f2622, 0 10px 30px rgba(0,0,0,.5); touch-action: manipulation; }
+  #kartlar { display: flex; gap: 8px; padding: 10px 12px 6px; overflow-x: auto; scrollbar-width: none; }
+  #kartlar::-webkit-scrollbar { display: none; }
+  .kart { flex: 0 0 auto; width: 74px; padding: 6px 4px 6px; border-radius: 14px; background: var(--panel2); position: relative;
+    box-shadow: 0 3px 0 #1d1815; text-align: center; font-size: 11px; font-weight: 600; color: var(--yazi); }
+  .kart canvas { display: block; margin: 0 auto 3px; width: 48px; height: 60px; }
+  .kart.kullanildi { opacity: .35; box-shadow: none; transform: translateY(2px); }
+  .kart .sira { position: absolute; top: 4px; right: 4px; background: var(--altin); color: #2a2320; border-radius: 9px; font-size: 11px; min-width: 18px; height: 18px; line-height: 18px; }
+  @keyframes nab { 0%, 100% { box-shadow: 0 3px 0 #1d1815, 0 0 0 0 rgba(226,167,46,.9); } 50% { box-shadow: 0 3px 0 #1d1815, 0 0 0 7px rgba(226,167,46,0); } }
+  .kart.vurgu { animation: nab .8s infinite; background: #6a5446; }
+  .alt { padding: 6px 10px 16px; min-height: 84px; display: flex; align-items: center; }
   #kontroller { display: flex; gap: 7px; width: 100%; }
-  button { font: inherit; border: none; border-radius: 16px; background: var(--kart); color: var(--yazi);
-    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 3px 0 var(--golge); cursor: pointer; font-weight: 600; }
-  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--golge); }
-  #kontroller button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
-  #kontroller button .ikon { display: block; font-size: 19px; line-height: 1.25; }
-  #kontroller button.aktif { background: var(--vurgu); color: #fff; }
-  /* Bölüm sonu: alttaki sonuç çubuğu ve hareketli ok */
+  button { font: inherit; border: none; border-radius: 14px; background: var(--panel); color: var(--yazi);
+    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 3px 0 #1d1815; cursor: pointer; font-weight: 600; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1815; }
+  #kontroller button { font-size: 12px; padding: 8px 2px; min-width: 0; white-space: nowrap; }
+  #kontroller button .ikon { display: block; font-size: 18px; line-height: 1.25; }
+  #kontroller button.aktif { background: var(--altin); color: #2a2320; }
   #sonuc { display: none; width: 100%; align-items: center; gap: 12px; }
   .bitti #kontroller { display: none; }
   .bitti #sonuc { display: flex; animation: gir .35s ease-out; }
   @keyframes gir { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
   #sonucSol { flex: 1; text-align: left; }
-  #yildizGoster { font-size: 30px; letter-spacing: 3px; color: #ffb300; line-height: 1; }
-  #yildizGoster .bos { color: #e6d6bd; }
+  #yildizGoster { font-size: 30px; letter-spacing: 3px; color: var(--altin); line-height: 1; }
+  #yildizGoster .bos { color: #5a4c43; }
   #sonucMetin { font-size: 13px; color: var(--soluk); margin-top: 4px; }
   #tekrar { flex: 0 0 auto; padding: 12px 14px; font-size: 20px; }
-  #sonraki { flex: 0 0 auto; width: 92px; height: 72px; border-radius: 22px; background: var(--vurgu); color: #fff;
-    box-shadow: 0 4px 0 #c8601f; font-size: 40px; line-height: 1; padding: 0; }
+  #sonraki { flex: 0 0 auto; width: 92px; height: 66px; border-radius: 20px; background: var(--altin); color: #2a2320;
+    box-shadow: 0 4px 0 #9c7016; font-size: 38px; line-height: 1; padding: 0; }
   #sonraki span { display: inline-block; animation: ok 0.9s ease-in-out infinite; }
   @keyframes ok { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
-  #bilgi { position: fixed; left: 50%; top: 96px; transform: translate(-50%, -8px); max-width: 88%;
-    background: #5a3a22; color: #fff7ea; padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4;
-    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; }
+  #bilgi { position: fixed; left: 50%; top: 150px; transform: translate(-50%, -8px); max-width: 86%;
+    background: #f6ecdb; color: #2a2320; padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4;
+    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
   #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
-  .perde { position: fixed; inset: 0; background: rgba(60, 38, 20, .5); display: none;
+  .perde { position: fixed; inset: 0; background: rgba(15, 11, 9, .72); display: none;
     align-items: center; justify-content: center; padding: 22px; z-index: 5; }
   .perde.acik { display: flex; }
-  .kutu { background: var(--kart); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 380px; text-align: center; }
-  .kutu h2 { margin: 0 0 6px; font-size: 24px; }
-  .birincil { background: var(--vurgu); color: #fff; width: 100%; padding: 14px; font-size: 17px; box-shadow: 0 3px 0 #c8601f; }
-  .ikincil { margin-top: 10px; width: 100%; }
-  #bolumIzgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; max-height: 52vh; overflow-y: auto; padding: 2px; }
-  #bolumIzgara button { padding: 10px 0 6px; font-size: 17px; }
-  #bolumIzgara button small { display: block; font-size: 10px; color: #ffb300; min-height: 13px; letter-spacing: -1px; }
+  .kutu { background: var(--panel); border-radius: 22px; padding: 22px; width: 100%; max-width: 380px; text-align: center; }
+  .kutu h2 { margin: 0 0 8px; font-size: 22px; }
+  .birincil { background: var(--altin); color: #2a2320; width: 100%; padding: 14px; font-size: 17px; box-shadow: 0 3px 0 #9c7016; }
+  .ikincil { margin-top: 10px; width: 100%; background: var(--panel2); }
+  #bolumIzgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
+  #bolumIzgara button { padding: 10px 0 6px; font-size: 17px; background: var(--panel2); }
+  #bolumIzgara button small { display: block; font-size: 10px; color: var(--altin); min-height: 13px; letter-spacing: -1px; }
   #bolumIzgara button:disabled { opacity: .35; }
-  #nasil { font-size: 15px; line-height: 1.5; text-align: left; }
+  #nasil { font-size: 14px; line-height: 1.5; text-align: left; }
   #nasil p { margin: 8px 0; }
+  #buyukHedef { width: 240px; height: 360px; border-radius: 12px; display: block; margin: 0 auto 14px; border: 3px solid var(--altin); }
 </style>
 </head>
 <body>
 <div id="uygulama">
   <header>
-    <div><div class="etiket">Seviye</div><div class="deger" id="seviyeNo">1</div></div>
-    <div class="orta"><div class="etiket">Kalan halka</div><div class="deger" id="kalan">0</div></div>
-    <div style="text-align:right"><div class="etiket">Hata</div><div class="deger" id="hata">0</div></div>
+    <div id="baslik"><div class="etiket" id="seviyeNo">Seviye 1</div><div id="seviyeAd"></div></div>
+    <div id="hedefKutu"><canvas id="hedef" width="124" height="186"></canvas><div class="etiket">Hedef</div></div>
   </header>
-  <canvas id="tuval" aria-label="Oyun alanı"></canvas>
+  <div id="benzerlikSatir">
+    <div id="cubuk"><div id="dolgu"></div><div class="cizgi" style="left:80%"></div><div class="cizgi" style="left:90%"></div><div class="cizgi" style="left:98%"></div></div>
+    <div id="yuzde">%0</div>
+    <button id="bitir">Bitir</button>
+  </div>
+  <div id="tekneKutu"><canvas id="tekne"></canvas></div>
   <div id="bilgi" role="status"></div>
+  <div id="kartlar"></div>
   <div class="alt" id="alt">
     <div id="kontroller">
       <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
@@ -83,6 +108,14 @@
   </div>
 </div>
 
+<div class="perde" id="hedefPerde">
+  <div class="kutu">
+    <h2>Hedef desen</h2>
+    <canvas id="buyukHedef" width="320" height="480"></canvas>
+    <button class="birincil" id="hedefKapat">Kapat</button>
+  </div>
+</div>
+
 <div class="perde" id="bolumPerde">
   <div class="kutu">
     <h2>Bölümler</h2>
@@ -94,12 +127,12 @@
 
 <div class="perde" id="nasilPerde">
   <div class="kutu">
-    <h2>Nasıl oynanır?</h2>
+    <h2>Ebru Ustası</h2>
     <div id="nasil">
-      <p>Halkalar kelepçelerle birbirine takılı. <b>Kelepçe, kendi rengindeki halkaya aittir</b> ve komşu halkayı tutar.</p>
-      <p><b>Bir halkaya dokun:</b> Halka döner, açıklığı kelepçeye gelince kelepçeden kayıp kurtulur.</p>
-      <p>Ama kendi kelepçesi hâlâ başka bir halkayı tutuyorsa halka <b>kilitlidir</b>, dönemez. Önce onun tuttuğu halkaları kurtar.</p>
-      <p>Hiçbir bağı kalmayan halka uçup gider. Bütün halkaları temizle!</p>
+      <p>Sağ üstteki <b>hedef deseni</b> teknede yeniden yarat.</p>
+      <p>Alttaki <b>kartlara dokun</b>: damla boyayı teknede açar; iğne, tarak, dalga ve burgu suyun üstündeki boyayı çeker.</p>
+      <p>Asıl sır <b>sırada</b>: önce damlatıp sonra tararsan damla uzar; önce tarayıp sonra damlatırsan yuvarlak kalır.</p>
+      <p>Her kartı kullanmak zorunda değilsin. Benzerlik %98'e ulaşınca 3 yıldız!</p>
     </div>
     <button class="birincil" id="nasilKapat">Başla</button>
   </div>
