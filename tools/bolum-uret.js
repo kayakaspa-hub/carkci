@@ -1,120 +1,173 @@
-// Bölüm üretici ve doğrulayıcı.
+// Işık Ustası bölüm üretici ve doğrulayıcı.
 // Kullanım: node tools/bolum-uret.js  -> js/levels.js dosyasını yeniden yazar.
 //
-// Her düzen için bütün durumların hamle grafiği çıkarılır, hedeften geriye BFS yapılır.
-// Böylece her başlangıç durumunun hedefe en az kaç hamlede vardığı kesin olarak bilinir.
+// Yöntem: aynalar rastgele bir "çözüm" yönelimiyle yerleştirilir, ışınlar izlenir ve kristaller
+// ışığın geçtiği yerlere, oradaki renk karışımıyla konur. Sonra aynaların bir kısmı çevrilerek
+// başlangıç oluşturulur. Bütün yönelim kombinasyonları denenerek her çözüm bulunur;
+// en az hamle (par) başlangıçtan en yakın çözüme olan dokunuş sayısıdır.
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const E = require('../js/engine.js');
+const M = require('../js/engine.js');
+const R = 1, B = 2, Y = 4;
 
-// t: diş sayısı, p: bağlı olduğu çark, a: açı (0 sağ, 90 aşağı), krank: oyuncunun çevirdiği çark,
-// mandal: +1 (yalnızca saat yönünde döner) / -1 (yalnızca ters yönde), eksik: [ilk eksik diş, eksik diş sayısı]
-// ikiYon: en kısa çözümde hem sağ hem sol gereksin
-const DUZENLER = [
-  { ad: 'Krank', hedefPar: 3, carklar: [{ t: 12, krank: true }, { t: 8, p: 0, a: 0 }] },
-  { ad: 'Zincir', hedefPar: 4, carklar: [{ t: 10, krank: true }, { t: 8, p: 0, a: 0 }, { t: 10, p: 1, a: 60 }] },
-  { ad: 'İlk mandal', hedefPar: 5, ikiYon: true, carklar: [{ t: 10, krank: true }, { t: 8, p: 0, a: 0, mandal: -1 }, { t: 10, p: 1, a: 0 }] },
-  { ad: 'Çatal', hedefPar: 6, ikiYon: true, carklar: [{ t: 12, krank: true }, { t: 8, p: 0, a: -90, mandal: -1 }, { t: 8, p: 0, a: 90, mandal: 1 }] },
-  { ad: 'Uzun kol', hedefPar: 7, ikiYon: true, carklar: [{ t: 10, krank: true }, { t: 8, p: 0, a: 0 }, { t: 10, p: 1, a: 60, mandal: 1 }, { t: 6, p: 2, a: 0 }, { t: 8, p: 0, a: 180, mandal: 1 }] },
-  { ad: 'Eksik diş', hedefPar: 6, ikiYon: true, carklar: [{ t: 12, krank: true }, { t: 10, p: 0, a: 0, eksik: [0, 4] }, { t: 8, p: 1, a: 0 }] },
-  { ad: 'Saat', hedefPar: 8, ikiYon: true, carklar: [{ t: 12, krank: true }, { t: 8, p: 0, a: -90, mandal: -1 }, { t: 10, p: 0, a: 30, eksik: [0, 3] }, { t: 6, p: 2, a: 30 }, { t: 8, p: 0, a: 150 }] },
-  { ad: 'Merdiven', hedefPar: 9, ikiYon: true, carklar: [{ t: 10, krank: true }, { t: 8, p: 0, a: 0, mandal: 1 }, { t: 10, p: 1, a: 90, eksik: [2, 4] }, { t: 8, p: 2, a: 0 }, { t: 6, p: 0, a: 180, mandal: -1 }] },
-  { ad: 'Örümcek', hedefPar: 10, ikiYon: true, carklar: [{ t: 12, krank: true }, { t: 8, p: 0, a: -90, eksik: [0, 3] }, { t: 8, p: 0, a: 30, mandal: -1 }, { t: 8, p: 0, a: 150, mandal: 1 }, { t: 6, p: 1, a: -90 }, { t: 6, p: 2, a: 30 }] },
-  { ad: 'Usta işi', hedefPar: 11, ikiYon: true, carklar: [{ t: 10, krank: true }, { t: 10, p: 0, a: 0, eksik: [0, 5] }, { t: 8, p: 1, a: -60, mandal: 1 }, { t: 8, p: 1, a: 60 }, { t: 6, p: 3, a: 0, eksik: [0, 2] }, { t: 8, p: 0, a: 180, mandal: -1 }] },
+// w×h ızgara; kaynaklar: renkler; ayna, bolucu, kristal, duvar, sabit: adetler;
+// karisim: en az bir kristal karışık renk olsun; par: [en az, en çok]
+const PLAN = [
+  { ad: 'İlk ışık', w: 5, h: 6, kaynaklar: [R], ayna: 1, kristal: 1, par: [1, 1] },
+  { ad: 'Köşe', w: 5, h: 6, kaynaklar: [R], ayna: 2, kristal: 1, par: [2, 2] },
+  { ad: 'Zikzak', w: 5, h: 7, kaynaklar: [R], ayna: 3, kristal: 2, par: [2, 3] },
+  { ad: 'İki renk', w: 6, h: 7, kaynaklar: [R, B], ayna: 3, kristal: 2, par: [3, 3] },
+  { ad: 'Duvarlar', w: 6, h: 7, kaynaklar: [R, B], ayna: 4, kristal: 2, duvar: 2, par: [3, 4] },
+  { ad: 'Mor', w: 6, h: 8, kaynaklar: [R, B], ayna: 4, kristal: 2, karisim: true, par: [3, 4] },
+  { ad: 'Kesişme', w: 6, h: 8, kaynaklar: [R, B], ayna: 5, kristal: 3, karisim: true, duvar: 2, par: [4, 5] },
+  { ad: 'Yeşil', w: 6, h: 8, kaynaklar: [B, Y], ayna: 5, kristal: 3, karisim: true, duvar: 3, par: [4, 5] },
+  { ad: 'Kilitli ayna', w: 6, h: 8, kaynaklar: [R, Y], ayna: 6, sabit: 1, kristal: 3, karisim: true, duvar: 3, par: [4, 5] },
+  { ad: 'Üç renk', w: 6, h: 8, kaynaklar: [R, B, Y], ayna: 6, kristal: 3, karisim: true, duvar: 2, par: [5, 6] },
+  { ad: 'Bölücü cam', w: 6, h: 8, kaynaklar: [R], ayna: 3, bolucu: 1, kristal: 3, par: [3, 4] },
+  { ad: 'Çatal ışık', w: 6, h: 8, kaynaklar: [R, B], ayna: 4, bolucu: 1, kristal: 3, karisim: true, duvar: 2, par: [4, 5] },
+  { ad: 'Gökkuşağı', w: 6, h: 8, kaynaklar: [R, B, Y], ayna: 6, bolucu: 1, kristal: 4, karisim: true, duvar: 3, par: [5, 6] },
+  { ad: 'Labirent', w: 6, h: 9, kaynaklar: [R, B], ayna: 6, bolucu: 2, kristal: 4, karisim: true, duvar: 5, par: [5, 6] },
+  { ad: 'Fener', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 7, bolucu: 1, kristal: 4, karisim: true, duvar: 4, sabit: 1, par: [6, 7] },
+  { ad: 'Kale', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 8, bolucu: 1, kristal: 4, karisim: true, duvar: 5, par: [6, 7] },
+  { ad: 'Prizma', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 7, bolucu: 2, kristal: 5, karisim: true, duvar: 4, par: [6, 8] },
+  { ad: 'Gece', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 9, bolucu: 1, kristal: 5, karisim: true, duvar: 6, sabit: 2, par: [7, 8] },
+  { ad: 'Ayna salonu', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 10, bolucu: 2, kristal: 5, karisim: true, duvar: 5, par: [7, 9] },
+  { ad: 'Usta işi', w: 7, h: 9, kaynaklar: [R, B, Y], ayna: 10, bolucu: 2, kristal: 6, karisim: true, duvar: 6, sabit: 2, par: [8, 10] },
 ];
 
 function rng(tohum) {
   let s = tohum >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
+const karistir = (dizi, r) => { for (let i = dizi.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [dizi[i], dizi[j]] = [dizi[j], dizi[i]]; } return dizi; };
 
-function kontrol(yapi, ad) {
-  const c = yapi.carklar;
-  for (let a = 0; a < c.length; a++) for (let b = a + 1; b < c.length; b++) {
-    if (yapi.komsu[a].includes(b)) continue;
-    const d = Math.hypot(c[a].x - c[b].x, c[a].y - c[b].y);
-    if (d < c[a].r + c[b].r + 14) throw new Error(`${ad}: ${a} ve ${b} üst üste biniyor (mesafe ${d.toFixed(1)})`);
+function dene(plan, r) {
+  const { w, h } = plan;
+  const dolu = {}, parcalar = [];
+  const koy = p => { dolu[p.x + ',' + p.y] = true; parcalar.push(p); };
+  const bos = (x, y) => !dolu[x + ',' + y];
+  const rastgeleBos = ic => {
+    for (let k = 0; k < 200; k++) {
+      const x = ic ? 1 + Math.floor(r() * (w - 2)) : Math.floor(r() * w);
+      const y = ic ? 1 + Math.floor(r() * (h - 2)) : Math.floor(r() * h);
+      if (bos(x, y)) return [x, y];
+    }
+    return null;
+  };
+
+  // Kaynaklar kenarda, içe bakar
+  for (const renk of plan.kaynaklar) {
+    let ok = false;
+    for (let k = 0; k < 100 && !ok; k++) {
+      const kenar = Math.floor(r() * 4);
+      let x, y, yon;
+      if (kenar === 0) { x = 0; y = 1 + Math.floor(r() * (h - 2)); yon = 'D'; }
+      else if (kenar === 1) { x = w - 1; y = 1 + Math.floor(r() * (h - 2)); yon = 'B'; }
+      else if (kenar === 2) { y = 0; x = 1 + Math.floor(r() * (w - 2)); yon = 'G'; }
+      else { y = h - 1; x = 1 + Math.floor(r() * (w - 2)); yon = 'K'; }
+      if (bos(x, y)) { koy({ tip: 'kaynak', x, y, yon, renk }); ok = true; }
+    }
+    if (!ok) return null;
   }
-  const kenar = yapi.komsu.reduce((s, k) => s + k.length, 0) / 2;
-  if (kenar !== c.length - 1) throw new Error(`${ad}: çarklar ağaç gibi bağlı değil (halka var)`);
+  // Aynalar ve bölücüler, çözüm yönelimiyle
+  const cozum = [];
+  const toplam = (plan.ayna || 0) + (plan.bolucu || 0);
+  for (let k = 0; k < toplam; k++) {
+    const yer = rastgeleBos(true); if (!yer) return null;
+    koy({ tip: k < (plan.ayna || 0) ? 'ayna' : 'bolucu', x: yer[0], y: yer[1] });
+    cozum.push(Math.floor(r() * 2));
+  }
+  for (let k = 0; k < (plan.duvar || 0); k++) {
+    const yer = rastgeleBos(false); if (!yer) return null;
+    koy({ tip: 'duvar', x: yer[0], y: yer[1] });
+  }
+  const seviye = { w, h, parcalar };
+  const s = M.isle(seviye, cozum);
+  const d = M.dokunulabilir(seviye);
+  if (d.some(i => !s.isabet[i])) return null; // her ayna çözümde ışık almalı
+
+  // Işığın geçtiği boş hücreler ve oradaki renk karışımı (lazerin ilk düz yolu hariç)
+  const hucre = {};
+  const kaynaklar = parcalar.filter(p => p.tip === 'kaynak');
+  s.isinlar.forEach((isin, ki) => {
+    let yansidi = false;
+    isin.parcalar.forEach(([, , x2, y2]) => {
+      if (!Number.isInteger(x2) || !Number.isInteger(y2)) return;
+      const anahtar = x2 + ',' + y2;
+      if (dolu[anahtar]) { yansidi = true; return; }
+      if (!yansidi) return;
+      hucre[anahtar] = (hucre[anahtar] || 0) | kaynaklar[ki].renk;
+    });
+  });
+  const adaylar = karistir(Object.keys(hucre).map(k => ({ k, m: hucre[k], bit: [1, 2, 4].filter(b => hucre[k] & b).length })), r);
+  if (adaylar.length < plan.kristal) return null;
+  const secilen = [];
+  if (plan.karisim) {
+    const karisik = adaylar.find(a => a.bit >= 2);
+    if (!karisik) return null;
+    secilen.push(karisik);
+  }
+  for (const a of adaylar) { if (secilen.length >= plan.kristal) break; if (!secilen.includes(a)) secilen.push(a); }
+  secilen.forEach(a => { const [x, y] = a.k.split(',').map(Number); koy({ tip: 'kristal', x, y, renk: a.m }); });
+
+  // Sabit aynalar: çözüm yönelimiyle kilitlenir
+  let yonler = cozum.slice();
+  if (plan.sabit) {
+    const tumu = M.dokunulabilir(seviye);
+    const kilit = karistir(tumu.filter(i => parcalar[i].tip === 'ayna'), r).slice(0, plan.sabit);
+    kilit.forEach(i => { parcalar[i].sabit = true; parcalar[i].o = cozum[tumu.indexOf(i)]; });
+    yonler = tumu.filter(i => !kilit.includes(i)).map(i => cozum[tumu.indexOf(i)]);
+  }
+  if (!M.tamamMi(seviye, M.isle(seviye, yonler))) return null;
+
+  // Bütün çözümler
+  const n = yonler.length;
+  if (n > 16) return null;
+  const cozumler = [];
+  for (let m = 0; m < (1 << n); m++) {
+    const y = []; for (let i = 0; i < n; i++) y.push((m >> i) & 1);
+    if (M.tamamMi(seviye, M.isle(seviye, y))) cozumler.push(y);
+  }
+  const mesafe = (a, b) => a.reduce((t, x, i) => t + (x !== b[i] ? 1 : 0), 0);
+  const kristaller = parcalar.map((p, i) => i).filter(i => parcalar[i].tip === 'kristal');
+  for (let k = 0; k < 60; k++) {
+    const bas = yonler.map(x => (r() < 0.5 ? x : 1 - x));
+    const par = Math.min(...cozumler.map(c => mesafe(c, bas)));
+    if (par < plan.par[0] || par > plan.par[1]) continue;
+    const ilk = M.isle(seviye, bas);
+    const dogru = kristaller.filter(i => ilk.kristal[i] === parcalar[i].renk).length;
+    if (kristaller.length === 1 ? dogru > 0 : dogru * 2 >= kristaller.length) continue;
+    return { ad: plan.ad, w, h, par, parcalar, baslangic: bas, cozumler: cozumler.slice(0, 64), cozumSayisi: cozumler.length };
+  }
+  return null;
 }
 
 const cikti = [];
-DUZENLER.forEach((d, no) => {
-  const yapi = E.kur(d);
-  kontrol(yapi, d.ad);
-  const n = yapi.carklar.length;
-  const taban = []; let N = 1;
-  for (let i = 0; i < n; i++) { taban.push(N); N *= yapi.carklar[i].t; }
-  const kodla = p => p.reduce((s, x, i) => s + x * taban[i], 0);
-  const ac = kod => { const p = new Array(n); for (let j = n - 1; j >= 0; j--) { p[j] = Math.floor(kod / taban[j]); kod -= p[j] * taban[j]; } return p; };
-
-  // İleri hamle grafiği ve ters kenarlar
-  const sag = new Int32Array(N), sol = new Int32Array(N);
-  const girenSay = new Int32Array(N + 1);
-  for (let k = 0; k < N; k++) {
-    const p = ac(k);
-    sag[k] = kodla(E.uygula(yapi, p, 1)); sol[k] = kodla(E.uygula(yapi, p, -1));
-    girenSay[sag[k] + 1]++; girenSay[sol[k] + 1]++;
-  }
-  for (let k = 0; k < N; k++) girenSay[k + 1] += girenSay[k];
-  const doluluk = girenSay.slice(0, N), giren = new Int32Array(2 * N);
-  for (let k = 0; k < N; k++) { giren[doluluk[sag[k]]++] = k; giren[doluluk[sol[k]]++] = k; }
-
-  const r = rng(no * 7919 + 31);
-  let sonuc = null;
+PLAN.forEach((plan, no) => {
+  const r = rng(no * 104729 + 7);
   let enIyi = null;
-  for (let deneme = 0; deneme < (d.ikiYon ? 25 : 1); deneme++) {
-    sonuc = null;
-    const hedef = yapi.carklar.map(c => Math.floor(r() * c.t));
-    const hk = kodla(hedef);
-    const mesafe = new Int16Array(N).fill(-1), q = new Int32Array(N);
-    let qb = 0, qs = 0; mesafe[hk] = 0; q[qs++] = hk;
-    while (qb < qs) {
-      const k = q[qb++];
-      for (let e = girenSay[k]; e < girenSay[k + 1]; e++) {
-        const o = giren[e]; if (mesafe[o] !== -1) continue;
-        mesafe[o] = mesafe[k] + 1; q[qs++] = o;
-      }
-    }
-    const adaylar = [];
-    for (let k = 0; k < N; k++) {
-      if (mesafe[k] !== d.hedefPar) continue;
-      const p = ac(k);
-      if (p.some((x, i) => x === hedef[i])) continue;
-      let donus = 0;
-      if (d.ikiYon) {
-        const c = E.coz(yapi, p, hedef);
-        if (!(c.yol.includes(1) && c.yol.includes(-1))) continue;
-        for (let i = 1; i < c.yol.length; i++) if (c.yol[i] !== c.yol[i - 1]) donus++;
-      }
-      adaylar.push({ k, donus });
-      if (adaylar.length > 400) break;
-    }
-    if (adaylar.length) {
-      // Yön değiştirmesi en çok olan başlangıçları tercih et: sadece saymakla çözülmesin
-      const enCok = Math.max(...adaylar.map(a => a.donus));
-      const iyiler = adaylar.filter(a => a.donus === enCok);
-      sonuc = { hedef, bas: ac(iyiler[Math.floor(r() * iyiler.length)].k), donus: enCok };
-      if (!enIyi || sonuc.donus > enIyi.donus) enIyi = sonuc;
-    }
+  for (let k = 0; k < 6000; k++) {
+    const sv = dene(plan, r);
+    if (!sv) continue;
+    const puan = -sv.cozumSayisi * 10 + sv.par; // az çözümlü bölüm daha iyi bulmacadır
+    if (!enIyi || puan > enIyi.puan) enIyi = Object.assign(sv, { puan });
+    if (enIyi.cozumSayisi === 1 && k > 400) break;
   }
-  sonuc = enIyi;
-  if (!sonuc) throw new Error(`${d.ad}: ${d.hedefPar} hamlelik uygun başlangıç bulunamadı`);
-
-  // Bağımsız doğrulama: oyunun kendi çözücüsüyle ileri yönde çöz ve yolu oynat
-  const c = E.coz(yapi, sonuc.bas, sonuc.hedef);
-  if (c.mesafe !== d.hedefPar) throw new Error(`${d.ad}: doğrulama uyuşmadı (${c.mesafe})`);
-  let p = sonuc.bas; for (const y of c.yol) p = E.uygula(yapi, p, y);
-  if (!E.bitti(p, sonuc.hedef)) throw new Error(`${d.ad}: çözüm yolu hedefe varmadı`);
-
-  cikti.push({ ad: d.ad, par: c.mesafe, carklar: d.carklar, baslangic: sonuc.bas, hedef: sonuc.hedef });
-  const yolMetni = c.yol.map(y => (y > 0 ? 'S' : 'L')).join('');
-  console.log(`${String(no + 1).padStart(2)}. ${d.ad.padEnd(12)} çark: ${n}  durum: ${String(N).padStart(7)}  en az: ${String(c.mesafe).padStart(2)}  çözüm: ${yolMetni}`);
+  if (!enIyi) throw new Error(plan.ad + ': uygun bölüm üretilemedi');
+  delete enIyi.puan;
+  // Doğrulama
+  if (M.tamamMi(enIyi, M.isle(enIyi, enIyi.baslangic))) throw new Error(plan.ad + ': başlangıç zaten çözülmüş');
+  const yakin = M.enYakinCozum(enIyi, enIyi.baslangic);
+  if (yakin.fark.length !== enIyi.par) throw new Error(plan.ad + ': par uyuşmadı');
+  const bitis = enIyi.baslangic.slice(); yakin.fark.forEach(k => { bitis[k] = 1 - bitis[k]; });
+  if (!M.tamamMi(enIyi, M.isle(enIyi, bitis))) throw new Error(plan.ad + ': çözüm doğrulanamadı');
+  cikti.push(enIyi);
+  const say = t => enIyi.parcalar.filter(p => p.tip === t).length;
+  console.log(`${String(no + 1).padStart(2)}. ${plan.ad.padEnd(12)} ${enIyi.w}x${enIyi.h}  ayna:${String(say('ayna')).padStart(2)} bölücü:${say('bolucu')} kristal:${say('kristal')}  en az: ${String(enIyi.par).padStart(2)}  çözüm sayısı: ${enIyi.cozumSayisi}`);
 });
 
 fs.writeFileSync(path.join(__dirname, '..', 'js', 'levels.js'),
   '// Bu dosya tools/bolum-uret.js tarafından üretilir. Elle düzenlemeyin.\n' +
-  'window.CARKCI_BOLUMLER = ' + JSON.stringify(cikti, null, 1) + ';\n');
+  'window.ISIK_BOLUMLER = ' + JSON.stringify(cikti) + ';\n');
 console.log('js/levels.js yazıldı.');

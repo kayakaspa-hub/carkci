@@ -3,55 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#3b2a1e">
-<title>Çarkçı</title>
+<meta name="theme-color" content="#0f1124">
+<title>Işık Ustası</title>
 <style>
-  :root {
-    --zemin: #f3e6cf; --ahsap: #3b2a1e; --ahsap-acik: #6b4a32; --yazi: #3b2a1e;
-    --yazi-soluk: #8a6a4f; --pirinc: #c8963e; --kart: #fff8ea;
-  }
+  :root { --zemin: #0f1124; --panel: #1b1e3a; --panel2: #262a4d; --yazi: #eef0ff; --soluk: #8f94c4; --vurgu: #ffd84d; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; }
   #uygulama { display: flex; flex-direction: column; height: 100%;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
-  .etiket { font-size: 13px; color: var(--yazi-soluk); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; }
+  .etiket { font-size: 13px; color: var(--soluk); }
   .deger { font-size: 22px; font-weight: 600; }
-  #seviyeAd { font-size: 14px; color: var(--yazi-soluk); text-align: center; margin-top: 2px; }
+  #seviyeAd { font-size: 14px; color: var(--soluk); text-align: center; margin-top: 2px; }
   .orta { text-align: center; }
   #tuval { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
-  footer { display: flex; justify-content: space-around; gap: 7px; padding: 10px 10px 18px; }
-  button { font: inherit; border: none; border-radius: 14px; background: var(--kart); color: var(--yazi);
-    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #d9c3a0; cursor: pointer; }
-  footer button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
-  footer button.aktif { background: var(--ahsap); color: #fff3dc; box-shadow: 0 2px 0 #1e140d; }
-  #krank { display: flex; gap: 12px; padding: 4px 14px 0; }
-  #krank button { font-size: 18px; font-weight: 600; padding: 14px 6px; background: var(--ahsap); color: #fff3dc; box-shadow: 0 3px 0 #1e140d; }
-  #krank button .ok { font-size: 24px; vertical-align: -3px; }
-  @keyframes nabiz { 0%, 100% { box-shadow: 0 3px 0 #1e140d, 0 0 0 0 rgba(255, 200, 70, .9); } 50% { box-shadow: 0 3px 0 #1e140d, 0 0 0 8px rgba(255, 200, 70, .0); } }
-  #krank button.vurgu { background: #c8963e; color: #2a1b10; animation: nabiz .8s infinite; }
-  #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 86%;
-    background: var(--ahsap); color: #fff3dc; padding: 10px 16px; border-radius: 14px; font-size: 14px;
-    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; }
-  #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
+  footer { display: flex; gap: 7px; padding: 8px 10px 18px; }
+  button { font: inherit; border: none; border-radius: 14px; background: var(--panel); color: var(--yazi);
+    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #090a18; cursor: pointer; }
   button:active { transform: translateY(2px); box-shadow: none; }
-  button .ikon { display: block; font-size: 20px; line-height: 1.2; }
-  .perde { position: fixed; inset: 0; background: rgba(59, 42, 30, .55); display: none;
-    align-items: center; justify-content: center; padding: 24px; z-index: 5; }
+  footer button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
+  footer button .ikon { display: block; font-size: 19px; line-height: 1.25; }
+  footer button.aktif { background: var(--vurgu); color: #2a2100; }
+  #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 88%;
+    background: var(--panel2); color: var(--yazi); padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4;
+    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4;
+    box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
+  .perde { position: fixed; inset: 0; background: rgba(5, 6, 16, .72); display: none;
+    align-items: center; justify-content: center; padding: 22px; z-index: 5; }
   .perde.acik { display: flex; }
-  .kutu { background: var(--kart); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .kutu { background: var(--panel); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5); }
   .kutu h2 { margin: 0 0 6px; font-size: 24px; }
-  .kutu p { margin: 6px 0 16px; color: var(--yazi-soluk); }
-  .yildizlar { font-size: 40px; letter-spacing: 6px; color: var(--pirinc); margin: 8px 0; }
-  .yildizlar .bos { color: #e2d3b8; }
-  .birincil { background: var(--ahsap); color: #fff3dc; box-shadow: 0 2px 0 #1e140d; width: 100%; padding: 14px; font-size: 17px; }
-  .ikincil { margin-top: 10px; width: 100%; }
-  #bolumIzgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
-  #bolumIzgara button { padding: 12px 0 8px; font-size: 18px; font-weight: 600; }
-  #bolumIzgara button small { display: block; font-size: 11px; color: var(--pirinc); font-weight: 400; min-height: 14px; }
-  #bolumIzgara button:disabled { opacity: .4; box-shadow: none; }
+  .kutu p { margin: 6px 0 16px; color: var(--soluk); }
+  .yildizlar { font-size: 40px; letter-spacing: 6px; color: var(--vurgu); margin: 8px 0; text-shadow: 0 0 18px rgba(255, 216, 77, .6); }
+  .yildizlar .bos { color: #3a3e66; text-shadow: none; }
+  .birincil { background: var(--vurgu); color: #2a2100; width: 100%; padding: 14px; font-size: 17px; font-weight: 600; box-shadow: 0 2px 0 #a8871a; }
+  .ikincil { margin-top: 10px; width: 100%; background: var(--panel2); }
+  #bolumIzgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
+  #bolumIzgara button { padding: 10px 0 6px; font-size: 17px; font-weight: 600; background: var(--panel2); }
+  #bolumIzgara button small { display: block; font-size: 10px; color: var(--vurgu); font-weight: 400; min-height: 13px; letter-spacing: -1px; }
+  #bolumIzgara button:disabled { opacity: .35; box-shadow: none; }
   #nasil { font-size: 14px; line-height: 1.5; text-align: left; color: var(--yazi); }
+  #nasil p { color: var(--yazi); margin: 8px 0; }
+  .renk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: 0; }
 </style>
 </head>
 <body>
@@ -63,10 +59,6 @@
   </header>
   <canvas id="tuval" aria-label="Oyun alanı"></canvas>
   <div id="bilgi" role="status"></div>
-  <div id="krank">
-    <button id="sol" aria-label="Krankı sola çevir"><span class="ok">↺</span> Sola çevir</button>
-    <button id="sag" aria-label="Krankı sağa çevir">Sağa çevir <span class="ok">↻</span></button>
-  </div>
   <footer>
     <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
     <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
@@ -78,7 +70,7 @@
 
 <div class="perde" id="kazanPerde">
   <div class="kutu">
-    <h2>Mekanizma çalıştı!</h2>
+    <h2>Bütün kristaller yandı!</h2>
     <div class="yildizlar" id="yildizGoster"></div>
     <p id="kazanMetin"></p>
     <button class="birincil" id="sonraki">Sonraki bölüm</button>
@@ -99,13 +91,15 @@
   <div class="kutu">
     <h2>Nasıl oynanır?</h2>
     <div id="nasil">
-      <p>Her çarkın renkli bir ibresi, ortasında da aynı renkte bir hedef noktası var. Amaç bütün ibreleri hedefe getirmek.</p>
-      <p><b>Krank:</b> Kollu çark. Yalnızca onu çevirebilirsin; <b>Sola çevir / Sağa çevir</b> butonlarıyla ya da krankın sol/sağ yarısına dokunarak. Her seferinde 1 diş döner.</p>
-      <p>Gerçek dişliler gibi bağlı bütün çarklar birlikte döner, her geçişte yön değişir. Küçük çark bir dişte daha büyük açıyla döner.</p>
-      <p><b>Mandallı çark</b> (gri, oklu): Sadece ok yönünde döner. Ters yöne itilirse boşa kayar ve arkasındakileri döndürmez.</p>
-      <p><b>Eksik dişli çark:</b> Dişsiz kısmı komşusuna gelince onu döndürmez.</p>
+      <p>Lazerler ışık gönderir. <b>Aynaya dokun</b>, döner ve ışığı başka yöne yansıtır.</p>
+      <p>Her kristali <b>kendi renginde</b> yak. Işıklar karışır:
+        <span class="renk" style="background:#ff4d5e"></span> + <span class="renk" style="background:#4d9dff"></span> = <span class="renk" style="background:#c06bff"></span> mor,
+        <span class="renk" style="background:#4d9dff"></span> + <span class="renk" style="background:#ffd84d"></span> = <span class="renk" style="background:#49e08a"></span> yeşil,
+        <span class="renk" style="background:#ff4d5e"></span> + <span class="renk" style="background:#ffd84d"></span> = <span class="renk" style="background:#ff9f3d"></span> turuncu.</p>
+      <p>Kristaller şeffaftır; ışık içinden geçip yoluna devam eder. Fazladan bir ışık kristalin rengini bozar.</p>
+      <p>Cıvatalı aynalar kilitlidir. Bölücü cam ışığı ikiye ayırır.</p>
     </div>
-    <button class="birincil" id="nasilKapat">Anladım</button>
+    <button class="birincil" id="nasilKapat">Başla</button>
   </div>
 </div>
 
