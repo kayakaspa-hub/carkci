@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a1e">
+<title>Çarkçı</title>
+<style>
+  :root {
+    --zemin: #f3e6cf; --ahsap: #3b2a1e; --ahsap-acik: #6b4a32; --yazi: #3b2a1e;
+    --yazi-soluk: #8a6a4f; --pirinc: #c8963e; --kart: #fff8ea;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; }
+  #uygulama { display: flex; flex-direction: column; height: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
+  .etiket { font-size: 13px; color: var(--yazi-soluk); }
+  .deger { font-size: 22px; font-weight: 600; }
+  #seviyeAd { font-size: 14px; color: var(--yazi-soluk); text-align: center; margin-top: 2px; }
+  .orta { text-align: center; }
+  #tuval { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
+  footer { display: flex; justify-content: space-around; gap: 10px; padding: 10px 14px 18px; }
+  button { font: inherit; border: none; border-radius: 14px; background: var(--kart); color: var(--yazi);
+    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #d9c3a0; cursor: pointer; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button .ikon { display: block; font-size: 20px; line-height: 1.2; }
+  .perde { position: fixed; inset: 0; background: rgba(59, 42, 30, .55); display: none;
+    align-items: center; justify-content: center; padding: 24px; z-index: 5; }
+  .perde.acik { display: flex; }
+  .kutu { background: var(--kart); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center; }
+  .kutu h2 { margin: 0 0 6px; font-size: 24px; }
+  .kutu p { margin: 6px 0 16px; color: var(--yazi-soluk); }
+  .yildizlar { font-size: 40px; letter-spacing: 6px; color: var(--pirinc); margin: 8px 0; }
+  .yildizlar .bos { color: #e2d3b8; }
+  .birincil { background: var(--ahsap); color: #fff3dc; box-shadow: 0 2px 0 #1e140d; width: 100%; padding: 14px; font-size: 17px; }
+  .ikincil { margin-top: 10px; width: 100%; }
+  #bolumIzgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+  #bolumIzgara button { padding: 12px 0 8px; font-size: 18px; font-weight: 600; }
+  #bolumIzgara button small { display: block; font-size: 11px; color: var(--pirinc); font-weight: 400; min-height: 14px; }
+  #bolumIzgara button:disabled { opacity: .4; box-shadow: none; }
+  #nasil { font-size: 14px; line-height: 1.5; text-align: left; color: var(--yazi); }
+</style>
+</head>
+<body>
+<div id="uygulama">
+  <header>
+    <div><div class="etiket">Seviye</div><div class="deger" id="seviyeNo">1</div></div>
+    <div class="orta"><div class="deger" id="hamle">0</div><div id="seviyeAd"></div></div>
+    <div style="text-align:right"><div class="etiket">En az</div><div class="deger" id="par">1</div></div>
+  </header>
+  <canvas id="tuval" aria-label="Oyun alanı"></canvas>
+  <footer>
+    <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
+    <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
+    <button id="ipucu"><span class="ikon">✦</span>İpucu</button>
+    <button id="bolumler"><span class="ikon">▦</span>Bölümler</button>
+  </footer>
+</div>
+
+<div class="perde" id="kazanPerde">
+  <div class="kutu">
+    <h2>Mekanizma çalıştı!</h2>
+    <div class="yildizlar" id="yildizGoster"></div>
+    <p id="kazanMetin"></p>
+    <button class="birincil" id="sonraki">Sonraki bölüm</button>
+    <button class="ikincil" id="tekrar">Tekrar oyna</button>
+  </div>
+</div>
+
+<div class="perde" id="bolumPerde">
+  <div class="kutu">
+    <h2>Bölümler</h2>
+    <div id="bolumIzgara"></div>
+    <button class="ikincil" id="nasilAc">Nasıl oynanır?</button>
+    <button class="birincil" id="bolumKapat" style="margin-top:10px">Kapat</button>
+  </div>
+</div>
+
+<div class="perde" id="nasilPerde">
+  <div class="kutu">
+    <h2>Nasıl oynanır?</h2>
+    <div id="nasil">
+      <p>Her çarkın üzerinde renkli bir ibre, ortasında da aynı renkte bir hedef nokta var.</p>
+      <p>Bir çarka dokununca çark <b>bir diş</b> saat yönünde döner. Ona geçmiş komşu çarklar da bir diş <b>ters yöne</b> döner.</p>
+      <p>Küçük çarklar bir dişte daha büyük açıyla döner. Kilit işaretli çarklara dokunulamaz, onları yalnızca komşuları çevirebilir.</p>
+      <p>Bütün ibreler hedef noktalara gelince mekanizma çalışır.</p>
+    </div>
+    <button class="birincil" id="nasilKapat">Anladım</button>
+  </div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
