@@ -3,78 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f1124">
-<title>Işık Ustası</title>
+<meta name="theme-color" content="#f6ead6">
+<title>Halka Çöz</title>
 <style>
-  :root { --zemin: #0f1124; --panel: #1b1e3a; --panel2: #262a4d; --yazi: #eef0ff; --soluk: #8f94c4; --vurgu: #ffd84d; }
+  :root { --zemin: #f6ead6; --kart: #fff7ea; --yazi: #5a3a22; --soluk: #a07b5c; --vurgu: #ff8a3d; --golge: #e2cfb2; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yazi);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; }
   #uygulama { display: flex; flex-direction: column; height: 100%;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; }
-  .etiket { font-size: 13px; color: var(--soluk); }
-  .deger { font-size: 22px; font-weight: 600; }
-  #seviyeAd { font-size: 14px; color: var(--soluk); text-align: center; margin-top: 2px; }
-  .orta { text-align: center; }
+  .etiket { font-size: 13px; color: var(--soluk); font-weight: 600; }
+  .deger { font-size: 24px; font-weight: 800; }
+  .orta { text-align: center; background: var(--kart); border-radius: 18px; padding: 6px 22px; box-shadow: 0 2px 0 var(--golge); }
   #tuval { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
-  footer { display: flex; gap: 7px; padding: 8px 10px 18px; }
-  button { font: inherit; border: none; border-radius: 14px; background: var(--panel); color: var(--yazi);
-    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 2px 0 #090a18; cursor: pointer; }
-  button:active { transform: translateY(2px); box-shadow: none; }
-  footer button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
-  footer button .ikon { display: block; font-size: 19px; line-height: 1.25; }
-  footer button.aktif { background: var(--vurgu); color: #2a2100; }
-  #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 88%;
-    background: var(--panel2); color: var(--yazi); padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4;
-    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4;
-    box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  .alt { padding: 8px 10px 18px; min-height: 96px; display: flex; align-items: center; }
+  #kontroller { display: flex; gap: 7px; width: 100%; }
+  button { font: inherit; border: none; border-radius: 16px; background: var(--kart); color: var(--yazi);
+    padding: 10px 6px; flex: 1; font-size: 14px; box-shadow: 0 3px 0 var(--golge); cursor: pointer; font-weight: 600; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--golge); }
+  #kontroller button { font-size: 12px; padding: 9px 2px; min-width: 0; white-space: nowrap; }
+  #kontroller button .ikon { display: block; font-size: 19px; line-height: 1.25; }
+  #kontroller button.aktif { background: var(--vurgu); color: #fff; }
+  /* Bölüm sonu: alttaki sonuç çubuğu ve hareketli ok */
+  #sonuc { display: none; width: 100%; align-items: center; gap: 12px; }
+  .bitti #kontroller { display: none; }
+  .bitti #sonuc { display: flex; animation: gir .35s ease-out; }
+  @keyframes gir { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  #sonucSol { flex: 1; text-align: left; }
+  #yildizGoster { font-size: 30px; letter-spacing: 3px; color: #ffb300; line-height: 1; }
+  #yildizGoster .bos { color: #e6d6bd; }
+  #sonucMetin { font-size: 13px; color: var(--soluk); margin-top: 4px; }
+  #tekrar { flex: 0 0 auto; padding: 12px 14px; font-size: 20px; }
+  #sonraki { flex: 0 0 auto; width: 92px; height: 72px; border-radius: 22px; background: var(--vurgu); color: #fff;
+    box-shadow: 0 4px 0 #c8601f; font-size: 40px; line-height: 1; padding: 0; }
+  #sonraki span { display: inline-block; animation: ok 0.9s ease-in-out infinite; }
+  @keyframes ok { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
+  #bilgi { position: fixed; left: 50%; top: 96px; transform: translate(-50%, -8px); max-width: 88%;
+    background: #5a3a22; color: #fff7ea; padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.4;
+    text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 4; }
   #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
-  .perde { position: fixed; inset: 0; background: rgba(5, 6, 16, .72); display: none;
+  .perde { position: fixed; inset: 0; background: rgba(60, 38, 20, .5); display: none;
     align-items: center; justify-content: center; padding: 22px; z-index: 5; }
   .perde.acik { display: flex; }
-  .kutu { background: var(--panel); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 360px; text-align: center;
-    box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .kutu { background: var(--kart); border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 380px; text-align: center; }
   .kutu h2 { margin: 0 0 6px; font-size: 24px; }
-  .kutu p { margin: 6px 0 16px; color: var(--soluk); }
-  .yildizlar { font-size: 40px; letter-spacing: 6px; color: var(--vurgu); margin: 8px 0; text-shadow: 0 0 18px rgba(255, 216, 77, .6); }
-  .yildizlar .bos { color: #3a3e66; text-shadow: none; }
-  .birincil { background: var(--vurgu); color: #2a2100; width: 100%; padding: 14px; font-size: 17px; font-weight: 600; box-shadow: 0 2px 0 #a8871a; }
-  .ikincil { margin-top: 10px; width: 100%; background: var(--panel2); }
-  #bolumIzgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
-  #bolumIzgara button { padding: 10px 0 6px; font-size: 17px; font-weight: 600; background: var(--panel2); }
-  #bolumIzgara button small { display: block; font-size: 10px; color: var(--vurgu); font-weight: 400; min-height: 13px; letter-spacing: -1px; }
-  #bolumIzgara button:disabled { opacity: .35; box-shadow: none; }
-  #nasil { font-size: 14px; line-height: 1.5; text-align: left; color: var(--yazi); }
-  #nasil p { color: var(--yazi); margin: 8px 0; }
-  .renk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: 0; }
+  .birincil { background: var(--vurgu); color: #fff; width: 100%; padding: 14px; font-size: 17px; box-shadow: 0 3px 0 #c8601f; }
+  .ikincil { margin-top: 10px; width: 100%; }
+  #bolumIzgara { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; max-height: 52vh; overflow-y: auto; padding: 2px; }
+  #bolumIzgara button { padding: 10px 0 6px; font-size: 17px; }
+  #bolumIzgara button small { display: block; font-size: 10px; color: #ffb300; min-height: 13px; letter-spacing: -1px; }
+  #bolumIzgara button:disabled { opacity: .35; }
+  #nasil { font-size: 15px; line-height: 1.5; text-align: left; }
+  #nasil p { margin: 8px 0; }
 </style>
 </head>
 <body>
 <div id="uygulama">
   <header>
     <div><div class="etiket">Seviye</div><div class="deger" id="seviyeNo">1</div></div>
-    <div class="orta"><div class="deger" id="hamle">0</div><div id="seviyeAd"></div></div>
-    <div style="text-align:right"><div class="etiket">En az</div><div class="deger" id="par">1</div></div>
+    <div class="orta"><div class="etiket">Kalan halka</div><div class="deger" id="kalan">0</div></div>
+    <div style="text-align:right"><div class="etiket">Hata</div><div class="deger" id="hata">0</div></div>
   </header>
   <canvas id="tuval" aria-label="Oyun alanı"></canvas>
   <div id="bilgi" role="status"></div>
-  <footer>
-    <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
-    <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
-    <button id="ipucu"><span class="ikon">✦</span>İpucu</button>
-    <button id="senCoz"><span class="ikon">▶</span>Sen çöz</button>
-    <button id="bolumler"><span class="ikon">▦</span>Bölümler</button>
-  </footer>
-</div>
-
-<div class="perde" id="kazanPerde">
-  <div class="kutu">
-    <h2>Bütün kristaller yandı!</h2>
-    <div class="yildizlar" id="yildizGoster"></div>
-    <p id="kazanMetin"></p>
-    <button class="birincil" id="sonraki">Sonraki bölüm</button>
-    <button class="ikincil" id="tekrar">Tekrar oyna</button>
+  <div class="alt" id="alt">
+    <div id="kontroller">
+      <button id="geriAl"><span class="ikon">↶</span>Geri al</button>
+      <button id="bastan"><span class="ikon">⟲</span>Baştan</button>
+      <button id="ipucu"><span class="ikon">✦</span>İpucu</button>
+      <button id="senCoz"><span class="ikon">▶</span>Sen çöz</button>
+      <button id="bolumler"><span class="ikon">▦</span>Bölümler</button>
+    </div>
+    <div id="sonuc">
+      <div id="sonucSol"><div id="yildizGoster"></div><div id="sonucMetin"></div></div>
+      <button id="tekrar" aria-label="Tekrar oyna">⟲</button>
+      <button id="sonraki" aria-label="Sonraki bölüm"><span>➜</span></button>
+    </div>
   </div>
 </div>
 
@@ -91,13 +96,10 @@
   <div class="kutu">
     <h2>Nasıl oynanır?</h2>
     <div id="nasil">
-      <p>Lazerler ışık gönderir. <b>Aynaya dokun</b>, döner ve ışığı başka yöne yansıtır.</p>
-      <p>Her kristali <b>kendi renginde</b> yak. Işıklar karışır:
-        <span class="renk" style="background:#ff4d5e"></span> + <span class="renk" style="background:#4d9dff"></span> = <span class="renk" style="background:#c06bff"></span> mor,
-        <span class="renk" style="background:#4d9dff"></span> + <span class="renk" style="background:#ffd84d"></span> = <span class="renk" style="background:#49e08a"></span> yeşil,
-        <span class="renk" style="background:#ff4d5e"></span> + <span class="renk" style="background:#ffd84d"></span> = <span class="renk" style="background:#ff9f3d"></span> turuncu.</p>
-      <p>Kristaller şeffaftır; ışık içinden geçip yoluna devam eder. Fazladan bir ışık kristalin rengini bozar.</p>
-      <p>Cıvatalı aynalar kilitlidir. Bölücü cam ışığı ikiye ayırır.</p>
+      <p>Halkalar kelepçelerle birbirine takılı. <b>Kelepçe, kendi rengindeki halkaya aittir</b> ve komşu halkayı tutar.</p>
+      <p><b>Bir halkaya dokun:</b> Halka döner, açıklığı kelepçeye gelince kelepçeden kayıp kurtulur.</p>
+      <p>Ama kendi kelepçesi hâlâ başka bir halkayı tutuyorsa halka <b>kilitlidir</b>, dönemez. Önce onun tuttuğu halkaları kurtar.</p>
+      <p>Hiçbir bağı kalmayan halka uçup gider. Bütün halkaları temizle!</p>
     </div>
     <button class="birincil" id="nasilKapat">Başla</button>
   </div>

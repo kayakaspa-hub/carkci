@@ -1,129 +1,112 @@
-// Işık Ustası oyun motoru: tarayıcıda ve Node'da (bölüm üretici) aynı kod çalışır.
+// Halka Çöz oyun motoru: tarayıcıda ve Node'da (bölüm üretici) aynı kod çalışır.
 //
 // Kurallar:
-// - Lazerler (kaynak) sabit bir yöne kırmızı, mavi ya da sarı ışık gönderir.
-// - Ayna "/" ya da "\" durumundadır; dokununca öbür duruma döner ve ışığı 90° yansıtır.
-// - Bölücü cam ışığı ikiye ayırır: bir kısmı düz geçer, bir kısmı yansır. O da dokununca döner.
-// - Kristaller şeffaftır: ışık içinden geçer. Kristal, üzerinden geçen ışıkların karışımıyla yanar
-//   ve yalnızca kendi rengindeki karışımla doğru yanar (kırmızı + mavi = mor gibi).
-// - Duvar ve lazer gövdesi ışığı durdurur.
-// - Bütün kristaller doğru renkte yandığında bölüm biter.
+// - Halkalar petek düzeninde durur. Çoğu halkanın bir açıklığı vardır (C şekli).
+// - Kelepçe bir halkaya aittir (onun rengindedir) ve komşu halkanın kenarını tutar.
+// - Bir halkaya dokununca: halkanın kendi kelepçelerinden biri hâlâ başka halkayı tutuyorsa halka
+//   kilitlidir, dönemez. Kilitli değilse saat yönünde döner; açıklığı kendisini tutan bir kelepçeye
+//   gelince kenarı kelepçeden kayıp çıkar ve kelepçe düşer.
+// - Ne tuttuğu ne de tutulduğu kelepçe kalmayan halka uçup gider.
+// - Kapalı (tam) halkalar hiç tutulmaz; kelepçelerinin hepsi düşünce uçar.
+// - Bütün halkalar gidince bölüm biter.
 (function (root) {
   'use strict';
 
-  var KIRMIZI = 1, MAVI = 2, SARI = 4;
-  var RENK_ADI = { 1: 'kırmızı', 2: 'mavi', 4: 'sarı', 3: 'mor', 5: 'turuncu', 6: 'yeşil', 7: 'beyaz' };
-  var YON = { D: [1, 0], B: [-1, 0], G: [0, 1], K: [0, -1] }; // doğu, batı, güney, kuzey
+  var ADIM = 12; // bir tur = 12 adım (30°)
+  // Petekte 6 komşu yönü (eksenel koordinat) ve 12'lik açı karşılıkları
+  var KOMSU = [[1, 0, 0], [0, 1, 2], [-1, 1, 4], [-1, 0, 6], [0, -1, 8], [1, -1, 10]];
 
-  // Dokunulabilir parçaların (ayna ve bölücü) listesi
-  function dokunulabilir(seviye) {
+  function konum(h) { return { x: h.q + h.r / 2, y: h.r * Math.sqrt(3) / 2 }; }
+
+  // Bölüm: { halkalar: [{q, r, renk, g (açıklık açısı, 0-11) | kapali}], baglar: [{sahip, tutulan}] }
+  // Her bağın tutulan halka üzerindeki açısı komşuluk yönünden hesaplanır.
+  function kur(bolum) {
+    var h = bolum.halkalar;
+    var baglar = bolum.baglar.map(function (b) {
+      var A = h[b.sahip], B = h[b.tutulan];
+      var dq = A.q - B.q, dr = A.r - B.r, aci = null;
+      KOMSU.forEach(function (k) { if (k[0] === dq && k[1] === dr) aci = k[2]; });
+      if (aci === null) throw new Error('Bağ komşu olmayan halkalar arasında');
+      return { sahip: b.sahip, tutulan: b.tutulan, aci: aci };
+    });
+    return { halkalar: h, baglar: baglar };
+  }
+
+  function baslangic(yapi) {
+    return {
+      g: yapi.halkalar.map(function (h) { return h.kapali ? -1 : h.g; }),
+      aktif: yapi.baglar.map(function () { return true; }),
+      var: yapi.halkalar.map(function () { return true; })
+    };
+  }
+
+  function kopya(d) { return { g: d.g.slice(), aktif: d.aktif.slice(), var: d.var.slice() }; }
+
+  // i halkasının hâlâ tuttuğu kelepçeler (onu kilitleyenler)
+  function tuttuklari(yapi, d, i) {
     var l = [];
-    seviye.parcalar.forEach(function (p, i) { if ((p.tip === 'ayna' || p.tip === 'bolucu') && !p.sabit) l.push(i); });
+    yapi.baglar.forEach(function (b, k) { if (d.aktif[k] && b.sahip === i) l.push(k); });
     return l;
   }
-
-  // Parçaların yönelimleri: dokunulabilirler 'yonler' dizisinden, sabitler kendi 'o' değerinden
-  function yonelimler(seviye, yonler) {
-    var o = {}, d = dokunulabilir(seviye);
-    d.forEach(function (idx, k) { o[idx] = yonler[k]; });
-    seviye.parcalar.forEach(function (p, i) { if (p.sabit) o[i] = p.o; });
-    return o;
+  function tutanlar(yapi, d, i) {
+    var l = [];
+    yapi.baglar.forEach(function (b, k) { if (d.aktif[k] && b.tutulan === i) l.push(k); });
+    return l;
+  }
+  // Dokununca bir şey olacak mı (kilitli değil ve tutuluyor)
+  function serbest(yapi, d, i) {
+    return d.var[i] && !yapi.halkalar[i].kapali && tuttuklari(yapi, d, i).length === 0 && tutanlar(yapi, d, i).length > 0;
   }
 
-  function yansit(dx, dy, o) { return o === 0 ? [-dy, -dx] : [dy, dx]; } // 0 = "/", 1 = "\"
-
-  // Bütün ışınları izler.
-  // Dönüş: { isinlar: [{ renk, parcalar: [[x1,y1,x2,y2], ...] }], kristal: { parcaNo: renkMaskesi }, isabet: { parcaNo: true } }
-  function isle(seviye, yonler) {
-    var w = seviye.w, h = seviye.h;
-    var izgara = {};
-    seviye.parcalar.forEach(function (p, i) { izgara[p.x + ',' + p.y] = i; });
-    var o = yonelimler(seviye, yonler);
-    var sonuc = { isinlar: [], kristal: {}, isabet: {} };
-    seviye.parcalar.forEach(function (p, i) { if (p.tip === 'kristal') sonuc.kristal[i] = 0; });
-
-    seviye.parcalar.forEach(function (kaynak) {
-      if (kaynak.tip !== 'kaynak') return;
-      var isin = { renk: kaynak.renk, parcalar: [] };
-      var gorulen = {};
-      var kristalGordu = {};
-      var yigin = [[kaynak.x, kaynak.y, YON[kaynak.yon][0], YON[kaynak.yon][1]]];
-      var sinir = 0;
-      while (yigin.length && sinir++ < 4000) {
-        var s = yigin.pop(), x = s[0], y = s[1], dx = s[2], dy = s[3];
-        while (true) {
-          var nx = x + dx, ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) {
-            isin.parcalar.push([x, y, x + dx * 0.5, y + dy * 0.5]);
-            break;
-          }
-          var anahtar = nx + ',' + ny + ',' + dx + ',' + dy;
-          if (gorulen[anahtar]) { isin.parcalar.push([x, y, nx, ny]); break; }
-          gorulen[anahtar] = true;
-          var pi = izgara[nx + ',' + ny];
-          var p = pi === undefined ? null : seviye.parcalar[pi];
-          if (p && (p.tip === 'duvar' || p.tip === 'kaynak')) {
-            isin.parcalar.push([x, y, nx - dx * 0.5, ny - dy * 0.5]);
-            break;
-          }
-          isin.parcalar.push([x, y, nx, ny]);
-          x = nx; y = ny;
-          if (!p) continue;
-          if (p.tip === 'kristal') {
-            if (!kristalGordu[pi]) { sonuc.kristal[pi] |= kaynak.renk; kristalGordu[pi] = true; }
-            continue;
-          }
-          sonuc.isabet[pi] = true;
-          var r = yansit(dx, dy, o[pi]);
-          if (p.tip === 'bolucu') yigin.push([x, y, dx, dy]); // düz geçen kısım
-          dx = r[0]; dy = r[1];
-        }
-      }
-      sonuc.isinlar.push(isin);
+  // Bağı kalmayan halkaları kaldır; kaldırılanları döndür
+  function temizle(yapi, d) {
+    var giden = [];
+    yapi.halkalar.forEach(function (h, i) {
+      if (!d.var[i]) return;
+      if (tuttuklari(yapi, d, i).length === 0 && tutanlar(yapi, d, i).length === 0) { d.var[i] = false; giden.push(i); }
     });
-    return sonuc;
+    return giden;
   }
 
-  function tamamMi(seviye, sonuc) {
-    for (var i = 0; i < seviye.parcalar.length; i++) {
-      var p = seviye.parcalar[i];
-      if (p.tip === 'kristal' && sonuc.kristal[i] !== p.renk) return false;
+  // Dokunma. Dönüş: { durum, sonuc: 'kilitli' | 'dondu' | 'yok', adim, dusen (bağ no), giden: [halkalar], kilitleyen: [bağlar] }
+  function dokun(yapi, d, i) {
+    var yeni = kopya(d);
+    if (!d.var[i]) return { durum: yeni, sonuc: 'yok' };
+    var kilit = tuttuklari(yapi, d, i);
+    if (yapi.halkalar[i].kapali || kilit.length) return { durum: yeni, sonuc: 'kilitli', kilitleyen: kilit };
+    var tut = tutanlar(yapi, d, i);
+    if (!tut.length) return { durum: yeni, sonuc: 'yok' };
+    // Saat yönünde ilk kelepçeye kadar dön
+    var enIyi = null;
+    tut.forEach(function (k) {
+      var adim = ((yapi.baglar[k].aci - d.g[i]) % ADIM + ADIM) % ADIM;
+      if (adim === 0) adim = ADIM;
+      if (!enIyi || adim < enIyi.adim) enIyi = { k: k, adim: adim };
+    });
+    yeni.g[i] = (d.g[i] + enIyi.adim) % ADIM;
+    yeni.aktif[enIyi.k] = false;
+    var giden = temizle(yapi, yeni);
+    return { durum: yeni, sonuc: 'dondu', adim: enIyi.adim, dusen: enIyi.k, giden: giden };
+  }
+
+  function bitti(d) { return d.var.every(function (v) { return !v; }); }
+
+  // Çözüm sırası: her adımda serbest bir halkaya dokun (bu oyunda yanlış ama geçerli hamle yoktur;
+  // yalnızca kilitli halkaya dokunmak hatadır). Çözülemiyorsa null.
+  function coz(yapi, d) {
+    var yol = [], s = kopya(d), sinir = 1000;
+    while (!bitti(s) && sinir--) {
+      var i = -1;
+      for (var k = 0; k < yapi.halkalar.length; k++) if (serbest(yapi, s, k)) { i = k; break; }
+      if (i < 0) return null;
+      yol.push(i);
+      s = dokun(yapi, s, i).durum;
     }
-    return true;
+    return bitti(s) ? yol : null;
   }
 
-  // Mevcut yönelimden en yakın çözüme kaç dokunuş var; hangi parçalara dokunulmalı (ışık sırasına göre).
-  function enYakinCozum(seviye, yonler) {
-    var en = null;
-    (seviye.cozumler || []).forEach(function (c) {
-      var fark = [];
-      for (var k = 0; k < c.length; k++) if (c[k] !== yonler[k]) fark.push(k);
-      if (!en || fark.length < en.fark.length) en = { cozum: c, fark: fark };
-    });
-    if (!en) return null;
-    // Dokunuş sırası: ışığın çözüm durumunda o parçaya ulaştığı sıraya göre
-    var d = dokunulabilir(seviye), sira = isikSirasi(seviye, en.cozum);
-    en.fark.sort(function (a, b) {
-      var sa = sira[d[a]], sb = sira[d[b]];
-      return (sa === undefined ? 1e9 : sa) - (sb === undefined ? 1e9 : sb);
-    });
-    return en;
-  }
-
-  function isikSirasi(seviye, yonler) {
-    var s = isle(seviye, yonler), sira = {}, n = 0, izgara = {};
-    seviye.parcalar.forEach(function (p, i) { izgara[p.x + ',' + p.y] = i; });
-    s.isinlar.forEach(function (isin) {
-      isin.parcalar.forEach(function (sg) {
-        var pi = izgara[sg[2] + ',' + sg[3]];
-        if (pi !== undefined && sira[pi] === undefined) sira[pi] = n++;
-      });
-    });
-    return sira;
-  }
-
-  var api = { KIRMIZI: KIRMIZI, MAVI: MAVI, SARI: SARI, RENK_ADI: RENK_ADI, YON: YON,
-    dokunulabilir: dokunulabilir, isle: isle, tamamMi: tamamMi, enYakinCozum: enYakinCozum };
+  var api = { ADIM: ADIM, KOMSU: KOMSU, konum: konum, kur: kur, baslangic: baslangic, kopya: kopya,
+    tuttuklari: tuttuklari, tutanlar: tutanlar, serbest: serbest, dokun: dokun, bitti: bitti, coz: coz };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.IsikMotor = api;
+  else root.HalkaMotor = api;
 })(this);
