@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a2730">
+<title>Su Ustası</title>
+<style>
+  :root { --zemin: #0a2730; --panel: #123a46; --panel2: #18495a; --metal: #9fb4bd; --yazi: #e8f6fa; --soluk: #8fb3bf;
+    --su: #3cc8ff; --yesil: #39d98a; --kirmizi: #ff5a5f; --altin: #ffc94a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; color: var(--yazi); overflow: hidden; user-select: none;
+    background: radial-gradient(ellipse at 50% 20%, #134754 0%, #0a2730 55%, #061a20 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; border: none; cursor: pointer; color: var(--yazi); }
+  .ekran { position: fixed; inset: 0; display: none; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .ekran.acik { display: flex; }
+
+  /* Ana menü */
+  #menu { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .logo { width: 120px; height: 150px; position: relative; margin-bottom: 4px; }
+  .damla { position: absolute; left: 50%; top: 10px; width: 84px; height: 84px; margin-left: -42px;
+    background: radial-gradient(circle at 35% 30%, #b8f0ff, #3cc8ff 45%, #0c7fb8 100%);
+    border-radius: 0 50% 50% 50%; transform: rotate(45deg); box-shadow: 0 0 40px rgba(60,200,255,.55); animation: suzul 3s ease-in-out infinite; }
+  @keyframes suzul { 0%, 100% { transform: rotate(45deg) translate(0, 0); } 50% { transform: rotate(45deg) translate(-6px, -6px); } }
+  .halka { position: absolute; left: 50%; bottom: 0; width: 110px; height: 22px; margin-left: -55px; border-radius: 50%;
+    border: 3px solid rgba(60,200,255,.5); animation: dalga 3s ease-out infinite; }
+  @keyframes dalga { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+  #menu h1 { margin: 0; font-size: 44px; letter-spacing: 1px; font-weight: 900;
+    background: linear-gradient(180deg, #e8fbff, #7fd9ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #menu .alt-baslik { color: var(--soluk); margin: 0 0 18px; font-size: 15px; }
+  .menuDugme { width: 240px; padding: 16px; border-radius: 18px; font-size: 18px; font-weight: 800; background: var(--panel2);
+    box-shadow: 0 4px 0 #082029, inset 0 1px 0 rgba(255,255,255,.08); }
+  .menuDugme.birincil { background: linear-gradient(180deg, #46d2ff, #1597d1); color: #03222d; box-shadow: 0 4px 0 #0b5f86, 0 0 24px rgba(60,200,255,.35); }
+  .menuDugme:active, .dugme:active { transform: translateY(3px); box-shadow: 0 1px 0 #082029; }
+  #menuYildiz { color: var(--altin); font-weight: 700; margin-top: 8px; }
+
+  /* Bölüm seçimi */
+  .ustBar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .ustBar h2 { margin: 0; flex: 1; font-size: 22px; }
+  .geri { width: 44px; height: 44px; border-radius: 14px; background: var(--panel); font-size: 22px; box-shadow: 0 3px 0 #082029; }
+  #izgara { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 6px 16px 24px; align-content: start; }
+  .bolumDugme { aspect-ratio: 1; border-radius: 16px; background: var(--panel2); font-size: 20px; font-weight: 800;
+    box-shadow: 0 4px 0 #082029; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .bolumDugme small { font-size: 11px; color: var(--altin); letter-spacing: -1px; min-height: 13px; }
+  .bolumDugme.kilitli { opacity: .35; }
+  .bolumDugme.siradaki { background: linear-gradient(180deg, #46d2ff, #1597d1); color: #03222d; }
+
+  /* Oyun */
+  #oyunUst { display: flex; align-items: center; gap: 10px; padding: 10px 12px 4px; }
+  #bilgiKutu { flex: 1; min-width: 0; }
+  #seviyeEtiket { font-size: 12px; color: var(--soluk); }
+  #bolumAd { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sayac { text-align: center; background: var(--panel); border-radius: 12px; padding: 4px 10px; min-width: 62px; }
+  .sayac b { display: block; font-size: 18px; }
+  .sayac span { font-size: 11px; color: var(--soluk); }
+  #gorev { margin: 4px 12px 0; padding: 8px 12px; border-radius: 12px; background: rgba(18,58,70,.7); font-size: 13px; line-height: 1.4; color: #cfe9f1; }
+  #gorev b { color: var(--su); }
+  #tuval { flex: 1; min-height: 0; width: 100%; display: block; touch-action: manipulation; }
+  #oyunAlt { padding: 8px 10px 16px; min-height: 86px; display: flex; align-items: center; }
+  #kontroller { display: flex; gap: 8px; width: 100%; }
+  .dugme { flex: 1; border-radius: 14px; background: var(--panel); padding: 8px 4px; font-size: 12px; font-weight: 700; box-shadow: 0 3px 0 #082029; white-space: nowrap; }
+  .dugme .ikon { display: block; font-size: 19px; line-height: 1.25; }
+  .dugme.ana { flex: 1.6; background: linear-gradient(180deg, #ff7a6e, #d8413c); color: #fff; box-shadow: 0 3px 0 #8f2622, 0 0 18px rgba(255,90,95,.35); font-size: 14px; }
+  .dugme.ana.calisiyor { background: linear-gradient(180deg, #46d2ff, #1597d1); color: #03222d; box-shadow: 0 3px 0 #0b5f86; }
+  .dugme:disabled { opacity: .4; }
+  #sonuc { display: none; width: 100%; align-items: center; gap: 12px; }
+  .bitti #kontroller { display: none; }
+  .bitti #sonuc { display: flex; animation: gir .35s ease-out; }
+  @keyframes gir { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  #sonucSol { flex: 1; }
+  #yildizlar { font-size: 30px; letter-spacing: 3px; color: var(--altin); line-height: 1; text-shadow: 0 0 14px rgba(255,201,74,.5); }
+  #yildizlar .bos { color: #2b5a68; text-shadow: none; }
+  #sonucMetin { font-size: 13px; color: var(--soluk); margin-top: 4px; }
+  #tekrar { width: 52px; height: 52px; border-radius: 16px; background: var(--panel); font-size: 22px; box-shadow: 0 3px 0 #082029; }
+  #sonraki { width: 92px; height: 66px; border-radius: 20px; font-size: 38px; color: #03222d;
+    background: linear-gradient(180deg, #46d2ff, #1597d1); box-shadow: 0 4px 0 #0b5f86, 0 0 24px rgba(60,200,255,.4); }
+  #sonraki span { display: inline-block; animation: ok .9s ease-in-out infinite; }
+  @keyframes ok { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
+  #mesaj { position: fixed; left: 50%; top: 128px; transform: translate(-50%, -8px); max-width: 88%; z-index: 6;
+    padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+    background: #e8f6fa; color: #0a2730; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #mesaj.acik { opacity: 1; transform: translate(-50%, 0); }
+  #mesaj.hata { background: #ffe3e2; color: #6b1412; }
+
+  /* Pencereler */
+  .perde { position: fixed; inset: 0; background: rgba(3, 14, 18, .75); display: none; align-items: center; justify-content: center; padding: 22px; z-index: 8; }
+  .perde.acik { display: flex; }
+  .pencere { background: var(--panel); border-radius: 22px; padding: 22px; width: 100%; max-width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .pencere h2 { margin: 0 0 10px; text-align: center; }
+  .pencere p { margin: 8px 0; font-size: 14px; line-height: 1.5; color: #d6eef5; }
+  .pencere .menuDugme { width: 100%; margin-top: 12px; }
+  .ornek { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+</style>
+</head>
+<body>
+
+<section class="ekran acik" id="menu">
+  <div class="logo"><div class="damla"></div><div class="halka"></div></div>
+  <h1>Su Ustası</h1>
+  <p class="alt-baslik">Vanaları diz, suyu doğru depoya ulaştır</p>
+  <button class="menuDugme birincil" id="oyna">Oyna</button>
+  <button class="menuDugme" id="menuBolumler">Bölümler</button>
+  <button class="menuDugme" id="menuNasil">Nasıl oynanır?</button>
+  <div id="menuYildiz"></div>
+</section>
+
+<section class="ekran" id="secim">
+  <div class="ustBar"><button class="geri" id="secimGeri" aria-label="Ana menü">‹</button><h2>Bölümler</h2><div id="toplamYildiz" style="color:var(--altin);font-weight:800"></div></div>
+  <div id="izgara"></div>
+</section>
+
+<section class="ekran" id="oyun">
+  <div id="oyunUst">
+    <button class="geri" id="oyunGeri" aria-label="Bölümler">‹</button>
+    <div id="bilgiKutu"><div id="seviyeEtiket"></div><div id="bolumAd"></div></div>
+    <div class="sayac"><b id="hamle">0</b><span>hamle</span></div>
+    <div class="sayac"><b id="par">0</b><span>en az</span></div>
+  </div>
+  <div id="gorev"></div>
+  <canvas id="tuval"></canvas>
+  <div id="oyunAlt">
+    <div id="kontroller">
+      <button class="dugme" id="geriAl"><span class="ikon">↶</span>Geri al</button>
+      <button class="dugme" id="ipucu"><span class="ikon">💡</span>İpucu</button>
+      <button class="dugme" id="sifirla"><span class="ikon">⟲</span>Baştan</button>
+      <button class="dugme ana" id="anaVana"><span class="ikon">🔴</span>Ana Vanayı Aç</button>
+    </div>
+    <div id="sonuc">
+      <div id="sonucSol"><div id="yildizlar"></div><div id="sonucMetin"></div></div>
+      <button id="tekrar" aria-label="Tekrar oyna">⟲</button>
+      <button id="sonraki" aria-label="Sonraki bölüm"><span>➜</span></button>
+    </div>
+  </div>
+</section>
+<div id="mesaj" role="status"></div>
+
+<div class="perde" id="nasilPerde">
+  <div class="pencere">
+    <h2>Nasıl oynanır?</h2>
+    <p>Üstteki Ana Vanadan çıkan su, borulardan aşağı akıp depolara dolar. <b>Görev</b>, hangi depoya ne kadar su gerektiğini söyler.</p>
+    <p>Vanalar karışık yerlerde: <span class="ornek" style="background:#39d98a"></span> açık vana suyu geçirir, <span class="ornek" style="background:#ff5a5f"></span> kapalı vana keser. <b>İki vanaya sırayla dokun</b>, yerleri değişsin.</p>
+    <p>Su, bir kavşakta açık yollara <b>eşit</b> bölünür. Dolan depo fazlasını varsa taşma borusundan yandakine aktarır; yoksa taşar.</p>
+    <p>Hazır olunca <b>Ana Vanayı Aç</b>. Hedefi 0 olan (✕) depoya bir damla bile girerse ya da bir depo taşarsa bölüm başarısız olur. Kilitli vanaların yeri değişmez.</p>
+    <p>En az hamleyle ve ilk denemede bitirirsen 3 yıldız!</p>
+    <button class="menuDugme birincil" id="nasilKapat">Anladım</button>
+  </div>
+</div>
+
+<script src="js/motor.js"></script>
+<script src="js/bolumler.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
