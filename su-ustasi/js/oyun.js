@@ -2,10 +2,11 @@
   'use strict';
   var M = window.SuMotor;
   var BOLUMLER = window.SU_BOLUMLER;
-  var KAYIT = 'su-ustasi-v2';
+  var KAYIT = 'su-ustasi-v3';
   var DEPO_G = 1.2, DEPO_Y = 1.8;          // depo genişliği / yüksekliği (dünya birimi)
   var HIZ = 2.8;                            // suyun borudaki hızı (birim/sn)
-  var DOLUM = 3.2;                          // depo dolum hızı (su birimi/sn)
+  var DOLUM_SURE = 2.4;                     // bir deponun gelen suyu alma süresi (sn): çok su gelen depo hızlı dolar
+  var KAL_ORAN = [0.72, 1.05, 1.45];        // ince, orta, kalın boru çizim kalınlığı
   var HARFLER = 'ABCDEFGH';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -80,9 +81,9 @@
     var dolu = [], bos = [];
     depolar().forEach(function (i, k) {
       var d = bolum.dugumler[i], ad = HARFLER[k];
-      if (d.hedef > 0) dolu.push('<b>' + ad + '</b> = ' + d.hedef + (d.hedef === d.kap ? ' (dolu)' : ' / ' + d.kap)); else bos.push(ad);
+      if (d.hedef > 0) dolu.push('<b>' + ad + '</b> = ' + d.hedef + ' L' + (d.hedef === d.kap ? ' (dolu)' : '')); else bos.push(ad);
     });
-    $('gorev').innerHTML = '💧 Kaynak <b>' + bolum.su + '</b> birim su verir. Hedef: ' + dolu.join(', ') +
+    $('gorev').innerHTML = '💧 Kaynak <b>' + bolum.su + ' litre</b> verir. Su, açık borulara kalınlıkları oranında bölünür. Hedef: ' + dolu.join(', ') +
       (bos.length ? '. Boş kalacak: <span style="color:#ff8a8d;font-weight:700">' + bos.join(', ') + '</span>' : '');
   }
   function durumYaz() {
@@ -109,17 +110,23 @@
         var yy = A.y + 0.24;
         p = [[A.x + DEPO_G / 2, yy], [B.x - DEPO_G / 2, yy]];
       } else {
-        var ax = A.x, ay = A.tip === 'kaynak' ? A.y + 0.42 : A.y, bx = B.x, by = B.y;
+        var ax = A.x, ay = A.tip === 'kaynak' ? A.y + 0.42 : A.y, bx = B.x + (e.ofset || 0), by = B.y;
         if (Math.abs(ax - bx) < 0.01) p = [[ax, ay], [bx, by]];
-        else { var orta = ay + 0.45; p = [[ax, ay], [ax, orta], [bx, orta], [bx, by]]; }
+        else { var orta = ay + Math.min(0.45, (by - ay) * 0.3); p = [[ax, ay], [ax, orta], [bx, orta], [bx, by]]; }
       }
       var L = 0; for (var k = 1; k < p.length; k++) L += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
-      yollar[i] = { p: p, L: L };
+      var sonL = Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1]);
+      yollar[i] = { p: p, L: L, vanaOran: 1, etiket: null };
       if (e.yuva !== null && e.yuva !== undefined && !bolum.yuvalar[e.yuva].uc) {
         var s0 = p[p.length - 2], s1 = p[p.length - 1];
         // kavşağa (özellikle üç yollu vanaya) giden boruda vana yukarıda dursun ki üst üste binmesin
         var t = e.tasma ? 0.5 : B.tip === 'kavsak' ? (p.length === 2 ? 0.4 : 0.22) : (p.length === 2 ? 0.55 : 0.5);
-        vanaYeri[e.yuva] = { x: s0[0] + (s1[0] - s0[0]) * t, y: s0[1] + (s1[1] - s0[1]) * t, dik: Math.abs(s1[0] - s0[0]) < 0.01 };
+        if (e.ofset) t = e.ofset < 0 ? 0.28 : 0.68;   // iki girişli depoda vanalar farklı yükseklikte
+        vanaYeri[e.yuva] = { x: s0[0] + (s1[0] - s0[0]) * t, y: s0[1] + (s1[1] - s0[1]) * t, dik: Math.abs(s1[0] - s0[0]) < 0.01, kal: e.kal || 1 };
+        yollar[i].vanaOran = (L - sonL * (1 - t)) / L;   // su kapalı vanaya kadar bu oranda ilerler
+      } else if (A.tip !== 'kaynak') {
+        var q0 = p[p.length - 2], q1 = p[p.length - 1];
+        yollar[i].etiket = { x: q0[0] + (q1[0] - q0[0]) * 0.5, y: q0[1] + (q1[1] - q0[1]) * 0.5 };
       }
     });
     bolum.yuvalar.forEach(function (y, i) { if (y.uc) { var d = bolum.dugumler[y.dugum]; vanaYeri[i] = { x: d.x, y: d.y, uc: true }; } });
@@ -154,8 +161,17 @@
 
   // ---------- Çizim ----------
   function boruYolu(p) { ctx.beginPath(); ctx.moveTo(X(p[0][0]), Y(p[0][1])); for (var k = 1; k < p.length; k++) ctx.lineTo(X(p[k][0]), Y(p[k][1])); }
+  function boruGen(i) { return Math.max(5, olcek * 0.12) * KAL_ORAN[(bolum.kenarlar[i].kal || 1) - 1]; }
+  function kalEtiketi(x, y, kal) {
+    var r = Math.max(7, olcek * 0.13);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = ['#cfe3ea', '#ffd77a', '#ff9f5a'][kal - 1]; ctx.fill();
+    ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#0a2730'; ctx.font = '800 ' + (r * 1.3) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(kal, x, y + 0.5); ctx.textBaseline = 'alphabetic';
+  }
   function boruCiz(i) {
-    var p = yollar[i].p, w = Math.max(7, olcek * 0.17);
+    var p = yollar[i].p, w = boruGen(i);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     boruYolu(p); ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = w + 4; ctx.stroke();
     boruYolu(p); ctx.strokeStyle = '#5e7680'; ctx.lineWidth = w; ctx.stroke();
@@ -168,9 +184,9 @@
     }
   }
   // Boruda suyu 0..oran kadar çiz
-  function boruSuyu(i, oran, simdi) {
+  function boruSuyu(i, oran, simdi, duruyor) {
     if (oran <= 0) return;
-    var y = yollar[i], hedefL = y.L * oran, p = y.p, w = Math.max(7, olcek * 0.17);
+    var y = yollar[i], hedefL = y.L * oran, p = y.p, w = boruGen(i);
     var nokta = [[p[0][0], p[0][1]]], kalan = hedefL;
     for (var k = 1; k < p.length && kalan > 0; k++) {
       var dx = p[k][0] - p[k - 1][0], dy = p[k][1] - p[k - 1][1], l = Math.hypot(dx, dy);
@@ -181,9 +197,16 @@
     ctx.shadowColor = '#3cc8ff'; ctx.shadowBlur = 12;
     boruYolu(nokta); ctx.strokeStyle = '#1a9ad6'; ctx.lineWidth = w * 0.6; ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.setLineDash([w * 0.5, w * 0.9]); ctx.lineDashOffset = -simdi / 22;
-    boruYolu(nokta); ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = w * 0.22; ctx.stroke();
-    ctx.setLineDash([]);
+    if (!duruyor) {
+      ctx.setLineDash([w * 0.5, w * 0.9]); ctx.lineDashOffset = -simdi / (22 / (bolum.kenarlar[i].kal || 1));
+      boruYolu(nokta); ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = w * 0.22; ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      // kapalı vananın önünde basınç: titreşen su ucu
+      var uc = nokta[nokta.length - 1], n = 0.5 + 0.5 * Math.sin(simdi / 90);
+      ctx.beginPath(); ctx.arc(X(uc[0]), Y(uc[1]), w * (0.45 + n * 0.25), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(160,235,255,' + (0.5 + n * 0.4) + ')'; ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -217,7 +240,7 @@
       ctx.strokeStyle = 'rgba(255,90,95,' + (0.25 + n * 0.35) + ')'; ctx.lineWidth = 3; ctx.stroke();
     }
     ctx.fillStyle = '#cfe9f1'; ctx.font = '700 ' + Math.max(10, r * 0.42) + 'px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('ANA VANA · ' + bolum.su, x, y - r * 0.85);
+    ctx.fillText('ANA VANA · ' + bolum.su + ' L', x, y - r * 0.85);
   }
   function yuvarlak(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -247,7 +270,8 @@
     }
     // ölçek çizgileri
     ctx.strokeStyle = 'rgba(200,235,245,.25)'; ctx.lineWidth = 1;
-    for (var s = 1; s < d.kap; s++) { var ly = y + h - h * s / d.kap; ctx.beginPath(); ctx.moveTo(x + w - w * 0.22, ly); ctx.lineTo(x + w - 3, ly); ctx.stroke(); }
+    var adimL = d.kap > 12 ? (d.kap % 4 === 0 ? 4 : 3) : d.kap > 8 ? 2 : 1;
+    for (var s = adimL; s < d.kap; s += adimL) { var ly = y + h - h * s / d.kap; ctx.beginPath(); ctx.moveTo(x + w - w * 0.22, ly); ctx.lineTo(x + w - 3, ly); ctx.stroke(); }
     // hedef çizgisi
     if (d.hedef > 0) {
       var hy = y + h - h * d.hedef / d.kap;
@@ -264,14 +288,19 @@
     ctx.textAlign = 'center'; ctx.font = '800 ' + fs + 'px system-ui';
     ctx.fillStyle = '#e8f6fa'; ctx.fillText(HARFLER[k], x + w / 2, y + h + fs * 1.1);
     ctx.font = '700 ' + (fs * 0.85) + 'px system-ui';
-    if (d.hedef > 0) { ctx.fillStyle = '#ffc94a'; ctx.fillText(d.hedef + (d.hedef === d.kap ? ' dolu' : '/' + d.kap), x + w / 2, y + h + fs * 2.1); }
+    if (d.hedef > 0) { ctx.fillStyle = '#ffc94a'; ctx.fillText(d.hedef + '/' + d.kap + ' L', x + w / 2, y + h + fs * 2.1); }
     else { ctx.fillStyle = '#ff8a8d'; ctx.fillText('✕ boş', x + w / 2, y + h + fs * 2.1); }
+    // anlık litre (akış sırasında)
+    if (akisVeri && seviye > 0) {
+      ctx.fillStyle = '#e8f6fa'; ctx.font = '800 ' + (fs * 0.85) + 'px system-ui';
+      ctx.fillText(Math.round(seviye) + ' L', x + w / 2, y + h - Math.min(h - fs, h * seviye / d.kap) + fs * 0.95);
+    }
   }
 
   function vanaCiz(y, simdi) {
     var v = vanaYeri[y]; if (!v) return;
     var x = X(v.x), yy = Y(v.y), yv = bolum.yuvalar[y], pasli = yv.pasli;
-    var r = Math.max(11, olcek * 0.24) * (v.uc ? 1.25 : 1), acik = vanaAcik(y);
+    var r = Math.max(11, olcek * 0.24) * (v.uc ? 1.25 : [0.85, 1, 1.15][(v.kal || 1) - 1]), acik = vanaAcik(y);
     if (sarsilan[y] && simdi - sarsilan[y] < 350) x += Math.sin((simdi - sarsilan[y]) / 22) * 4;
     if (vurgu && vurgu.y === y && simdi - vurgu.zaman < 3500) {
       var n = 0.5 + 0.5 * Math.sin((simdi - vurgu.zaman) / 120);
@@ -312,6 +341,7 @@
     ctx.fillStyle = pasli ? '#d9b08a' : '#f2f8fa'; ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 1.5;
     yuvarlak(-r * 0.2, -r * 1.25, r * 0.4, r * 2.5, r * 0.18); ctx.fill(); ctx.stroke();
     ctx.restore();
+    kalEtiketi(x + (v.dik ? r * 1.15 : 0), yy + (v.dik ? -r * 0.95 : -r * 1.2), v.kal || 1);
   }
 
   // Taşan depodan dökülen damlalar
@@ -334,10 +364,12 @@
     var t = akisVeri ? (simdi - akisVeri.baslangic) / 1000 : 0;
     bolum.kenarlar.forEach(function (e, i) { boruCiz(i); });
     if (akisVeri) bolum.kenarlar.forEach(function (e, i) {
-      var z = akisVeri.kenar[i]; if (!z) return;
-      var oran = faz === 'bosalt' ? Math.max(0, 1 - (simdi - akisVeri.bosaltZaman) / 600) : Math.max(0, Math.min(1, (t - z.bas) / (z.bit - z.bas)));
-      boruSuyu(i, oran, simdi);
+      var z = akisVeri.kenar[i], kuru = akisVeri.kuru[i];
+      var bosalma = faz === 'bosalt' ? Math.max(0, 1 - (simdi - akisVeri.bosaltZaman) / 600) : 1;
+      if (z) boruSuyu(i, faz === 'bosalt' ? bosalma : Math.max(0, Math.min(1, (t - z.bas) / (z.bit - z.bas))), simdi);
+      else if (kuru) boruSuyu(i, kuru.son * (faz === 'bosalt' ? bosalma : Math.max(0, Math.min(1, (t - kuru.bas) / (kuru.bit - kuru.bas)))), simdi, true);
     });
+    bolum.kenarlar.forEach(function (e, i) { var et = yollar[i].etiket; if (et) kalEtiketi(X(et.x) + boruGen(i) * 0.9 + 6, Y(et.y), e.kal || 1); });
     bolum.dugumler.forEach(dugumCiz);
     depolar().forEach(function (i, k) { depoCiz(i, k, simdi); });
     if (akisVeri && faz !== 'duzen') Object.keys(akisVeri.tasma).forEach(function (i) { dokulme(+i, simdi); });
@@ -350,28 +382,49 @@
 
   // ---------- Akış zamanlaması ----------
   function zamanla(s) {
-    var z = { kenar: {}, depo: {}, tasma: {}, bitis: 0 };
-    function cikislar(n) { return M.cikislar(bolum, n).filter(function (i) { return !bolum.kenarlar[i].tasma && s.kenarSu[i] > 0; }); }
-    function ilerle(n, t) {
-      cikislar(n).forEach(function (i) {
-        var bit = t + yollar[i].L / HIZ;
-        z.kenar[i] = { bas: t, bit: bit };
-        var b = bolum.kenarlar[i].b;
-        if (bolum.dugumler[b].tip === 'depo') z.depo[b] = Math.min(z.depo[b] === undefined ? Infinity : z.depo[b], bit);
-        else ilerle(b, bit);
+    var z = { kenar: {}, kuru: {}, depo: {}, gelen: {}, tasma: {}, bitis: 0 };
+    var st = M.durumlar(bolum, dizilim), ucVana = {};
+    bolum.yuvalar.forEach(function (y, i) { if (y.uc) ucVana[y.dugum] = i; });
+    function secilenler(n) {
+      var l = M.altCikislar(bolum, n);
+      if (ucVana[n] !== undefined) l = [l[st[ucVana[n]] ? l.length - 1 : 0]];
+      return l;
+    }
+    function vanaKapali(i) { var y = bolum.kenarlar[i].yuva; return y !== null && y !== undefined && !st[y]; }
+    // Su akmayan ama ucuna su gelen borular: kapalı vanaya kadar (ya da sonuna kadar) dolar ve durur
+    function kuruDoldur(n, t) {
+      secilenler(n).forEach(function (i) {
+        if (s.kenarSu[i] > 0 || z.kuru[i]) return;
+        var son = vanaKapali(i) ? yollar[i].vanaOran : 1, bit = t + yollar[i].L * son / HIZ;
+        z.kuru[i] = { bas: t, bit: bit, son: son };
         z.bitis = Math.max(z.bitis, bit);
+        var b = bolum.kenarlar[i].b;
+        if (son === 1 && bolum.dugumler[b].tip !== 'depo') kuruDoldur(b, bit);
       });
+    }
+    function ilerle(n, t) {
+      M.altCikislar(bolum, n).concat(M.cikislar(bolum, n).filter(function (i) { return !bolum.kenarlar[i].tasma && M.altCikislar(bolum, n).indexOf(i) < 0; }))
+        .filter(function (i) { return s.kenarSu[i] > 0; }).forEach(function (i) {
+          var bit = t + yollar[i].L / HIZ;
+          z.kenar[i] = { bas: t, bit: bit };
+          var b = bolum.kenarlar[i].b;
+          if (bolum.dugumler[b].tip === 'depo') z.depo[b] = Math.min(z.depo[b] === undefined ? Infinity : z.depo[b], bit);
+          else ilerle(b, bit);
+          z.bitis = Math.max(z.bitis, bit);
+        });
+      if (bolum.dugumler[n].tip !== 'depo') kuruDoldur(n, t);
       if (s.tikanan[n]) z.bitis = Math.max(z.bitis, t + 0.4);
     }
     var kaynak = bolum.dugumler.findIndex(function (d) { return d.tip === 'kaynak'; });
     ilerle(kaynak, 0.45);
-    // depolar soldan sağa: taşma borusu suyu bir sonrakine taşır
+    // Depolar soldan sağa: gelen su miktarına göre dolum hızı; taşma borusu fazlayı bir sonrakine taşır
     depolar().forEach(function (i) {
       if (z.depo[i] === undefined) return;
       var d = bolum.dugumler[i], gelen = s.seviye[i] + (s.tasan[i] || 0);
       M.cikislar(bolum, i).forEach(function (k) { if (bolum.kenarlar[k].tasma && s.kenarSu[k]) gelen += s.kenarSu[k]; });
-      var dolmaBitis = z.depo[i] + Math.min(gelen, d.kap) / DOLUM;
-      z.bitis = Math.max(z.bitis, z.depo[i] + s.seviye[i] / DOLUM);
+      z.gelen[i] = gelen;
+      var dolmaBitis = z.depo[i] + DOLUM_SURE * Math.min(gelen, d.kap) / gelen;
+      z.bitis = Math.max(z.bitis, z.depo[i] + DOLUM_SURE * Math.min(s.seviye[i], d.kap) / gelen);
       M.cikislar(bolum, i).forEach(function (k) {
         if (!bolum.kenarlar[k].tasma || !s.kenarSu[k]) return;
         var bit = dolmaBitis + yollar[k].L / HIZ, b = bolum.kenarlar[k].b;
@@ -381,17 +434,20 @@
       });
       if (s.tasan[i]) { z.tasma[i] = dolmaBitis; z.bitis = Math.max(z.bitis, dolmaBitis + 1.3); }
     });
-    // taşmadan su alan depoların bitişini yeniden hesapla
-    depolar().forEach(function (i) { if (z.depo[i] !== undefined) z.bitis = Math.max(z.bitis, z.depo[i] + s.seviye[i] / DOLUM); });
-    z.bitis += 0.45;
+    depolar().forEach(function (i) {
+      if (z.depo[i] === undefined) return;
+      if (z.gelen[i] === undefined) z.gelen[i] = s.seviye[i] || 1;
+      z.bitis = Math.max(z.bitis, z.depo[i] + DOLUM_SURE * Math.min(s.seviye[i], bolum.dugumler[i].kap) / z.gelen[i]);
+    });
+    z.bitis += 0.5;
     return z;
   }
   function depoSeviye(i, simdi) {
     var s = akisVeri.sonucAkis, d = bolum.dugumler[i], son = s.seviye[i];
     if (faz === 'bosalt') return son * Math.max(0, 1 - (simdi - akisVeri.bosaltZaman) / 600);
     var bas = akisVeri.depo[i]; if (bas === undefined) return 0;
-    var t = (simdi - akisVeri.baslangic) / 1000;
-    return Math.max(0, Math.min(son, d.kap, (t - bas) * DOLUM));
+    var t = (simdi - akisVeri.baslangic) / 1000, hiz = (akisVeri.gelen[i] || son || 1) / DOLUM_SURE;
+    return Math.max(0, Math.min(son, d.kap, (t - bas) * hiz));
   }
 
   // ---------- Ses ----------

@@ -3,7 +3,10 @@
 // Kurallar (gerçek tesisat):
 // - Vanalar yerinde durur; dokununca açılır ya da kapanır. Paslı vana dönmez.
 // - Ana Vana açılınca kaynak, bölümde yazan miktarda su verir. Su borulardan aşağı akar.
-// - Kavşakta su, açık (ya da vanasız) çıkışlar arasında eşit bölünür. Açık çıkış yoksa su orada durur.
+// - Borular ince (1), orta (2) ya da kalın (3) olabilir. Kavşakta su, açık (ya da vanasız) çıkışlar arasında
+//   boru kalınlığıyla ORANTILI bölünür: 12 litre, açık bir ince (1) ve bir kalın (3) boruya 3 ve 9 litre gider.
+//   Su yalnızca sonunda bir depoya ulaşabilen yollara gider: arkasındaki bütün yollar kapalıysa o boruya
+//   su akmaz (boru kapalı vanaya kadar dolar ve durur). Bir depoya birden çok boru inebilir; gelenler toplanır.
 // - Üç yollu vana bir kavşaktadır ve suyun tamamını sol ya da sağ çıkışa yönlendirir.
 // - Depo kapasitesine kadar dolar. Fazlası, varsa ve vanası açıksa taşma borusundan yandaki depoya akar;
 //   yoksa depo taşar (başarısız).
@@ -11,7 +14,7 @@
 (function (root) {
   'use strict';
 
-  // bolum: { su, dugumler: [{tip:'kaynak'|'kavsak'|'depo', x, y, kap, hedef}], kenarlar: [{a, b, yuva|null, tasma}],
+  // bolum: { su, dugumler: [{tip:'kaynak'|'kavsak'|'depo', x, y, kap, hedef}], kenarlar: [{a, b, yuva|null, tasma, kal (1-3)}],
   //          yuvalar: [{kenar} | {dugum, uc:true}] + {pasli, acik (paslıysa sabit durum)} }
   // dizilim: paslı olmayan yuvaların durumu (yuva sırasıyla). Normal vana: true = açık.
   // Üç yollu vana: false = sol çıkış, true = sağ çıkış.
@@ -29,7 +32,10 @@
   // Kavşağın normal çıkışları, soldan sağa
   function altCikislar(bolum, n) {
     return cikislar(bolum, n).filter(function (i) { return !bolum.kenarlar[i].tasma; })
-      .sort(function (a, b) { return bolum.dugumler[bolum.kenarlar[a].b].x - bolum.dugumler[bolum.kenarlar[b].b].x; });
+      .sort(function (a, b) {
+        var ka = bolum.kenarlar[a], kb = bolum.kenarlar[b];
+        return (bolum.dugumler[ka.b].x + (ka.ofset || 0)) - (bolum.dugumler[kb.b].x + (kb.ofset || 0));
+      });
   }
 
   // Dönüş: { seviye: {depo: miktar}, kenarSu: {kenar: miktar}, tasan: {depo: miktar}, tikanan: {dugum: miktar} }
@@ -38,6 +44,20 @@
     var ucVana = {};
     bolum.yuvalar.forEach(function (y, i) { if (y.uc) ucVana[y.dugum] = i; });
     var kenarAcik = function (i) { var y = bolum.kenarlar[i].yuva; return y === null || y === undefined || st[y]; };
+    // Bir borudan su akabilir mi: vanası açık ve ucunda suyu kabul eden bir depo ya da yol var
+    var akarHafiza = {};
+    function secilenler(n) {
+      var l = altCikislar(bolum, n);
+      if (ucVana[n] !== undefined) l = [l[st[ucVana[n]] ? l.length - 1 : 0]];
+      return l;
+    }
+    function akar(i) {
+      if (akarHafiza[i] !== undefined) return akarHafiza[i];
+      akarHafiza[i] = false;
+      if (!kenarAcik(i)) return false;
+      var b = bolum.kenarlar[i].b, sonuc = bolum.dugumler[b].tip === 'depo' || secilenler(b).some(akar);
+      return (akarHafiza[i] = sonuc);
+    }
     var s = { seviye: {}, kenarSu: {}, tasan: {}, tikanan: {} };
     bolum.dugumler.forEach(function (d, i) { if (d.tip === 'depo') s.seviye[i] = 0; });
     var sinir = 0;
@@ -54,12 +74,14 @@
         }
         return;
       }
-      var adaylar = altCikislar(bolum, n);
-      if (ucVana[n] !== undefined) adaylar = [adaylar[st[ucVana[n]] ? adaylar.length - 1 : 0]];
-      var acik = adaylar.filter(kenarAcik);
+      var acik = secilenler(n).filter(akar);
       if (!acik.length) { s.tikanan[n] = (s.tikanan[n] || 0) + miktar; return; }
-      var pay = miktar / acik.length;
-      acik.forEach(function (i) { s.kenarSu[i] = (s.kenarSu[i] || 0) + pay; ver(bolum.kenarlar[i].b, pay); });
+      var toplam = 0;
+      acik.forEach(function (i) { toplam += bolum.kenarlar[i].kal || 1; });
+      acik.forEach(function (i) {
+        var pay = miktar * (bolum.kenarlar[i].kal || 1) / toplam;
+        s.kenarSu[i] = (s.kenarSu[i] || 0) + pay; ver(bolum.kenarlar[i].b, pay);
+      });
     }
     ver(bolum.dugumler.findIndex(function (d) { return d.tip === 'kaynak'; }), bolum.su);
     return s;
