@@ -2,7 +2,7 @@
   'use strict';
   var M = window.SuMotor;
   var BOLUMLER = window.SU_BOLUMLER;
-  var KAYIT = 'su-ustasi-v1';
+  var KAYIT = 'su-ustasi-v2';
   var DEPO_G = 1.2, DEPO_Y = 1.8;          // depo genişliği / yüksekliği (dünya birimi)
   var HIZ = 2.8;                            // suyun borudaki hızı (birim/sn)
   var DOLUM = 3.2;                          // depo dolum hızı (su birimi/sn)
@@ -47,23 +47,23 @@
   }
 
   // ---------- Oyun durumu ----------
-  var no, bolum, serbest, serbestNo, dizilim, gecmis, hamle, hata, ipucuKullandi, secili, faz;
+  var HAK = 3;
+  var no, bolum, serbest, serbestNo, dizilim, gecmis, cevirme, hata, ipucuKullandi, faz;
   // faz: 'duzen' (vana diziliyor), 'akis' (su akıyor), 'sonuc' (bitti), 'bosalt' (başarısız, su boşalıyor)
-  var akisVeri = null, takas = null, vurgu = null, sarsilan = {};
+  var akisVeri = null, vurgu = null, sarsilan = {}, donus = {};
 
   function bolumYukle(n) {
     no = Math.max(0, Math.min(n, BOLUMLER.length - 1));
     bolum = BOLUMLER[no];
     serbest = []; serbestNo = {};
-    bolum.yuvalar.forEach(function (y, i) { if (!y.kilit) { serbestNo[i] = serbest.length; serbest.push(i); } });
+    bolum.yuvalar.forEach(function (y, i) { if (!y.pasli) { serbestNo[i] = serbest.length; serbest.push(i); } });
     dizilim = bolum.baslangic.slice();
     bolum.dugumler.forEach(function (d) { if (d.y0 === undefined) d.y0 = d.y; });
-    gecmis = []; hamle = 0; hata = 0; ipucuKullandi = false; secili = -1; faz = 'duzen';
-    akisVeri = null; takas = null; vurgu = null; sarsilan = {};
+    gecmis = []; cevirme = 0; hata = 0; ipucuKullandi = false; faz = 'duzen';
+    akisVeri = null; vurgu = null; sarsilan = {}; donus = {};
     kayit.son = no; kayitYaz();
     $('seviyeEtiket').textContent = 'Bölüm ' + (no + 1) + ' / ' + BOLUMLER.length;
     $('bolumAd').textContent = bolum.ad;
-    $('par').textContent = bolum.par;
     $('oyunAlt').classList.remove('bitti');
     gorevYaz();
     durumYaz();
@@ -86,7 +86,9 @@
       (bos.length ? '. Boş kalacak: <span style="color:#ff8a8d;font-weight:700">' + bos.join(', ') + '</span>' : '');
   }
   function durumYaz() {
-    $('hamle').textContent = hamle;
+    var h = ''; for (var i = 0; i < HAK; i++) h += i < HAK - hata ? '💧' : '<span style="opacity:.25">💧</span>';
+    $('hak').innerHTML = h;
+    $('cevirme').textContent = cevirme;
     $('geriAl').disabled = !gecmis.length || faz !== 'duzen';
     $('ipucu').disabled = faz !== 'duzen';
     $('sifirla').disabled = faz === 'akis';
@@ -95,7 +97,7 @@
     ana.classList.toggle('calisiyor', faz === 'akis');
     ana.innerHTML = faz === 'akis' ? '<span class="ikon">💧</span>Su akıyor…' : '<span class="ikon">🔴</span>Ana Vanayı Aç';
   }
-  function vanaAcik(y) { var v = bolum.yuvalar[y]; return v.kilit ? !!v.acik : !!dizilim[serbestNo[y]]; }
+  function vanaAcik(y) { var v = bolum.yuvalar[y]; return v.pasli ? !!v.acik : !!dizilim[serbestNo[y]]; }
 
   // ---------- Geometri ----------
   var yollar = [], vanaYeri = [];   // kenar başına nokta listesi; yuva başına {x, y, dik}
@@ -113,12 +115,14 @@
       }
       var L = 0; for (var k = 1; k < p.length; k++) L += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
       yollar[i] = { p: p, L: L };
-      if (e.yuva !== null && e.yuva !== undefined) {
+      if (e.yuva !== null && e.yuva !== undefined && !bolum.yuvalar[e.yuva].uc) {
         var s0 = p[p.length - 2], s1 = p[p.length - 1];
-        var t = e.tasma ? 0.5 : (p.length === 2 ? 0.55 : 0.5);
+        // kavşağa (özellikle üç yollu vanaya) giden boruda vana yukarıda dursun ki üst üste binmesin
+        var t = e.tasma ? 0.5 : B.tip === 'kavsak' ? (p.length === 2 ? 0.4 : 0.22) : (p.length === 2 ? 0.55 : 0.5);
         vanaYeri[e.yuva] = { x: s0[0] + (s1[0] - s0[0]) * t, y: s0[1] + (s1[1] - s0[1]) * t, dik: Math.abs(s1[0] - s0[0]) < 0.01 };
       }
     });
+    bolum.yuvalar.forEach(function (y, i) { if (y.uc) { var d = bolum.dugumler[y.dugum]; vanaYeri[i] = { x: d.x, y: d.y, uc: true }; } });
   }
 
   // ---------- Ölçek ----------
@@ -133,7 +137,7 @@
     var gx0 = Infinity, gx1 = -Infinity, gy0 = Infinity, gy1 = -Infinity;
     bolum.dugumler.forEach(function (d) { gx0 = Math.min(gx0, d.x); gx1 = Math.max(gx1, d.x); gy0 = Math.min(gy0, d.y0); gy1 = Math.max(gy1, d.y0); });
     var cw = gx1 - gx0 + DEPO_G + 0.4, ek = DEPO_Y + 1.6, aralik = gy1 - gy0;
-    var ky = Math.max(1, Math.min(1.8, ((H - 12) / (W - 16) * cw - ek) / aralik));
+    var ky = Math.max(1, Math.min(2.4, ((H - 12) / (W - 16) * cw - ek) / aralik));
     bolum.dugumler.forEach(function (d) { d.y = d.y0 * ky; });
     geometri();
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -184,7 +188,7 @@
   }
 
   function dugumCiz(d) {
-    if (d.tip === 'kavsak') {
+    if (d.tip === 'kavsak' && !d.uc) {
       var r = Math.max(8, olcek * 0.2);
       ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), r, 0, Math.PI * 2);
       var g = ctx.createRadialGradient(X(d.x) - r * 0.3, Y(d.y) - r * 0.3, 1, X(d.x), Y(d.y), r);
@@ -266,46 +270,48 @@
 
   function vanaCiz(y, simdi) {
     var v = vanaYeri[y]; if (!v) return;
-    var x = X(v.x), yy = Y(v.y);
-    // takas animasyonu
-    if (takas && (takas.a === y || takas.b === y)) {
-      var t = Math.min(1, (simdi - takas.zaman) / 260), e = t * t * (3 - 2 * t);
-      var diger = vanaYeri[takas.a === y ? takas.b : takas.a];
-      x = X(v.x + (diger.x - v.x) * (1 - e)); yy = Y(v.y + (diger.y - v.y) * (1 - e)) - Math.sin(e * Math.PI) * olcek * 0.6;
-    }
-    var r = Math.max(11, olcek * 0.24), acik = vanaAcik(y), kilit = bolum.yuvalar[y].kilit;
+    var x = X(v.x), yy = Y(v.y), yv = bolum.yuvalar[y], pasli = yv.pasli;
+    var r = Math.max(11, olcek * 0.24) * (v.uc ? 1.25 : 1), acik = vanaAcik(y);
     if (sarsilan[y] && simdi - sarsilan[y] < 350) x += Math.sin((simdi - sarsilan[y]) / 22) * 4;
-    // seçim / ipucu halkası
-    if (secili === y) {
-      ctx.beginPath(); ctx.arc(x, yy, r * 1.55, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffc94a'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,201,74,.15)'; ctx.fill();
-    }
-    if (vurgu && (vurgu.a === y || vurgu.b === y) && simdi - vurgu.zaman < 3000) {
+    if (vurgu && vurgu.y === y && simdi - vurgu.zaman < 3500) {
       var n = 0.5 + 0.5 * Math.sin((simdi - vurgu.zaman) / 120);
       ctx.beginPath(); ctx.arc(x, yy, r * (1.5 + n * 0.35), 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(80,200,255,' + (0.5 + n * 0.5) + ')'; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,201,74,' + (0.5 + n * 0.5) + ')'; ctx.lineWidth = 3.5; ctx.stroke();
     }
+    // Kolun dönme animasyonu: 0 -> 1
+    var dn = donus[y], t = dn ? Math.min(1, (simdi - dn) / 220) : 1, e = 1 - Math.pow(1 - t, 3);
     // gövde
     var g = ctx.createRadialGradient(x - r * 0.35, yy - r * 0.35, 1, x, yy, r);
-    g.addColorStop(0, kilit ? '#c7b98d' : '#e3eef2'); g.addColorStop(1, kilit ? '#6b5e3a' : '#506a74');
+    if (pasli) { g.addColorStop(0, '#c98a55'); g.addColorStop(1, '#5a3218'); }
+    else { g.addColorStop(0, '#e3eef2'); g.addColorStop(1, '#506a74'); }
     ctx.beginPath(); ctx.arc(x, yy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 2; ctx.stroke();
+    if (pasli) {  // pas lekeleri
+      ctx.fillStyle = 'rgba(150,70,20,.75)';
+      [[0.45, -0.3, 0.22], [-0.4, 0.35, 0.18], [0.1, 0.55, 0.14]].forEach(function (p) { ctx.beginPath(); ctx.arc(x + p[0] * r, yy + p[1] * r, p[2] * r, 0, Math.PI * 2); ctx.fill(); });
+    }
+    if (v.uc) {
+      // Üç yollu vana: ok, suyu verdiği yöne (sol aşağı / sağ aşağı) bakar
+      var hedefA = acik ? Math.PI * 0.25 : Math.PI * 0.75, oncekiA = acik ? Math.PI * 0.75 : Math.PI * 0.25;
+      var a = oncekiA + (hedefA - oncekiA) * e;
+      ctx.beginPath(); ctx.arc(x, yy, r * 0.62, 0, Math.PI * 2); ctx.fillStyle = '#1597d1'; ctx.fill();
+      ctx.save(); ctx.translate(x, yy); ctx.rotate(a);
+      ctx.fillStyle = '#f2f8fa'; ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-r * 0.35, -r * 0.22); ctx.lineTo(r * 0.55, -r * 0.22); ctx.lineTo(r * 0.55, -r * 0.48); ctx.lineTo(r * 1.15, 0);
+      ctx.lineTo(r * 0.55, r * 0.48); ctx.lineTo(r * 0.55, r * 0.22); ctx.lineTo(-r * 0.35, r * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      return;
+    }
     // iç renk
     ctx.beginPath(); ctx.arc(x, yy, r * 0.62, 0, Math.PI * 2);
-    ctx.fillStyle = acik ? '#39d98a' : '#ff5a5f'; ctx.fill();
-    // kol: açıkken boru yönünde, kapalıyken dik
-    var boruDik = v.dik, kolDik = acik ? boruDik : !boruDik;
-    ctx.save(); ctx.translate(x, yy); if (!kolDik) ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = '#f2f8fa'; ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 1.5;
+    ctx.fillStyle = pasli ? (acik ? '#7fae6a' : '#b9675e') : (acik ? '#39d98a' : '#ff5a5f'); ctx.fill();
+    // kol: açıkken boru yönünde, kapalıyken dik; dokununca 90° döner
+    var hedefAci = (acik ? 0 : Math.PI / 2) + (v.dik ? 0 : Math.PI / 2);
+    var aci = hedefAci - (1 - e) * (acik ? -Math.PI / 2 : Math.PI / 2);
+    ctx.save(); ctx.translate(x, yy); ctx.rotate(aci);
+    ctx.fillStyle = pasli ? '#d9b08a' : '#f2f8fa'; ctx.strokeStyle = '#0d1f25'; ctx.lineWidth = 1.5;
     yuvarlak(-r * 0.2, -r * 1.25, r * 0.4, r * 2.5, r * 0.18); ctx.fill(); ctx.stroke();
     ctx.restore();
-    if (kilit) {
-      var s = r * 0.55;
-      ctx.fillStyle = '#ffc94a'; ctx.strokeStyle = '#3a2c07'; ctx.lineWidth = 1.5;
-      yuvarlak(x + r * 0.5, yy - r * 1.25, s * 1.2, s, 3); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + r * 0.5 + s * 0.6, yy - r * 1.25, s * 0.38, Math.PI, 0); ctx.strokeStyle = '#ffc94a'; ctx.lineWidth = 2.5; ctx.stroke();
-    }
   }
 
   // Taşan depodan dökülen damlalar
@@ -339,7 +345,6 @@
     var kaynak = bolum.dugumler.filter(function (d) { return d.tip === 'kaynak'; })[0];
     kaynakCiz(kaynak, simdi);
     if (faz === 'akis' && akisVeri && t > akisVeri.bitis) akisBitti();
-    if (takas && simdi - takas.zaman > 260) takas = null;
   }
   function dongu(simdi) { ciz(simdi); requestAnimationFrame(dongu); }
 
@@ -429,34 +434,31 @@
   // ---------- Etkileşim ----------
   tuval.addEventListener('pointerdown', function (ev) {
     sesBaslat();
-    if (faz !== 'duzen' || takas) return;
+    if (faz !== 'duzen') return;
     var r = tuval.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
-    // Ana vana çarkı
     var kaynak = bolum.dugumler.filter(function (d) { return d.tip === 'kaynak'; })[0];
     if (Math.hypot(px - X(kaynak.x), py - Y(kaynak.y)) < Math.max(26, olcek * 0.5)) { anaVanaAc(); return; }
     var en = -1, enD = Infinity, esik = Math.max(22, olcek * 0.42);
     vanaYeri.forEach(function (v, y) { var d = Math.hypot(px - X(v.x), py - Y(v.y)); if (d < esik && d < enD) { en = y; enD = d; } });
-    if (en < 0) { if (secili >= 0) { secili = -1; } return; }
-    if (bolum.yuvalar[en].kilit) { sarsilan[en] = performance.now(); mesaj('Bu vana kilitli, yeri değiştirilemez.'); titret(25); nota(160, 0, 0.12, 0.15, 'triangle'); return; }
-    if (secili < 0) { secili = en; metalSesi(); titret(8); return; }
-    if (secili === en) { secili = -1; return; }
-    if (vanaAcik(secili) === vanaAcik(en)) { secili = en; metalSesi(); mesaj('İkisi de ' + (vanaAcik(en) ? 'açık' : 'kapalı') + '. Farklı durumdaki iki vanayı seç.'); return; }
-    yerDegistir(secili, en, true);
+    if (en < 0) return;
+    if (bolum.yuvalar[en].pasli) { sarsilan[en] = performance.now(); mesaj('Bu vana paslanmış, dönmüyor.'); titret(25); nota(160, 0, 0.12, 0.15, 'triangle'); return; }
+    cevir(en, true);
   });
 
-  function yerDegistir(a, b, kaydet) {
+  function cevir(y, kaydet) {
     if (kaydet) gecmis.push(dizilim.slice());
-    var ia = serbestNo[a], ib = serbestNo[b], t = dizilim[ia]; dizilim[ia] = dizilim[ib]; dizilim[ib] = t;
-    takas = { a: a, b: b, zaman: performance.now() };
-    secili = -1; hamle++; vurgu = null;
-    metalSesi(); metalSesi(0.15); titret(15);
+    var k = serbestNo[y];
+    dizilim[k] = !dizilim[k];
+    donus[y] = performance.now();
+    cevirme++; if (vurgu && vurgu.y === y) vurgu = null;
+    metalSesi(); titret(10);
     durumYaz();
   }
 
   function anaVanaAc() {
     if (faz !== 'duzen') return;
     sesBaslat();
-    secili = -1; vurgu = null;
+    vurgu = null;
     var s = M.akis(bolum, dizilim);
     akisVeri = zamanla(s);
     akisVeri.sonucAkis = s;
@@ -471,7 +473,7 @@
     var sonuc = akisVeri.sonuc;
     if (sonuc.basari) {
       faz = 'sonuc'; durumYaz();
-      var yildiz = hamle <= bolum.par && hata === 0 ? 3 : hamle <= bolum.par + 2 && hata <= 1 ? 2 : 1;
+      var yildiz = HAK - hata;
       if (ipucuKullandi) yildiz = Math.min(yildiz, 2);
       kayit.yildiz[no] = Math.max(kayit.yildiz[no] || 0, yildiz);
       kayit.acik = Math.max(kayit.acik, Math.min(no + 1, BOLUMLER.length - 1));
@@ -479,8 +481,8 @@
       basariSesi(); titret(60);
       var y = ''; for (var j = 0; j < 3; j++) y += j < yildiz ? '★' : '<span class="bos">★</span>';
       $('yildizlar').innerHTML = y;
-      $('sonucMetin').textContent = (no === BOLUMLER.length - 1 ? 'Tebrikler, Su Ustası oldun! ' : '') + (yildiz === 3 ? 'Kusursuz! ' + hamle + ' hamle' :
-        hamle + ' hamle (en az ' + bolum.par + ')' + (hata ? ', ' + hata + ' başarısız deneme' : '') + (ipucuKullandi ? ', ipucu' : ''));
+      $('sonucMetin').textContent = (no === BOLUMLER.length - 1 ? 'Tebrikler, Su Ustası oldun! ' : '') +
+        (hata === 0 && !ipucuKullandi ? 'İlk denemede!' : (hata + 1) + '. denemede' + (ipucuKullandi ? ', ipucuyla' : '')) + ' · ' + cevirme + ' çevirme';
       $('sonraki').style.display = no < BOLUMLER.length - 1 ? '' : 'none';
       $('oyunAlt').classList.add('bitti');
       return;
@@ -491,22 +493,25 @@
     var metin = { yanlis: harf + ' deposuna su girdi! O depo boş kalmalıydı.', tasti: harf + ' deposu taştı!',
       eksik: harf + ' deposu hedefe ulaşmadı.', fazla: harf + ' deposuna fazla su geldi.' }[sonuc.sebep] || 'Olmadı.';
     hataSesi(); titret([60, 40, 60]);
-    mesaj(metin + ' Vanaları yeniden dene.', true, 3200);
+    var bitti = hata >= HAK;
+    mesaj(metin + (bitti ? ' Deneme hakkın bitti, bölüm baştan başlıyor.' : ' ' + (HAK - hata) + ' deneme hakkın kaldı.'), true, 3400);
     faz = 'hata'; durumYaz();
     setTimeout(function () {
       faz = 'bosalt'; akisVeri.bosaltZaman = performance.now(); durumYaz();
-      setTimeout(function () { faz = 'duzen'; akisVeri = null; durumYaz(); }, 650);
-    }, 1500);
+      setTimeout(function () {
+        if (bitti) { bolumYukle(no); return; }
+        faz = 'duzen'; akisVeri = null; durumYaz();
+      }, 650);
+    }, 1600);
   }
 
   // ---------- Butonlar ----------
   $('anaVana').onclick = anaVanaAc;
   $('geriAl').onclick = function () {
     if (faz !== 'duzen' || !gecmis.length) return;
-    var onceki = gecmis.pop(), fark = [];
-    for (var k = 0; k < dizilim.length; k++) if (onceki[k] !== dizilim[k]) fark.push(serbest[k]);
-    dizilim = onceki; hamle = Math.max(0, hamle - 1); secili = -1;
-    if (fark.length === 2) takas = { a: fark[0], b: fark[1], zaman: performance.now() };
+    var onceki = gecmis.pop();
+    for (var k = 0; k < dizilim.length; k++) if (onceki[k] !== dizilim[k]) donus[serbest[k]] = performance.now();
+    dizilim = onceki; cevirme = Math.max(0, cevirme - 1);
     metalSesi(); durumYaz();
   };
   $('ipucu').onclick = function () {
@@ -514,9 +519,10 @@
     sesBaslat();
     var ip = M.ipucu(bolum, dizilim);
     if (!ip) { mesaj('Vanalar doğru dizildi. Ana Vanayı aç!'); return; }
-    ipucuKullandi = true; secili = -1;
-    vurgu = { a: serbest[ip.a], b: serbest[ip.b], zaman: performance.now() };
-    mesaj('Parlayan iki vananın yerini değiştir. (İpucu en çok 2 yıldız verir)');
+    ipucuKullandi = true;
+    var yv = serbest[ip.vana];
+    vurgu = { y: yv, zaman: performance.now() };
+    mesaj(bolum.yuvalar[yv].uc ? 'Parlayan üç yollu vananın yönünü değiştir.' : 'Parlayan vanayı çevir. (İpucu en çok 2 yıldız verir)');
   };
   $('sifirla').onclick = function () { suSesiDurdur(); bolumYukle(no); };
   $('tekrar').onclick = function () { bolumYukle(no); };
@@ -530,7 +536,7 @@
 
   // Otomatik testler için salt okunur durum bilgisi
   window.SuDurum = function () {
-    return { no: no, faz: faz, hamle: hamle, hata: hata, dizilim: dizilim.slice(), serbest: serbest.slice(),
+    return { no: no, faz: faz, cevirme: cevirme, hata: hata, dizilim: dizilim.slice(), serbest: serbest.slice(),
       vanalar: vanaYeri.map(function (v) { return { x: X(v.x), y: Y(v.y) }; }),
       kaynak: (function () { var d = bolum.dugumler.filter(function (d) { return d.tip === 'kaynak'; })[0]; return { x: X(d.x), y: Y(d.y) }; })() };
   };

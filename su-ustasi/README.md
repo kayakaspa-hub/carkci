@@ -7,13 +7,13 @@ Oyna: https://kayakaspa-hub.github.io/carkci/su-ustasi/
 ## Kurallar
 
 - Üstteki **Ana Vana** açılınca kaynak, bölümde yazan miktarda su verir; su borulardan aşağı akar.
-- Vanalar karışık yerlerde: **yeşil** (açık) vana suyu geçirir, **kırmızı** (kapalı) vana keser.
-- **İki vanaya sırayla dokun**, yerleri değişsin. Vana sayısı sabit; yalnızca yerleri değişir. Kilitli (asma kilitli) vanalar yerinden oynamaz.
+- **Vanaya dokun**, kolu 90° döner: yeşil açık (suyu geçirir), kırmızı kapalı (keser). Vanalar gerçek tesisattaki gibi yerinde durur. **Paslı** vanalar dönmez.
+- **Üç yollu vana** (mavi, oklu) bir kavşakta suyun tamamını sola ya da sağa yollar; dokununca yön değişir.
 - Su bir kavşakta açık yollar arasında **eşit** bölünür. Hiç açık yol yoksa orada durur.
 - Depo dolunca fazlası, varsa ve vanası açıksa **taşma borusundan** yandaki depoya akar; yoksa depo taşar.
-- **Görev:** her depo tam hedef seviyesinde olmalı. Hedefi 0 olan (✕) depoya bir damla bile girerse ya da bir depo taşarsa bölüm başarısız olur; su boşalır, vanaları yeniden dizersin.
-- Yıldızlar: en az hamleyle ve ilk denemede 3 yıldız; en az +2 hamle ve en çok 1 başarısız denemeyle 2 yıldız. İpucu kullanılırsa en çok 2 yıldız.
-- İpucu, yerini değiştirmen gereken iki vanayı parlatır. Geri al son değişikliği geri alır.
+- **Görev:** her depo tam hedef seviyesinde olmalı. Hedefi 0 olan (✕) depoya su girerse, bir depo taşarsa ya da hedef tutmazsa deneme başarısız olur; su boşalır.
+- **3 deneme hakkı** var. Yıldız = kalan hak: ilk denemede 3, ikincide 2, üçüncüde 1. Haklar biterse bölüm baştan başlar. İpucu kullanılırsa en çok 2 yıldız.
+- İpucu çevrilmesi gereken bir vanayı parlatır. Geri al son çevirmeyi geri alır.
 
 ## Dosyalar
 
@@ -29,4 +29,4 @@ Oyna: https://kayakaspa-hub.github.io/carkci/su-ustasi/
 
 `node tools/bolum-uret.js`
 
-Her bölüm için depolar alt sırada dizilir, üstlerine kesişmeyen bir boru ağacı kurulur, vana yuvaları ve taşma boruları eklenir. Rastgele bir doğru dizilimin sonucu depo hedefleri olur. Ardından bütün açık/kapalı dizilimler denenir: 30 bölümün hepsinin **tek bir çözümü** var. En az hamle, başlangıçtan çözüme gereken yer değiştirme sayısıdır; doğrulayıcı ipucunu takip ederek her bölümü baştan sona çözer. Zorluk planı (depo, vana, taşma, kilit sayısı, hamle aralığı) dosyanın başındaki `PLAN` listesindedir.
+Her bölüm için depolar alt sırada dizilir, üstlerine kesişmeyen bir boru ağacı kurulur, vana yuvaları ve taşma boruları eklenir. Kavşaklara üç yollu vanalar konur, bazı vanalar paslı (sabit) olur. Rastgele bir doğru durumun sonucu depo hedefleri olur. Ardından vanaların bütün açık/kapalı kombinasyonları denenir ve çözümü az olan ağlar seçilir (30 bölümün 24'ünün tek çözümü var, en çok 4). Başlangıç durumu çözümden yeterince uzak ve başarısız bir durumdur; doğrulayıcı ipucunu takip ederek her bölümü çözer. Zorluk planı dosyanın başındaki `PLAN` listesindedir.
