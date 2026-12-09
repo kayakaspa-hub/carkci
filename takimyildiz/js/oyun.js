@@ -123,9 +123,11 @@
   function mesaj(m) { var e = $('mesaj'); e.textContent = m; e.classList.add('acik'); clearTimeout(mesajZaman); mesajZaman = setTimeout(function () { e.classList.remove('acik'); }, 1600); }
 
   // ---------- Boyutlandırma ve koordinatlar ----------
+  var sonEn = 0, sonBoy = 0;
   function boyutla() {
     var r = tuval.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    sonEn = r.width; sonBoy = r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     tuval.width = Math.round(r.width * dpr); tuval.height = Math.round(r.height * dpr);
     var pay = 14;
@@ -140,7 +142,8 @@
     return { x: (e.clientX - r.left - ox) / olcek, y: (e.clientY - r.top - oy) / olcek };
   }
   function yildizBul(p) {
-    var en = -1, ed = 0.06;
+    // Parmak ucuna göre geniş dokunma alanı: en az 30 CSS pikseli ya da 0,07 dünya birimi
+    var en = -1, ed = Math.max(0.07, 30 / olcek);
     for (var i = 0; i < yildizlar.length; i++) {
       var d = Math.hypot(yildizlar[i].x - p.x, yildizlar[i].y - p.y);
       if (d < ed) { ed = d; en = i; }
@@ -148,7 +151,7 @@
     return en;
   }
   function cizgiBul(p) {
-    var en = -1, ed = 0.03;
+    var en = -1, ed = Math.max(0.03, 16 / olcek);
     for (var k = 0; k < cizgiler.length; k++) {
       var a = yildizlar[cizgiler[k][0]], b = yildizlar[cizgiler[k][1]];
       var dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
@@ -256,6 +259,7 @@
     if (bitti) return;
     e.preventDefault();
     if (giris) { giris = null; return; } // dokununca açılış atlanır
+    boyutDenetle();
     var p = dunya(e), i = yildizBul(p);
     imlec = p;
     if (i >= 0) {
@@ -306,8 +310,17 @@
     ctx.restore();
   }
 
+  // Tarayıcı çubuğu açılıp kapanınca oyun alanı değişebilir: her karede kontrol et
+  function boyutDenetle() {
+    var r = tuval.getBoundingClientRect();
+    if (r.width && r.height && (Math.abs(r.width - sonEn) > 0.5 || Math.abs(r.height - sonBoy) > 0.5)) boyutla();
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { boyutla(); }).observe(tuval);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { gokBoyut(); boyutla(); });
+
   function ciz(t) {
     if (!bolum || !$('oyun').classList.contains('acik')) return;
+    boyutDenetle();
     var w = tuval.width / dpr, h = tuval.height / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
