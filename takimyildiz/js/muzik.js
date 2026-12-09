@@ -3,6 +3,7 @@
   'use strict';
   var ctx = null, ana, muzikBus, efektBus, yanki, calisiyor = false, zamanlayici = 0;
   var muzikAcik = true, efektAcik = true;
+  var MUZIK_SES = 1.0, EFEKT_SES = 1.9;
   // Do majör pentatonik (C D E G A) — hangi notalar birlikte çalsa uyumlu
   var PENTA = [0, 2, 4, 7, 9];
   // Akor dizisi: Fmaj7 – Am7 – Cmaj7 – G6sus (yarım ton, C4=60 MIDI)
@@ -17,25 +18,32 @@
 
   function kur() {
     if (ctx) return true;
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
-    ana = ctx.createGain(); ana.gain.value = 0.9; ana.connect(ctx.destination);
-    // Yapay yankı (salon etkisi)
-    yanki = ctx.createConvolver();
-    var uz = ctx.sampleRate * 3.2, buf = ctx.createBuffer(2, uz, ctx.sampleRate);
-    for (var k = 0; k < 2; k++) {
-      var v = buf.getChannelData(k);
-      for (var i = 0; i < uz; i++) v[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / uz, 2.6);
-    }
-    yanki.buffer = buf;
-    var yGain = ctx.createGain(); yGain.gain.value = 0.55; yanki.connect(yGain); yGain.connect(ana);
-    muzikBus = ctx.createGain(); muzikBus.gain.value = muzikAcik ? 0.5 : 0; muzikBus.connect(ana); muzikBus.connect(yanki);
-    efektBus = ctx.createGain(); efektBus.gain.value = efektAcik ? 0.8 : 0; efektBus.connect(ana); efektBus.connect(yanki);
+    // Telefonda çıtırtıyı önlemek için büyük ses tamponu (oyun seslerinde gecikme fark edilmez)
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return false; } }
+    // Çıkış: sınırlayıcı (taşmayı engeller) -> ana ses
+    var sinir = ctx.createDynamicsCompressor();
+    sinir.threshold.value = -9; sinir.knee.value = 6; sinir.ratio.value = 12; sinir.attack.value = 0.003; sinir.release.value = 0.25;
+    ana = ctx.createGain(); ana.gain.value = 1; ana.connect(sinir); sinir.connect(ctx.destination);
+    // Gürültüsüz yumuşak yankı: geri beslemeli iki gecikme hattı, geri beslemede alçak geçiren filtre
+    yanki = ctx.createGain(); yanki.gain.value = 1;
+    var yCikis = ctx.createGain(); yCikis.gain.value = 0.3; yCikis.connect(ana);
+    [[0.143, 0.47, -0.6], [0.211, 0.43, 0.6], [0.293, 0.38, 0]].forEach(function (h) {
+      var d = ctx.createDelay(1); d.delayTime.value = h[0];
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1900;
+      var g = ctx.createGain(); g.gain.value = h[1];
+      yanki.connect(d); d.connect(f); f.connect(g); g.connect(d);
+      var o = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (o) { o.pan.value = h[2]; f.connect(o); o.connect(yCikis); } else f.connect(yCikis);
+    });
+    muzikBus = ctx.createGain(); muzikBus.gain.value = muzikAcik ? MUZIK_SES : 0; muzikBus.connect(ana); muzikBus.connect(yanki);
+    efektBus = ctx.createGain(); efektBus.gain.value = efektAcik ? EFEKT_SES : 0; efektBus.connect(ana); efektBus.connect(yanki);
     return true;
   }
 
   // Yumuşak pad sesi: hafif kaydırılmış iki osilatör + alçak geçiren filtre
   function pad(nota, bas, sure, hacim) {
-    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 0.3;
+    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 760; f.Q.value = 0.3;
     var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, bas);
     g.gain.linearRampToValueAtTime(hacim, bas + sure * 0.35);
     g.gain.linearRampToValueAtTime(hacim * 0.8, bas + sure * 0.7);
@@ -54,7 +62,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, bas + d);
     var o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = frek(nota);
     var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = frek(nota) * 2.01;
-    var g2 = ctx.createGain(); g2.gain.value = 0.25;
+    var g2 = ctx.createGain(); g2.gain.value = frek(nota) > 1200 ? 0.06 : 0.12; // yumuşak üst ton
     o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(hedef || efektBus);
     o1.start(bas); o2.start(bas); o1.stop(bas + d + 0.1); o2.stop(bas + d + 0.1);
   }
@@ -131,11 +139,11 @@
     sil: function () { if (ctx) can(62, ctx.currentTime, 0.05, efektBus, 0.8); },
     muzik: function (acik) {
       muzikAcik = acik;
-      if (muzikBus) muzikBus.gain.setTargetAtTime(acik ? 0.5 : 0, ctx.currentTime, 0.3);
+      if (muzikBus) muzikBus.gain.setTargetAtTime(acik ? MUZIK_SES : 0, ctx.currentTime, 0.3);
     },
     efekt: function (acik) {
       efektAcik = acik;
-      if (efektBus) efektBus.gain.setTargetAtTime(acik ? 0.8 : 0, ctx.currentTime, 0.05);
+      if (efektBus) efektBus.gain.setTargetAtTime(acik ? EFEKT_SES : 0, ctx.currentTime, 0.05);
     },
     durum: function () { return { calisiyor: calisiyor, muzik: muzikAcik, efekt: efektAcik, ctx: ctx ? ctx.state : null }; }
   };

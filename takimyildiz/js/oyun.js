@@ -128,7 +128,7 @@
     var w = sahne.clientWidth || innerWidth, h = sahne.clientHeight || innerHeight;
     if (Math.abs(w - W) < 0.5 && Math.abs(h - H) < 0.5) return false;
     var eskiW = W;
-    W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 1.6);
     sahne.width = Math.round(W * dpr); sahne.height = Math.round(H * dpr);
     kucukler = [];
     var n = Math.round(W * H / 2400);
@@ -526,9 +526,7 @@
   var sonKare = 0;
   function gokCiz(t) {
     var dt = sonKare ? Math.min(0.05, (t - sonKare) / 1000) : 0; sonKare = t;
-    var gr = ctx.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#010208'); gr.addColorStop(0.5, '#040817'); gr.addColorStop(1, '#081028');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); // gök rengi sayfanın arka planında (CSS), tuval saydam
     // Küçük yıldızlar: yavaşça süzülür, belirip söner, kamerayla hafifçe kayar (derinlik)
     var kx = kam.x * 18, ky = kam.y * 18;
     for (var i = 0; i < kucukler.length; i++) {
@@ -540,9 +538,11 @@
       var yasam = Math.min(1, yas / 1500, (s.omur - yas) / 1500);
       var a = (0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.h + s.f))) * Math.max(0, yasam);
       var x = ((s.x - kx * s.d) % W + W) % W, y = ((s.y - ky * s.d) % H + H) % H;
-      ctx.fillStyle = 'rgba(225,232,255,' + a.toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = '#e1e8ff';
+      if (s.r < 1) ctx.fillRect(x - s.r, y - s.r, s.r * 2, s.r * 2);
+      else { ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill(); }
     }
+    ctx.globalAlpha = 1;
     // Kayan yıldız (ara sıra)
     if (!kayan && t > sonrakiKayan) {
       var yon = Math.random() < 0.5 ? 1 : -1;
@@ -563,36 +563,85 @@
     }
   }
 
-  // Küçük parlak çekirdek, uzun sivri dört uç ve kısa çapraz uçlar
-  function yildizSekli(x, y, R, renk, parla, alfa) {
-    ctx.globalAlpha = alfa == null ? 1 : alfa;
-    var hr = R * (2.2 + parla);
-    var hg = ctx.createRadialGradient(x, y, 0, x, y, hr);
+  // ---------- Önceden hazırlanmış resimler (her karede baştan çizmek yerine kopyalanır) ----------
+  var RESIM = {}, R0 = 40; // gövde resmindeki yıldız yarıçapı (piksel)
+  function tuvalYap(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function hareResmi(renk) {
+    var k = 'h' + renk; if (RESIM[k]) return RESIM[k];
+    var c = tuvalYap(96, 96), g = c.getContext('2d'), hg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
     hg.addColorStop(0, renk + 'cc'); hg.addColorStop(0.3, renk + '44'); hg.addColorStop(1, renk + '00');
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, 6.283); ctx.fill();
-    ctx.fillStyle = renk;
+    g.fillStyle = hg; g.fillRect(0, 0, 96, 96);
+    return (RESIM[k] = c);
+  }
+  // Küçük parlak çekirdek, uzun sivri dört uç ve kısa çapraz uçlar
+  function govdeResmi(renk) {
+    var k = 'g' + renk; if (RESIM[k]) return RESIM[k];
+    var boy = Math.ceil(R0 * 2.25 * 2 + 4), c = tuvalYap(boy, boy), g = c.getContext('2d'), x = boy / 2, y = boy / 2, R = R0;
+    g.fillStyle = renk;
     var u = R * 2.25, ic = R * 0.16;
-    ctx.beginPath();
-    ctx.moveTo(x, y - u); ctx.quadraticCurveTo(x + ic, y - ic, x + u, y); ctx.quadraticCurveTo(x + ic, y + ic, x, y + u);
-    ctx.quadraticCurveTo(x - ic, y + ic, x - u, y); ctx.quadraticCurveTo(x - ic, y - ic, x, y - u); ctx.fill();
-    var c = R * 0.85, ic2 = R * 0.1;
-    ctx.globalAlpha *= 0.75; ctx.beginPath();
-    ctx.moveTo(x - c, y - c); ctx.quadraticCurveTo(x, y - ic2 * 2, x + c, y - c); ctx.quadraticCurveTo(x + ic2 * 2, y, x + c, y + c);
-    ctx.quadraticCurveTo(x, y + ic2 * 2, x - c, y + c); ctx.quadraticCurveTo(x - ic2 * 2, y, x - c, y - c); ctx.fill();
-    ctx.globalAlpha = alfa == null ? 1 : alfa;
-    ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(x, y, R * 0.5, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, R * 0.28, 0, 6.283); ctx.fill();
+    g.beginPath();
+    g.moveTo(x, y - u); g.quadraticCurveTo(x + ic, y - ic, x + u, y); g.quadraticCurveTo(x + ic, y + ic, x, y + u);
+    g.quadraticCurveTo(x - ic, y + ic, x - u, y); g.quadraticCurveTo(x - ic, y - ic, x, y - u); g.fill();
+    var cc = R * 0.85, ic2 = R * 0.1;
+    g.globalAlpha = 0.75; g.beginPath();
+    g.moveTo(x - cc, y - cc); g.quadraticCurveTo(x, y - ic2 * 2, x + cc, y - cc); g.quadraticCurveTo(x + ic2 * 2, y, x + cc, y + cc);
+    g.quadraticCurveTo(x, y + ic2 * 2, x - cc, y + cc); g.quadraticCurveTo(x - ic2 * 2, y, x - cc, y - cc); g.fill();
+    g.globalAlpha = 1;
+    g.beginPath(); g.arc(x, y, R * 0.5, 0, 6.283); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, R * 0.28, 0, 6.283); g.fill();
+    return (RESIM[k] = c);
+  }
+  function bulutResmi(c3) { // c3: 'r,g,b'
+    var k = 'b' + c3; if (RESIM[k]) return RESIM[k];
+    var c = tuvalYap(128, 128), g = c.getContext('2d'), hg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    hg.addColorStop(0, 'rgba(' + c3 + ',1)'); hg.addColorStop(1, 'rgba(' + c3 + ',0)');
+    g.fillStyle = hg; g.fillRect(0, 0, 128, 128);
+    return (RESIM[k] = c);
+  }
+  function gokadaResmi() {
+    if (RESIM.gk) return RESIM.gk;
+    var c = tuvalYap(96, 96), g = c.getContext('2d'), hg = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    hg.addColorStop(0, 'rgba(255,240,220,.55)'); hg.addColorStop(0.25, 'rgba(220,200,255,.18)'); hg.addColorStop(1, 'rgba(200,180,255,0)');
+    g.fillStyle = hg; g.fillRect(0, 0, 96, 96);
+    return (RESIM.gk = c);
+  }
+  function yildizSekli(x, y, R, renk, parla, alfa) {
+    var a = alfa == null ? 1 : alfa;
+    if (a <= 0.01) return;
+    ctx.globalAlpha = a;
+    if (R > 3.2 || parla > 0) { var hr = R * (2.2 + parla); ctx.drawImage(hareResmi(renk), x - hr, y - hr, hr * 2, hr * 2); }
+    var gv = govdeResmi(renk), b = gv.width * R / R0;
+    ctx.drawImage(gv, x - b / 2, y - b / 2, b, b);
     ctx.globalAlpha = 1;
   }
   function cizgiEkran(x1, y1, x2, y2, renk, kalinlik, alfa, kesikli) {
     ctx.save(); ctx.globalAlpha = alfa; ctx.strokeStyle = renk; ctx.lineWidth = kalinlik; ctx.lineCap = 'round';
     if (kesikli) ctx.setLineDash(kesikli);
-    ctx.shadowColor = renk; ctx.shadowBlur = Math.min(8, kalinlik * 3);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    if (kalinlik >= 1.5) { ctx.globalAlpha = alfa * 0.22; ctx.lineWidth = kalinlik * 3.2; ctx.stroke(); ctx.globalAlpha = alfa; ctx.lineWidth = kalinlik; }
+    ctx.stroke();
     ctx.restore();
   }
 
   function yildizR(k) { return Math.max(2, kam.s * (k || 1) * 0.019); }
+
+  // Küme resmi: 34 piksel/birim ölçekte bir kez çizilir
+  function kumeResmi(i, durum, cz, kilitli, biten, alfa) {
+    var anahtar = 'kume' + i;
+    if (RESIM[anahtar] && RESIM[anahtar].durum === durum) return RESIM[anahtar];
+    var olc = 34, pay = 0.2, b = BOLUMLER[i];
+    var c = tuvalYap(Math.ceil((KUTU_EN + 2 * pay) * olc), Math.ceil((KUTU_BOY + 2 * pay) * olc));
+    var eski = ctx; ctx = c.getContext('2d');
+    var X = function (x) { return (x + pay) * olc; }, Y = function (y) { return (y + pay) * olc; };
+    cz.forEach(function (cc) {
+      var a = b.yildizlar[cc[0]], d = b.yildizlar[cc[1]];
+      cizgiEkran(X(a.x), Y(a.y), X(d.x), Y(d.y), RENKLER[a.r], 1, 0.8 * alfa);
+    });
+    var R = Math.max(2, olc * 0.019 * 1.15);
+    b.yildizlar.forEach(function (s) { yildizSekli(X(s.x), Y(s.y), R * (s.b ? 1.18 : 1), kilitli ? '#b8bfe6' : RENKLER[s.r], 0, alfa); });
+    ctx = eski;
+    return (RESIM[anahtar] = { c: c, durum: durum, olc: olc, pay: pay * olc });
+  }
 
   // Haritadaki bir küme (oynanmakta olan bölüm hariç)
   function kumeCiz(i, t) {
@@ -604,9 +653,7 @@
     if (mod === 'oyun') alfa *= 0.5;
     var X = function (x) { return ekranX(k.x + x * k.k); }, Y = function (y) { return ekranY(k.y + y * k.k); };
     if (kilitli) { // sisli görünüm
-      var mg = ctx.createRadialGradient(X(0.5), Y(0.75), 0, X(0.5), Y(0.75), ks * 0.8);
-      mg.addColorStop(0, 'rgba(150,160,220,.10)'); mg.addColorStop(1, 'rgba(150,160,220,0)');
-      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(X(0.5), Y(0.75), ks * 0.8, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 0.1; ctx.drawImage(bulutResmi('150,160,220'), X(0.5) - ks * 0.8, Y(0.75) - ks * 0.8, ks * 1.6, ks * 1.6); ctx.globalAlpha = 1;
     }
     if (siradaki && mod !== 'oyun') { // sıradaki bölüm yumuşakça nabız atar
       var n = 0.5 + 0.5 * Math.sin(t / 420);
@@ -614,14 +661,20 @@
       ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(X(0.5), Y(0.75), ks * (0.62 + 0.04 * n), ks * 0.88, 0, 0, 6.283); ctx.stroke(); ctx.restore();
     }
     var cz = kayit.cizgi[i] || (kilitli ? [] : b.sabit || []);
-    cz.forEach(function (c) {
-      var a = b.yildizlar[c[0]], d = b.yildizlar[c[1]];
-      cizgiEkran(X(a.x), Y(a.y), X(d.x), Y(d.y), RENKLER[a.r], Math.max(1, ks * 0.0065), 0.8 * alfa);
-    });
-    b.yildizlar.forEach(function (s, j) {
-      var tit = 1 + 0.08 * Math.sin(t / 600 + j * 1.3 + i);
-      yildizSekli(X(s.x), Y(s.y), R * (s.b ? 1.18 : 1) * tit, kilitli ? '#b8bfe6' : RENKLER[s.r], biten ? 0.4 : 0, alfa);
-    });
+    if (ks < 34 && mod !== 'oyun') {
+      // Uzaktan bakılırken küme bir kez resme çizilir ve kopyalanır (yüzlerce yıldızı tek tek çizmek yerine)
+      var durum = (kilitli ? 'k' : biten ? 'b' : 's') + cz.length, rs = kumeResmi(i, durum, cz, kilitli, biten, alfa);
+      ctx.drawImage(rs.c, X(0) - rs.pay * ks / rs.olc, Y(0) - rs.pay * ks / rs.olc, rs.c.width * ks / rs.olc, rs.c.height * ks / rs.olc);
+    } else {
+      cz.forEach(function (c) {
+        var a = b.yildizlar[c[0]], d = b.yildizlar[c[1]];
+        cizgiEkran(X(a.x), Y(a.y), X(d.x), Y(d.y), RENKLER[a.r], Math.max(1, ks * 0.0065), 0.8 * alfa);
+      });
+      b.yildizlar.forEach(function (s, j) {
+        var tit = 1 + 0.08 * Math.sin(t / 600 + j * 1.3 + i);
+        yildizSekli(X(s.x), Y(s.y), R * (s.b ? 1.18 : 1) * tit, kilitli ? '#b8bfe6' : RENKLER[s.r], biten ? 0.4 : 0, alfa);
+      });
+    }
     // Etiket
     if (mod !== 'oyun' && ks > 40) {
       var yazi = kilitli ? '🔒' : biten ? b.ad + '  ' + '★★★'.slice(0, kayit.yildiz[i]) : 'Bölüm ' + (i + 1);
@@ -717,34 +770,48 @@
   }
 
   // Uzak gökyüzü süsleri: Samanyolu kuşağı, bulutsular, uzak gökadalar
-  function uzayCiz(t) {
-    var b = SUS.bant, cx = ekranX(b.x), cy = ekranY(b.y), gen = b.gen * kam.s;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(b.a);
-    var lg = ctx.createLinearGradient(0, -gen, 0, gen);
+  // Samanyolu kuşağı, bulutsular ve gökadalar bir kez düşük çözünürlüklü tek resme çizilir; her karede yalnız kopyalanır
+  var UZAY_COZ = 26; // birim başına piksel
+  function uzayResmi() {
+    if (RESIM.uzay) return RESIM.uzay;
+    var w = Math.ceil((HARITA.x1 - HARITA.x0 + 8) * UZAY_COZ), h = Math.ceil((HARITA.y1 - HARITA.y0 + 8) * UZAY_COZ);
+    var c = tuvalYap(w, h), g = c.getContext('2d');
+    var X = function (x) { return (x - HARITA.x0 + 4) * UZAY_COZ; }, Y = function (y) { return (y - HARITA.y0 + 4) * UZAY_COZ; };
+    var b = SUS.bant, gen = b.gen * UZAY_COZ;
+    g.save(); g.translate(X(b.x), Y(b.y)); g.rotate(b.a);
+    var lg = g.createLinearGradient(0, -gen, 0, gen);
     lg.addColorStop(0, 'rgba(150,160,230,0)'); lg.addColorStop(0.5, 'rgba(160,170,240,.07)'); lg.addColorStop(1, 'rgba(150,160,230,0)');
-    ctx.fillStyle = lg; ctx.fillRect(-W * 3 - 4000, -gen, W * 6 + 8000, gen * 2); ctx.restore();
+    g.fillStyle = lg; g.fillRect(-w - h, -gen, 2 * (w + h), gen * 2); g.restore();
     SUS.bulut.forEach(function (n) {
-      var x = ekranX(n.x), y = ekranY(n.y), r = n.r * kam.s;
-      if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) return;
-      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(' + n.c + ',' + n.a + ')'); g.addColorStop(1, 'rgba(' + n.c + ',0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      var r = n.r * UZAY_COZ; g.globalAlpha = n.a; g.drawImage(bulutResmi(n.c), X(n.x) - r, Y(n.y) - r, r * 2, r * 2);
     });
+    g.fillStyle = '#ebebff';
+    SUS.toz.forEach(function (d) { // yıldız tozu (uzaktan bakışta bu resimden gelir)
+      var r = Math.max(0.5, d.r * UZAY_COZ); g.globalAlpha = d.a * 0.6; g.fillRect(X(d.x) - r, Y(d.y) - r, r * 2, r * 2);
+    });
+    g.globalAlpha = 1;
+    SUS.gokada.forEach(function (gk) {
+      var r = Math.max(2, gk.r * UZAY_COZ);
+      g.save(); g.translate(X(gk.x), Y(gk.y)); g.rotate(gk.d); g.scale(1, gk.e);
+      g.drawImage(gokadaResmi(), -r * 2, -r * 2, r * 4, r * 4); g.restore();
+    });
+    return (RESIM.uzay = c);
+  }
+  function uzayCiz(t) {
+    var u = uzayResmi(), sx = ekranX(HARITA.x0 - 4), sy = ekranY(HARITA.y0 - 4), o = kam.s / UZAY_COZ;
+    // Yalnız ekranda görünen parçayı kopyala
+    var kx0 = Math.max(0, -sx / o), ky0 = Math.max(0, -sy / o);
+    var kx1 = Math.min(u.width, (W - sx) / o), ky1 = Math.min(u.height, (H - sy) / o);
+    if (kx1 > kx0 && ky1 > ky0) ctx.drawImage(u, kx0, ky0, kx1 - kx0, ky1 - ky0, sx + kx0 * o, sy + ky0 * o, (kx1 - kx0) * o, (ky1 - ky0) * o);
+    if (kam.s < 70) return; // yakından bakınca toz tanecikleri keskin çizilir
     ctx.fillStyle = 'rgba(235,235,255,1)';
     for (var i = 0; i < SUS.toz.length; i++) {
       var d = SUS.toz[i], x = ekranX(d.x), y = ekranY(d.y);
       if (x < -2 || x > W + 2 || y < -2 || y > H + 2) continue;
-      ctx.globalAlpha = d.a * 0.6; ctx.beginPath(); ctx.arc(x, y, Math.max(0.4, Math.min(1.6, d.r * kam.s)), 0, 6.283); ctx.fill();
+      var dr = Math.max(0.4, Math.min(1.6, d.r * kam.s));
+      ctx.globalAlpha = d.a * 0.6; ctx.fillRect(x - dr, y - dr, dr * 2, dr * 2);
     }
     ctx.globalAlpha = 1;
-    SUS.gokada.forEach(function (gk) {
-      var x = ekranX(gk.x), y = ekranY(gk.y), r = Math.max(3, gk.r * kam.s);
-      if (x + r * 2 < 0 || x - r * 2 > W || y + r * 2 < 0 || y - r * 2 > H) return;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(gk.d); ctx.scale(1, gk.e);
-      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2);
-      g.addColorStop(0, 'rgba(255,240,220,.55)'); g.addColorStop(0.25, 'rgba(220,200,255,.18)'); g.addColorStop(1, 'rgba(200,180,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2, 0, 6.283); ctx.fill(); ctx.restore();
-    });
   }
 
   // Bölümleri sırayla bağlayan yıldız tozu yolu: bitenler ışıltılı, ilerisi sönük
