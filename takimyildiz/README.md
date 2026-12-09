@@ -9,6 +9,12 @@ Gece göğünde aynı renkteki yıldızları düz çizgilerle bağladığınız 
 - Çizgiye dokunmak onu siler. Geri al, baştan ve ipucu düğmeleri vardır.
 - Puan: hatasız ve ipucusuz ★★★, en fazla 2 hata ya da ipucu ★★, daha fazlası ★.
 
+## Müzik ve açılış
+- `js/muzik.js` bütün müziği WebAudio ile oyunun içinde üretir (ses dosyası yok): sürekli çalan yumuşak bir ambiyans,
+  her bağlantıda farklı bir nota, renk tamamlanınca o renge özel akor ve bölüm sonunda kapanış melodisi.
+  Notalar pentatonik diziden seçildiği için her zaman uyumludur. Menüden müzik ve sesler ayrı ayrı kapatılabilir.
+- Her bölüm uzaktan yakınlaşarak açılır; yıldızlar tek tek belirir. Süre yıldız sayısına göre 1,5–3 saniyedir, dokununca atlanır.
+
 ## Bölümler
 30 bölümün her biri bir takımyıldızın adını taşır; bölüm bitince o takımyıldızla ilgili kısa bir bilgi gösterilir.
 Bölümler `tools/bolum-uret.js` ile üretilir ve her birinin çözülebilir olduğu doğrulanır:
@@ -24,4 +30,5 @@ yani akla ilk gelen bağlantı çoğu zaman işe yaramaz.
 - `index.html` – ekranlar ve stil
 - `js/geometri.js` – kesişme, yıldız engeli ve bağlılık kontrolleri (tarayıcı ve Node ortak)
 - `js/bolumler.js` – üretilmiş bölüm verisi
-- `js/oyun.js` – oyun ekranı, çizim, ses ve kayıt
+- `js/muzik.js` – müzik ve sesler
+- `js/oyun.js` – oyun ekranı, çizim, açılış ve kayıt

@@ -25,6 +25,9 @@
     border: 1px solid rgba(160,175,255,.18); box-shadow: 0 4px 0 rgba(0,0,0,.35); backdrop-filter: blur(4px); }
   .menuDugme.birincil { background: linear-gradient(180deg, #ffe9a8, #f2c25a); color: #2a1d00; box-shadow: 0 4px 0 #9b7420, 0 0 26px rgba(255,224,138,.35); }
   .menuDugme:active, .dugme:active, .bolumDugme:active { transform: translateY(3px); }
+  #ayarSatir { display: flex; gap: 8px; margin-top: 4px; }
+  .ayarDugme { padding: 9px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; background: var(--panel); border: 1px solid rgba(160,175,255,.18); }
+  .ayarDugme.kapali { opacity: .5; }
   #menuYildiz { color: var(--altin); font-weight: 700; margin-top: 6px; }
 
   .ustBar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
@@ -87,6 +90,7 @@
   <button class="menuDugme birincil" id="oynaDugme">Oyna</button>
   <button class="menuDugme" id="bolumlerDugme">Bölümler</button>
   <button class="menuDugme" id="nasilDugme">Nasıl oynanır?</button>
+  <div id="ayarSatir"><button class="ayarDugme" id="muzikDugme"></button><button class="ayarDugme" id="efektDugme"></button></div>
   <div id="menuYildiz"></div>
 </section>
 
@@ -133,6 +137,7 @@
 </section>
 
 <script src="js/geometri.js"></script>
+<script src="js/muzik.js"></script>
 <script src="js/bolumler.js"></script>
 <script src="js/oyun.js"></script>
 </body>

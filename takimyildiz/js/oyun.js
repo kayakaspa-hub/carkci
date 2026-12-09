@@ -14,23 +14,23 @@
   function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(kayit)); } catch (e) {} }
   function toplamYildiz() { var t = 0; for (var i in kayit.yildiz) t += kayit.yildiz[i]; return t; }
 
-  // ---------- Ses ----------
-  var ses = null;
-  function ton(frek, sure, tur, ses2, gecikme) {
-    try {
-      if (!ses) ses = new (window.AudioContext || window.webkitAudioContext)();
-      var t = ses.currentTime + (gecikme || 0), o = ses.createOscillator(), g = ses.createGain();
-      o.type = tur || 'sine'; o.frequency.setValueAtTime(frek, t);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(ses2 || 0.12, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
-      o.connect(g); g.connect(ses.destination); o.start(t); o.stop(t + sure + 0.05);
-    } catch (e) {}
+  // ---------- Ses ve müzik (js/muzik.js) ----------
+  if (!kayit.ayar) kayit.ayar = { muzik: true, efekt: true };
+  var M = window.Muzik;
+  M.muzik(kayit.ayar.muzik); M.efekt(kayit.ayar.efekt);
+  function muzikBaslat() { M.baslat(); }
+  document.addEventListener('pointerdown', muzikBaslat, true);
+  document.addEventListener('click', muzikBaslat, true);
+  function titre(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+  function ayarYaz() {
+    $('muzikDugme').textContent = (kayit.ayar.muzik ? '♫ Müzik: Açık' : '♫ Müzik: Kapalı');
+    $('efektDugme').textContent = (kayit.ayar.efekt ? '🔔 Sesler: Açık' : '🔔 Sesler: Kapalı');
+    $('muzikDugme').classList.toggle('kapali', !kayit.ayar.muzik);
+    $('efektDugme').classList.toggle('kapali', !kayit.ayar.efekt);
   }
-  function sesCizgi() { ton(660, 0.18, 'sine', 0.08); ton(990, 0.22, 'sine', 0.05, 0.04); }
-  function sesHata() { ton(170, 0.25, 'square', 0.05); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
-  function sesRenk() { [523, 659, 784].forEach(function (f, i) { ton(f, 0.35, 'triangle', 0.07, i * 0.07); }); }
-  function sesBitti() { [523, 659, 784, 1047, 1319].forEach(function (f, i) { ton(f, 0.5, 'triangle', 0.08, i * 0.09); }); }
-  function sesSil() { ton(330, 0.12, 'sine', 0.06); }
+  $('muzikDugme').onclick = function () { kayit.ayar.muzik = !kayit.ayar.muzik; M.muzik(kayit.ayar.muzik); kaydet(); ayarYaz(); };
+  $('efektDugme').onclick = function () { kayit.ayar.efekt = !kayit.ayar.efekt; M.efekt(kayit.ayar.efekt); kaydet(); ayarYaz(); };
+  ayarYaz();
 
   // ---------- Gökyüzü arka planı ----------
   var gok = $('gok'), gctx = gok.getContext('2d'), kucukler = [];
@@ -91,12 +91,15 @@
   var olcek = 1, ox = 0, oy = 0, dpr = 1;
   var surukle = null, secili = -1, imlec = null;
   var hataGoster = null, ipucuGoster = null, parlama = {}, bitisZamani = 0;
+  var giris = null; // açılış yakınlaşması: { t, sure, belirdi }
 
   function bolumBaslat(i) {
     bolumNo = i; bolum = BOLUMLER[i];
     yildizlar = bolum.yildizlar.map(function (s) { return { x: s.x, y: s.y, r: s.r, b: s.b }; });
     cizgiler = []; gecmis = []; hata = 0; ipucuKullandi = false; bitti = false; tamamRenk = {};
     surukle = null; secili = -1; hataGoster = null; ipucuGoster = null; parlama = {};
+    // Yıldız sayısına göre uzayan açılış (yaklaşık 1,5–3 sn)
+    giris = { t: performance.now(), sure: Math.min(3000, 1000 + yildizlar.length * 80), belirdi: 0 };
     $('seviyeEtiket').textContent = 'Bölüm ' + (i + 1) + ' / ' + BOLUMLER.length;
     $('bolumAd').textContent = bolum.ad;
     $('sonuc').classList.remove('acik'); $('altBar').style.display = 'flex';
@@ -158,17 +161,17 @@
 
   // ---------- Hamleler ----------
   function renkKontrol(sesli) {
-    var once = Object.keys(tamamRenk).length, yeni = {};
+    var once = Object.keys(tamamRenk).length, yeni = {}, yeniRenk = -1;
     G.renkler(yildizlar).forEach(function (r) {
       if (G.renkBagli(yildizlar, cizgiler, r)) {
         yeni[r] = true;
-        if (!tamamRenk[r] && sesli) parlama[r] = performance.now();
+        if (!tamamRenk[r] && sesli) { parlama[r] = performance.now(); yeniRenk = r; }
       }
     });
     var kazanilan = Object.keys(yeni).length > once;
     tamamRenk = yeni; sayacGuncelle();
     if (G.bitti(yildizlar, cizgiler)) bolumBitti();
-    else if (kazanilan && sesli) sesRenk();
+    else if (kazanilan && sesli && yeniRenk >= 0) M.renkTamam(yeniRenk);
   }
 
   function cizgiDene(i, j) {
@@ -176,23 +179,23 @@
     var k = G.cizgiKontrol(yildizlar, cizgiler, i, j);
     if (k.tamam) {
       cizgiler.push([i, j]); gecmis.push({ tip: 'ekle', c: [i, j] });
-      ipucuGoster = null; sesCizgi(); renkKontrol(true);
+      ipucuGoster = null; M.baglanti(cizgiler.length - 1, bolum.cozum.length, bolumNo); renkKontrol(true);
       return;
     }
     if (k.sebep === 'var') return;
-    if (k.sebep === 'renk') { mesaj('Sadece aynı renkteki yıldızlar bağlanır'); sesHata(); return; }
-    hata++; sayacGuncelle(); sesHata();
+    if (k.sebep === 'renk') { mesaj('Sadece aynı renkteki yıldızlar bağlanır'); M.hata(); titre(40); return; }
+    hata++; sayacGuncelle(); M.hata(); titre(60);
     hataGoster = { c: [i, j], sebep: k.sebep, engel: k.engel, t: performance.now() };
     mesaj(k.sebep === 'yildiz' ? 'Çizgi bir yıldızın üzerinden geçemez' : 'Çizgiler kesişemez');
   }
 
   function cizgiSil(k) {
     var c = cizgiler.splice(k, 1)[0];
-    gecmis.push({ tip: 'sil', c: c, k: k }); sesSil(); renkKontrol(false);
+    gecmis.push({ tip: 'sil', c: c, k: k }); M.sil(); renkKontrol(false);
   }
 
   $('geriAl').onclick = function () {
-    if (bitti) return;
+    if (bitti || giris) return;
     var h = gecmis.pop(); if (!h) return;
     if (h.tip === 'ekle') {
       for (var k = cizgiler.length - 1; k >= 0; k--) if (cizgiler[k][0] === h.c[0] && cizgiler[k][1] === h.c[1]) { cizgiler.splice(k, 1); break; }
@@ -201,7 +204,7 @@
   };
   $('bastan').onclick = function () { if (!bitti) bolumBaslat(bolumNo); };
   $('ipucu').onclick = function () {
-    if (bitti) return;
+    if (bitti || giris) return;
     var ayni = function (a, b) { return (a[0] === b[0] && a[1] === b[1]) || (a[0] === b[1] && a[1] === b[0]); };
     var cozum = bolum.cozum, engelOlan = -1, sorunlu = -1;
     // 1) Çözümde olmayan ve bir çözüm çizgisini engelleyen çizgi var mı? (önce onu söyle)
@@ -229,7 +232,7 @@
   }
 
   function bolumBitti() {
-    bitti = true; bitisZamani = performance.now(); secili = -1; surukle = null; sesBitti();
+    bitti = true; bitisZamani = performance.now(); secili = -1; surukle = null; M.bitti();
     var y = puan();
     kayit.yildiz[bolumNo] = Math.max(kayit.yildiz[bolumNo] || 0, y);
     kayit.acik = Math.max(kayit.acik, Math.min(bolumNo + 2, BOLUMLER.length));
@@ -252,6 +255,7 @@
   tuval.addEventListener('pointerdown', function (e) {
     if (bitti) return;
     e.preventDefault();
+    if (giris) { giris = null; return; } // dokununca açılış atlanır
     var p = dunya(e), i = yildizBul(p);
     imlec = p;
     if (i >= 0) {
@@ -308,6 +312,21 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     var R = Math.max(5, olcek * 0.022);
+    var gorunurluk = null;
+    if (giris) {
+      var gp = Math.min(1, (t - giris.t) / giris.sure);
+      var yumusak = 1 - Math.pow(1 - gp, 3);
+      var z = 0.3 + 0.7 * yumusak;
+      ctx.translate(w / 2, h / 2); ctx.rotate((1 - yumusak) * -0.12); ctx.scale(z, z); ctx.translate(-w / 2, -h / 2);
+      gorunurluk = [];
+      var n = yildizlar.length;
+      for (var gi = 0; gi < n; gi++) {
+        var bas = (gi / n) * 0.75, gv = Math.max(0, Math.min(1, (gp - bas) / 0.18));
+        gorunurluk.push(gv);
+        if (gv > 0 && gi >= giris.belirdi) { giris.belirdi = gi + 1; M.yildizBelirdi(gi); }
+      }
+      if (gp >= 1) giris = null;
+    }
 
     // Çizgiler
     cizgiler.forEach(function (c) {
@@ -353,8 +372,10 @@
       var r = s.r, p = parlama[r] ? Math.max(0, 1 - (t - parlama[r]) / 900) : 0;
       var titre = 1 + 0.06 * Math.sin(t / 500 + i * 1.7);
       var boy = R * (s.b ? 1.18 : 1) * titre * (1 + p * 0.35);
+      if (gorunurluk) { if (!gorunurluk[i]) return; boy *= gorunurluk[i]; ctx.globalAlpha = gorunurluk[i]; }
       if (bitti) boy *= 1 + 0.12 * Math.sin((t - bitisZamani) / 260 + i);
       yildizSekli(ekX(s.x), ekY(s.y), boy, RENKLER[r], p * 2 + (tamamRenk[r] ? 0.6 : 0));
+      ctx.globalAlpha = 1;
       if (i === secili || (surukle && surukle.bas === i)) {
         ctx.save(); ctx.strokeStyle = RENKLER[r]; ctx.globalAlpha = 0.8; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(ekX(s.x), ekY(s.y), R * 2.3 + Math.sin(t / 150) * 2, 0, 6.283); ctx.stroke(); ctx.restore();
@@ -370,7 +391,7 @@
   window.TakimDurum = function () {
     var r = tuval.getBoundingClientRect();
     return {
-      ekran: (document.querySelector('.ekran.acik') || {}).id, bolum: bolumNo, hata: hata, bitti: bitti, ipucu: ipucuKullandi,
+      ekran: (document.querySelector('.ekran.acik') || {}).id, bolum: bolumNo, giris: !!giris, muzik: M.durum(), hata: hata, bitti: bitti, ipucu: ipucuKullandi,
       cizgiler: cizgiler.map(function (c) { return c.slice(); }), cozum: bolum ? bolum.cozum : null, kayit: kayit,
       yildizlar: yildizlar.map(function (s) { return { x: r.left + ekX(s.x), y: r.top + ekY(s.y), r: s.r }; })
     };
