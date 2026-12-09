@@ -4,6 +4,7 @@ Gece göğünde aynı renkteki yıldızları düz çizgilerle bağladığınız 
 
 ## Kurallar
 - Yalnızca aynı renkteki yıldızlar bağlanır (sürükleyerek ya da iki yıldıza sırayla dokunarak).
+- Zincirleme bağlama: bağlanan yıldız seçili kalır, bir sonraki yıldıza dokununca o da bağlanır. Renk tamamlanınca ya da boş yere dokununca seçim kalkar.
 - Çizgiler birbirini kesemez ve başka bir yıldızın üzerinden geçemez. Kurala uymayan çizgi reddedilir ve hata sayılır.
 - Her rengin bütün yıldızları birbirine bağlanınca bölüm biter.
 - Çizgiye dokunmak onu siler. Geri al, baştan ve ipucu düğmeleri vardır.
@@ -17,11 +18,12 @@ Gece göğünde aynı renkteki yıldızları düz çizgilerle bağladığınız 
 
 ## Gök haritası
 - Bütün bölümler geniş bir gökyüzüne farklı boyutlarda kümeler olarak dağılır. Kümeler bir sağa bir sola kıvrılan bir yıldız tozu yoluyla sırayla bağlanır;
-  1. bölüm haritanın altında (alacakaranlık), son bölüm en üstte (gece yarısı). Arkada Samanyolu kuşağı, bulutsular ve uzak gökadalar vardır.
-- Bir kümeye dokununca kamera oraya kayar ve bölüm ekranı kaplayana kadar yakınlaşır. Bölüm bitince kamera geri çekilir,
-  çizdiğin çizgiler haritada kalır ve kısa bir süre o takımyıldızın gerçek (basitleştirilmiş) çizimi belirir.
+  1. bölüm haritanın altında, son bölüm en üstte. Gökyüzü koyu lacivert-siyahtır; arkada Samanyolu kuşağı, soluk bulutsular, uzak gökadalar,
+  süzülüp belirip sönen küçük yıldızlar ve kayan yıldızlar vardır.
+- Bir kümeye dokununca kamera oraya kayar ve bölüm ekranı kaplayana kadar yakınlaşır. Bölüm bitince düğme yoktur: kamera ağır ağır geri çekilir,
+  takımyıldızın gerçek (basitleştirilmiş) çizimi, adı ve bilgisi belirir, sonra kamera yol boyunca bir sonraki kümeye süzülüp yeni bölümü başlatır.
+  Ekrana dokunmak geçişi hızlandırır.
 - Harita parmakla kaydırılır, iki parmakla yakınlaştırılır. Kilitli kümeler sisli ve soluk, sıradaki küme nabız gibi parlar.
-- Ara sıra kayan yıldızlar geçer.
 - Gerçek takımyıldız çizimleri `js/sekiller.js` dosyasındaki yaklaşık gök koordinatlarından izdüşümle çizilir.
 
 ## Bölümler

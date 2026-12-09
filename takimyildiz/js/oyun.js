@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var G = window.Geometri, BOLUMLER = window.YILDIZ_BOLUMLER, SEKILLER = window.GERCEK_SEKILLER || [];
-  var RENKLER = ['#9fd8ff', '#ffe08a', '#ffb3d1', '#9ff0c8', '#c9b6ff', '#ffc49b', '#8ff0f0', '#ff9e8f'];
-  var RENK_AD = ['Buz mavisi', 'Altın', 'Pembe', 'Nane', 'Lavanta', 'Şeftali', 'Turkuaz', 'Mercan'];
+  var RENKLER = ['#45b8ff', '#ffd22e', '#ff5fb0', '#2ff08f', '#a77bff', '#ff9430', '#22e8e0', '#ff4f4f'];
+  var RENK_AD = ['Mavi', 'Altın', 'Pembe', 'Yeşil', 'Mor', 'Turuncu', 'Turkuaz', 'Mercan'];
   var KAYIT = 'takimyildiz-v1';
   var KUTU_EN = 1, KUTU_BOY = 1.5;
   var $ = function (id) { return document.getElementById(id); };
@@ -91,7 +91,7 @@
     }
     var renk = ['255,150,200', '120,220,220', '170,140,255', '255,190,140', '140,170,255'];
     var bulut = [];
-    for (var j = 0; j < 16; j++) bulut.push({ x: HARITA.x0 + r() * w, y: HARITA.y0 + r() * h, r: 1.2 + r() * 2.4, c: renk[j % renk.length], a: 0.05 + r() * 0.06 });
+    for (var j = 0; j < 16; j++) bulut.push({ x: HARITA.x0 + r() * w, y: HARITA.y0 + r() * h, r: 1.2 + r() * 2.4, c: renk[j % renk.length], a: 0.03 + r() * 0.035 });
     var gokada = [];
     for (var m = 0; m < 12; m++) gokada.push({ x: HARITA.x0 + r() * w, y: HARITA.y0 + r() * h, r: 0.07 + r() * 0.12, d: r() * 3.14, e: 0.3 + r() * 0.4 });
     return { bant: bant, toz: toz, bulut: bulut, gokada: gokada };
@@ -132,8 +132,7 @@
     sahne.width = Math.round(W * dpr); sahne.height = Math.round(H * dpr);
     kucukler = [];
     var n = Math.round(W * H / 2400);
-    for (var i = 0; i < n; i++) kucukler.push({ x: Math.random() * W, y: Math.random() * H, d: 0.3 + Math.random() * 0.7,
-      r: Math.random() < 0.85 ? 0.5 + Math.random() * 0.7 : 1.2 + Math.random() * 0.6, f: Math.random() * 6.28, h: 0.6 + Math.random() * 1.8 });
+    for (var i = 0; i < n; i++) kucukler.push({});
     if (eskiW && !anim) {
       if (mod === 'oyun') kam = oyunKamera(bolumNo);
       else if (mod === 'menu') kam = genelKamera();
@@ -206,7 +205,7 @@
     document.querySelectorAll('.ekran').forEach(function (e) { e.classList.toggle('acik', e.id === ad); });
     if (ad === 'menu') $('menuYildiz').textContent = toplamYildiz() ? '★ ' + toplamYildiz() + ' / ' + BOLUMLER.length * 3 : '';
     if (ad === 'harita') $('haritaYildiz').textContent = toplamYildiz();
-    if (ad !== 'harita') kartKapat();
+    if (ad !== 'gecis') $('gecis').classList.remove('gorunur');
   }
   $('oynaDugme').onclick = function () { bolumGir(Math.min(kayit.acik, BOLUMLER.length) - 1); };
   $('bolumlerDugme').onclick = function () { haritayaGit(Math.min(kayit.acik, BOLUMLER.length) - 1, 1700); };
@@ -214,6 +213,7 @@
   document.querySelectorAll('[data-git="menu"]').forEach(function (b) { b.onclick = function () { menuyeDon(); }; });
   $('haritaGeri').onclick = function () { menuyeDon(); };
   $('oyunGeri').onclick = function () { if (!anim) haritayaGit(bolumNo, 1200); };
+  $('gecis').addEventListener('click', function () { if (mod === 'gecis') gecisBitir(true); });
 
   function menuyeDon() { ekranAc('menu'); kameraGit(genelKamera(), 1500); }
   function haritayaGit(i, sure, bitince) {
@@ -227,8 +227,9 @@
   var surukle = null, secili = -1, imlec = null;
   var hataGoster = null, ipucuGoster = null, parlama = {}, bitisZamani = 0, gercekGoster = null;
 
-  function bolumGir(i) {
+  function bolumGir(i, sure) {
     if (i < 0 || i >= BOLUMLER.length) return;
+    clearTimeout(gecisZaman); gecisZaman = 0; gecisHedef = -1; $('gecis').classList.remove('gorunur');
     bolumNo = i; bolum = BOLUMLER[i];
     yildizlar = bolum.yildizlar.map(function (s) { return { x: s.x, y: s.y, r: s.r, b: s.b }; });
     cizgiler = sabitler(); gecmis = []; hata = 0; ipucuKullandi = false; bitti = false; tamamRenk = {};
@@ -244,7 +245,7 @@
     sayacGuncelle();
     var uzak = kam.s < haritaKamera(i).s * 0.8; // genel görünümden geliyorsa yolculuk daha uzun sürer
     ekranAc('oyun');
-    kameraGit(oyunKamera(i), uzak ? 2300 : 1500, function () {
+    kameraGit(oyunKamera(i), sure || (uzak ? 2300 : 1500), function () {
       // Varınca yıldızlar sırayla küçük bir çan sesiyle selam verir
       for (var k = 0; k < Math.min(6, yildizlar.length); k++) (function (k) { setTimeout(function () { M.yildizBelirdi(k); }, k * 110); })(k);
     });
@@ -302,19 +303,27 @@
     else if (kazanilan && sesli && yeniRenk >= 0) M.renkTamam(yeniRenk);
   }
 
-  function cizgiDene(i, j) {
-    if (bitti || i === j) return;
+  // Sonuç: 'tamam', 'var', 'renk' ya da hata sebebi
+  function cizgiDene(i, j, sessizRenk) {
+    if (bitti || i === j) return 'ayni';
     var k = G.cizgiKontrol(yildizlar, cizgiler, i, j);
     if (k.tamam) {
       cizgiler.push([i, j]); gecmis.push({ tip: 'ekle', c: [i, j] });
       ipucuGoster = null; M.baglanti(cizgiler.length - 1, bolum.cozum.length, bolumNo); renkKontrol(true);
-      return;
+      return 'tamam';
     }
-    if (k.sebep === 'var') return;
-    if (k.sebep === 'renk') { mesaj('Sadece aynı renkteki yıldızlar bağlanır'); M.hata(); titre(40); return; }
+    if (k.sebep === 'var') return 'var';
+    if (k.sebep === 'renk') { if (!sessizRenk) { mesaj('Sadece aynı renkteki yıldızlar bağlanır'); M.hata(); titre(40); } return 'renk'; }
     hata++; sayacGuncelle(); M.hata(); titre(60);
     hataGoster = { c: [i, j], sebep: k.sebep, engel: k.engel, t: performance.now() };
     mesaj(k.sebep === 'yildiz' ? 'Çizgi bir yıldızın üzerinden geçemez' : 'Çizgiler kesişemez');
+    return k.sebep;
+  }
+  // Zincir: bağlanan yıldız seçili kalır; renk tamamlanınca seçim kalkar
+  function zincirdenSonra(sonuc, bas, hedef) {
+    if (bitti) { secili = -1; return; }
+    if (sonuc === 'tamam' || sonuc === 'var' || sonuc === 'renk') secili = tamamRenk[yildizlar[hedef].r] ? -1 : hedef;
+    else secili = bas; // hatada seçim başlangıç yıldızında kalır
   }
 
   function cizgiSil(k) {
@@ -363,6 +372,7 @@
     return y;
   }
 
+  var gecisZaman = 0, gecisHedef = -1;
   function bolumBitti() {
     bitti = true; bitisZamani = performance.now(); secili = -1; surukle = null; M.bitti();
     var y = puan(), i = bolumNo;
@@ -370,37 +380,36 @@
     kayit.cizgi[i] = cizgiler.map(function (c) { return c.slice(); });
     kayit.acik = Math.max(kayit.acik, Math.min(i + 2, BOLUMLER.length));
     kaydet();
-    // Bölüm parlasın, sonra kamera geri çekilsin ve gerçek takımyıldız belirsin
-    setTimeout(function () {
-      haritayaGit(i, 1700);
-      gercekGoster = { i: i, t: performance.now() + 900 };
-      kartAc(i, y);
-    }, 1100);
+    gecisHedef = i + 1;
+    // Takımyıldız parlar, sonra kamera ağır ağır geri çekilir, gerçek şekli ve bilgisi belirir;
+    // ardından yol boyunca bir sonraki kümeye süzülüp yeni bölümü başlatır.
+    gecisZaman = setTimeout(function () {
+      ekranAc('gecis');
+      $('gecisYildiz').textContent = '★★★'.slice(0, y) + '☆☆☆'.slice(0, 3 - y);
+      $('gecisAd').textContent = BOLUMLER[i].ad;
+      $('gecisBilgi').textContent = BOLUMLER[i].bilgi;
+      requestAnimationFrame(function () { $('gecis').classList.add('gorunur'); });
+      gercekGoster = { i: i, t: performance.now() + 600 };
+      var o = oyunKamera(i), m = kumeMerkez(i);
+      kameraGit(sinirla({ x: m.x, y: m.y + (H * 0.08) / (o.s * 0.42), s: o.s * 0.42 }), 2600);
+      gecisZaman = setTimeout(gecisBitir, 4600);
+    }, 1200);
   }
-
-  // ---------- Sonuç kartı ----------
-  var kartBolum = -1;
-  function kartAc(i, y) {
-    kartBolum = i;
-    $('sonucYildiz').textContent = '★★★'.slice(0, y) + '☆☆☆'.slice(0, 3 - y);
-    $('sonucAd').textContent = BOLUMLER[i].ad;
-    $('sonucBilgi').textContent = BOLUMLER[i].bilgi;
-    $('sonraki').textContent = i + 1 < BOLUMLER.length ? '›' : '✓';
-    $('sonuc').classList.add('acik');
+  function gecisBitir(hizli) {
+    clearTimeout(gecisZaman); gecisZaman = 0;
+    $('gecis').classList.remove('gorunur');
+    var n = gecisHedef; gecisHedef = -1;
+    if (n < 0) return;
+    if (n < BOLUMLER.length) bolumGir(n, hizli ? 1500 : 3000); else menuyeDon();
   }
-  function kartKapat() { $('sonuc').classList.remove('acik'); kartBolum = -1; }
-  $('sonraki').onclick = function () {
-    var i = kartBolum; kartKapat();
-    if (i + 1 < BOLUMLER.length) bolumGir(i + 1); else menuyeDon();
-  };
 
   // ---------- Dokunma: oyun ----------
   function oyunBas(e) {
     var p = yerel(e), i = yildizBul(p);
     imlec = p;
     if (i >= 0) {
-      if (secili >= 0 && secili !== i) { var s = secili; secili = -1; cizgiDene(s, i); return; }
-      surukle = { bas: i, tasindi: false };
+      // Seçili yıldız varken: dokunuş zinciri sürdürür, sürükleme bu yıldızdan yeni çizgi başlatır (bırakınca karar verilir)
+      surukle = { bas: i, tasindi: false, zincir: secili >= 0 && secili !== i ? secili : -1 };
       return;
     }
     secili = -1;
@@ -415,9 +424,10 @@
   }
   function oyunBirak(e) {
     if (!surukle) return;
-    var p = yerel(e), i = yildizBul(p), bas = surukle.bas, tasindi = surukle.tasindi;
+    var p = yerel(e), i = yildizBul(p), bas = surukle.bas, tasindi = surukle.tasindi, zincir = surukle.zincir;
     surukle = null;
-    if (i >= 0 && i !== bas) cizgiDene(bas, i);
+    if (!tasindi && zincir >= 0) { zincirdenSonra(cizgiDene(zincir, bas, true), zincir, bas); return; }
+    if (i >= 0 && i !== bas) zincirdenSonra(cizgiDene(bas, i), bas, i);
     else if (!tasindi) secili = secili === bas ? -1 : bas;
   }
 
@@ -463,9 +473,8 @@
     if (Object.keys(parmaklar).length === 0) haritaHareket = null;
     if (!h || !h.tek || h.yol > 12 || performance.now() - h.t0 > 600) return;
     var i = kumeBul(e.clientX, e.clientY);
-    if (i >= 0 && i + 1 <= kayit.acik) { kartKapat(); bolumGir(i); }
+    if (i >= 0 && i + 1 <= kayit.acik) bolumGir(i);
     else if (i >= 0) mesaj('Bu takımyıldız henüz kilitli');
-    else kartKapat();
   }
   sahne.addEventListener('wheel', function (e) {
     if (mod !== 'harita' || anim) return;
@@ -476,11 +485,13 @@
 
   sahne.addEventListener('pointerdown', function (e) {
     e.preventDefault();
+    if (mod === 'gecis' && gecisHedef >= 0) { gecisBitir(true); return; }
     if (anim) return;
     try { sahne.setPointerCapture(e.pointerId); } catch (er) {}
     boyutDenetle();
     if (mod === 'oyun' && !bitti) oyunBas(e);
     else if (mod === 'harita') haritaBas(e);
+    else if (mod === 'gecis') gecisBitir(true);
   });
   sahne.addEventListener('pointermove', function (e) {
     if (anim) return;
@@ -505,61 +516,72 @@
 
   // Gökyüzü: haritanın altı alacakaranlık, üstü gece yarısı
   var kayan = null, sonrakiKayan = performance.now() + 5000;
+  function kucukYildiz(rastgeleYas) {
+    return { x: Math.random() * W, y: Math.random() * H, d: 0.3 + Math.random() * 0.7,
+      vx: (Math.random() * 2 - 1) * 4, vy: (Math.random() * 2 - 1) * 4 + 1.5,
+      r: Math.random() < 0.85 ? 0.45 + Math.random() * 0.7 : 1.1 + Math.random() * 0.6,
+      f: Math.random() * 6.28, h: 0.6 + Math.random() * 1.8,
+      dogum: performance.now() - (rastgeleYas ? Math.random() * 12000 : 0), omur: 7000 + Math.random() * 12000 };
+  }
+  var sonKare = 0;
   function gokCiz(t) {
-    var f = Math.max(0, Math.min(1, (kam.y - HARITA.y0) / (HARITA.y1 - HARITA.y0))); // 1: alacakaranlık
-    f = Math.pow(f, 1.6);
+    var dt = sonKare ? Math.min(0.05, (t - sonKare) / 1000) : 0; sonKare = t;
     var gr = ctx.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, renkKaristir('#03050f', '#141a4a', f));
-    gr.addColorStop(0.55, renkKaristir('#090d2a', '#33296a', f));
-    gr.addColorStop(1, renkKaristir('#141845', '#8a4f78', f));
+    gr.addColorStop(0, '#010208'); gr.addColorStop(0.5, '#040817'); gr.addColorStop(1, '#081028');
     ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-    if (f > 0.05) { // ufuk parıltısı
-      var ug = ctx.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, H * 0.75);
-      ug.addColorStop(0, 'rgba(255,170,130,' + (0.28 * f).toFixed(3) + ')'); ug.addColorStop(1, 'rgba(255,170,130,0)');
-      ctx.fillStyle = ug; ctx.fillRect(0, 0, W, H);
-    }
-    var bg = ctx.createRadialGradient(W * 0.7, H * 0.3, 0, W * 0.7, H * 0.3, W * 0.9);
-    bg.addColorStop(0, 'rgba(120,110,200,.10)'); bg.addColorStop(1, 'rgba(120,110,200,0)');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    // Küçük titreşen yıldızlar, kamerayla hafifçe kayar (derinlik hissi)
-    var kx = kam.x * 18, ky = kam.y * 18, gorunur = 1 - f * 0.45;
+    // Küçük yıldızlar: yavaşça süzülür, belirip söner, kamerayla hafifçe kayar (derinlik)
+    var kx = kam.x * 18, ky = kam.y * 18;
     for (var i = 0; i < kucukler.length; i++) {
-      var s = kucukler[i], a = (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.h + s.f))) * gorunur;
+      var s = kucukler[i];
+      if (s.dogum === undefined) kucukler[i] = s = kucukYildiz(true);
+      var yas = t - s.dogum;
+      if (yas > s.omur) { kucukler[i] = s = kucukYildiz(false); s.dogum = t; yas = 0; }
+      s.x += s.vx * s.d * dt; s.y += s.vy * s.d * dt;
+      var yasam = Math.min(1, yas / 1500, (s.omur - yas) / 1500);
+      var a = (0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.001 * s.h + s.f))) * Math.max(0, yasam);
       var x = ((s.x - kx * s.d) % W + W) % W, y = ((s.y - ky * s.d) % H + H) % H;
-      ctx.fillStyle = 'rgba(230,235,255,' + a.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(225,232,255,' + a.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
     }
     // Kayan yıldız (ara sıra)
     if (!kayan && t > sonrakiKayan) {
       var yon = Math.random() < 0.5 ? 1 : -1;
-      kayan = { x: W * (0.2 + Math.random() * 0.6), y: H * (0.08 + Math.random() * 0.35), vx: yon * (0.55 + Math.random() * 0.3), vy: 0.32 + Math.random() * 0.2, t0: t, sure: 900 };
-      sonrakiKayan = t + (mod === 'oyun' ? 14000 : 6000) + Math.random() * 9000;
+      kayan = { x: W * (0.1 + Math.random() * 0.8), y: H * (0.05 + Math.random() * 0.6), vx: yon * (0.45 + Math.random() * 0.3), vy: 0.2 + Math.random() * 0.25, t0: t, sure: 600 + Math.random() * 500 };
+      sonrakiKayan = t + (mod === 'oyun' ? 6000 : 2500) + Math.random() * 6000;
     }
     if (kayan) {
       var p = (t - kayan.t0) / kayan.sure;
       if (p >= 1) kayan = null;
       else {
-        var hz = Math.min(W, H) * 0.9, bx = kayan.x + kayan.vx * hz * p, by = kayan.y + kayan.vy * hz * p;
-        var kuyruk = 0.22 * hz, al = Math.sin(p * Math.PI);
+        var hz = Math.min(W, H) * 0.55, bx = kayan.x + kayan.vx * hz * p, by = kayan.y + kayan.vy * hz * p;
+        var kuyruk = 0.16 * hz, al = Math.sin(p * Math.PI) * 0.8;
         var lg = ctx.createLinearGradient(bx, by, bx - kayan.vx * kuyruk, by - kayan.vy * kuyruk);
         lg.addColorStop(0, 'rgba(255,255,255,' + (0.9 * al).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.strokeStyle = lg; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - kayan.vx * kuyruk, by - kayan.vy * kuyruk); ctx.stroke();
       }
     }
   }
 
+  // Küçük parlak çekirdek, uzun sivri dört uç ve kısa çapraz uçlar
   function yildizSekli(x, y, R, renk, parla, alfa) {
     ctx.globalAlpha = alfa == null ? 1 : alfa;
-    var hr = R * (2.6 + parla);
+    var hr = R * (2.2 + parla);
     var hg = ctx.createRadialGradient(x, y, 0, x, y, hr);
-    hg.addColorStop(0, renk + 'aa'); hg.addColorStop(0.35, renk + '33'); hg.addColorStop(1, renk + '00');
+    hg.addColorStop(0, renk + 'cc'); hg.addColorStop(0.3, renk + '44'); hg.addColorStop(1, renk + '00');
     ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, 6.283); ctx.fill();
-    ctx.fillStyle = renk; ctx.beginPath();
-    var u = R * 1.55, ic = R * 0.32;
+    ctx.fillStyle = renk;
+    var u = R * 2.25, ic = R * 0.16;
+    ctx.beginPath();
     ctx.moveTo(x, y - u); ctx.quadraticCurveTo(x + ic, y - ic, x + u, y); ctx.quadraticCurveTo(x + ic, y + ic, x, y + u);
     ctx.quadraticCurveTo(x - ic, y + ic, x - u, y); ctx.quadraticCurveTo(x - ic, y - ic, x, y - u); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, R * 0.42, 0, 6.283); ctx.fill();
+    var c = R * 0.85, ic2 = R * 0.1;
+    ctx.globalAlpha *= 0.75; ctx.beginPath();
+    ctx.moveTo(x - c, y - c); ctx.quadraticCurveTo(x, y - ic2 * 2, x + c, y - c); ctx.quadraticCurveTo(x + ic2 * 2, y, x + c, y + c);
+    ctx.quadraticCurveTo(x, y + ic2 * 2, x - c, y + c); ctx.quadraticCurveTo(x - ic2 * 2, y, x - c, y - c); ctx.fill();
+    ctx.globalAlpha = alfa == null ? 1 : alfa;
+    ctx.fillStyle = renk; ctx.beginPath(); ctx.arc(x, y, R * 0.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, R * 0.28, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 1;
   }
   function cizgiEkran(x1, y1, x2, y2, renk, kalinlik, alfa, kesikli) {
@@ -570,7 +592,7 @@
     ctx.restore();
   }
 
-  function yildizR(k) { return Math.max(2.2, kam.s * (k || 1) * 0.022); }
+  function yildizR(k) { return Math.max(2, kam.s * (k || 1) * 0.019); }
 
   // Haritadaki bir küme (oynanmakta olan bölüm hariç)
   function kumeCiz(i, t) {
@@ -699,7 +721,7 @@
     var b = SUS.bant, cx = ekranX(b.x), cy = ekranY(b.y), gen = b.gen * kam.s;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(b.a);
     var lg = ctx.createLinearGradient(0, -gen, 0, gen);
-    lg.addColorStop(0, 'rgba(170,160,255,0)'); lg.addColorStop(0.5, 'rgba(190,180,255,.10)'); lg.addColorStop(1, 'rgba(170,160,255,0)');
+    lg.addColorStop(0, 'rgba(150,160,230,0)'); lg.addColorStop(0.5, 'rgba(160,170,240,.07)'); lg.addColorStop(1, 'rgba(150,160,230,0)');
     ctx.fillStyle = lg; ctx.fillRect(-W * 3 - 4000, -gen, W * 6 + 8000, gen * 2); ctx.restore();
     SUS.bulut.forEach(function (n) {
       var x = ekranX(n.x), y = ekranY(n.y), r = n.r * kam.s;
@@ -755,7 +777,7 @@
     uzayCiz(t);
     yolCiz(t);
     // Oynanmakta olan bölüm: oyun ekranında ya da bitişten hemen sonra haritaya dönerken canlı çizimle gösterilir
-    var canli = bolum && (mod === 'oyun' || (anim && gercekGoster && gercekGoster.i === bolumNo));
+    var canli = bolum && (mod === 'oyun' || mod === 'gecis');
     for (var i = 0; i < konum.length; i++) if (!(canli && i === bolumNo)) kumeCiz(i, t);
     if (canli) oyunCiz(t);
     gercekCiz(t);
@@ -769,7 +791,7 @@
   // ---------- Test kancası ----------
   window.TakimDurum = function () {
     return {
-      ekran: mod, bolum: bolumNo, anim: !!anim, hata: hata, bitti: bitti, ipucu: ipucuKullandi, kart: kartBolum,
+      ekran: mod, bolum: bolumNo, anim: !!anim, hata: hata, bitti: bitti, ipucu: ipucuKullandi, secili: secili,
       cizgiler: cizgiler.map(function (c) { return c.slice(); }), cozum: bolum ? bolum.cozum : null, kayit: kayit,
       muzik: M.durum(), kamera: { x: kam.x, y: kam.y, s: kam.s },
       yildizlar: yildizlar.map(function (s) { return { x: ekX(s.x), y: ekY(s.y), r: s.r }; }),
