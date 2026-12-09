@@ -21,10 +21,9 @@ Gece göğünde aynı renkteki yıldızları düz çizgilerle bağladığınız 
   1. bölüm haritanın altında, son bölüm en üstte. Gökyüzü koyu lacivert-siyahtır; arkada Samanyolu kuşağı, soluk bulutsular, uzak gökadalar,
   süzülüp belirip sönen küçük yıldızlar ve kayan yıldızlar vardır.
 - Bir kümeye dokununca kamera oraya kayar ve bölüm ekranı kaplayana kadar yakınlaşır. Bölüm bitince düğme yoktur: kamera ağır ağır geri çekilir,
-  takımyıldızın gerçek (basitleştirilmiş) çizimi, adı ve bilgisi belirir, sonra kamera yol boyunca bir sonraki kümeye süzülüp yeni bölümü başlatır.
+  çizdiğin takımyıldız parlar, adı ve bilgisi belirir, sonra kamera yol boyunca bir sonraki kümeye süzülüp yeni bölümü başlatır.
   Ekrana dokunmak geçişi hızlandırır.
 - Harita parmakla kaydırılır, iki parmakla yakınlaştırılır. Kilitli kümeler sisli ve soluk, sıradaki küme nabız gibi parlar.
-- Gerçek takımyıldız çizimleri `js/sekiller.js` dosyasındaki yaklaşık gök koordinatlarından izdüşümle çizilir.
 
 ## Bölümler
 60 bölümün her biri bir takımyıldızın adını taşır; bölüm bitince o takımyıldızla ilgili kısa bir bilgi gösterilir.
@@ -44,5 +43,4 @@ yani akla ilk gelen bağlantı çoğu zaman işe yaramaz.
 - `js/geometri.js` – kesişme, yıldız engeli ve bağlılık kontrolleri (tarayıcı ve Node ortak)
 - `js/bolumler.js` – üretilmiş bölüm verisi
 - `js/muzik.js` – müzik ve sesler
-- `js/sekiller.js` – gerçek takımyıldız çizimleri
 - `js/oyun.js` – gök haritası, kamera, oyun ekranı ve kayıt
