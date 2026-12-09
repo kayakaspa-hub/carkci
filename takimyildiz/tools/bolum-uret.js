@@ -42,6 +42,36 @@ const TAKIMYILDIZLAR = [
   ['Yılancı', 'Güneş her yıl bu takımyıldızdan geçer, ama Zodyak burçlarına dahil edilmez.'],
   ['Erboğa', 'Güneş\'e en yakın yıldız sistemi Alfa Erboğa bu takımyıldızdadır.'],
   ['Güney Haçı', 'Gökyüzündeki 88 takımyıldızın en küçüğüdür; güney yarımkürede yön bulmaya yarar.'],
+  ['Kral', 'Yıldızlarından δ Kral, parlaklığı düzenli değişen ve uzaklık ölçmeye yarayan Sefeid yıldızlarına adını verdi.'],
+  ['Arabacı', 'Parlak yıldızı Capella, aslında birbirinin çevresinde dönen iki dev yıldızdan oluşur.'],
+  ['Küçük Köpek', 'Parlak yıldızı Procyon, Sirius ve Betelgeuse ile birlikte "Kış Üçgeni"ni oluşturur.'],
+  ['Tek Boynuzlu At', 'Avcı ile Büyük Köpek arasında, sönük yıldızlarla ve renkli bulutsularla dolu bir takımyıldızdır.'],
+  ['Su Yılanı', 'Gökyüzünün en büyük takımyıldızıdır; gökte upuzun kıvrılan bir yılan gibi uzanır.'],
+  ['Kuzgun', 'Dört parlak yıldızı gökyüzünde küçük bir dörtgen ya da yelken gibi görünür.'],
+  ['Kadeh', 'Mitolojide Apollon\'un kadehidir; yanındaki Kuzgun ve Su Yılanı ile aynı efsaneyi anlatır.'],
+  ['Balina', 'İçindeki Mira, parlaklığı aylar içinde artıp sönen, keşfedilen ilk değişen yıldızlardandır.'],
+  ['Irmak', 'Gökyüzünde kıvrılan uzun bir nehir gibi uzanır; ucundaki Achernar çok hızlı döndüğü için basıktır.'],
+  ['Tavşan', 'Avcı\'nın ayaklarının dibinde, av köpeklerinden kaçan bir tavşan olarak çizilir.'],
+  ['Güvercin', 'Mitolojide Nuh\'un tufandan sonra saldığı güvercini temsil eder.'],
+  ['Kıç', 'Eskiden dev bir gemi olan Argo takımyıldızının kıç kısmıdır; Argo sonradan üç parçaya ayrıldı.'],
+  ['Yelken', 'Argo gemisinin yelkenidir; içinde patlamış bir yıldızın kalıntısı olan Yelken Atarcası vardır.'],
+  ['Omurga', 'Gece göğünün ikinci en parlak yıldızı Canopus bu takımyıldızdadır.'],
+  ['Kurt', 'Eski Yunanlar onu Erboğa\'nın mızrağına takılmış bir hayvan olarak çizerdi.'],
+  ['Sunak', 'Mitolojide tanrıların Titanlara karşı birlik yemini ettiği sunaktır.'],
+  ['Güney Balığı', 'Parlak yıldızı Fomalhaut "Sonbaharın Yalnız Yıldızı" diye bilinir ve etrafında bir toz halkası vardır.'],
+  ['Turna', 'Güney göğünde uzun boyunlu, uçan bir turna kuşu olarak görülür.'],
+  ['Tukan', 'İçinde Samanyolu\'nun komşusu Küçük Macellan Bulutu bulunur.'],
+  ['Anka', 'Kendi küllerinden yeniden doğan efsanevi kuş Anka\'nın adını taşır.'],
+  ['Tavus', 'En parlak yıldızına İngilizcede "Tavus Kuşu" (Peacock) adı verilmiştir.'],
+  ['Uçan Balık', 'Denizcilerin anlattığı, sudan sıçrayıp süzülen balıklardan esinlenmiş küçük bir takımyıldızdır.'],
+  ['Kılıçbalığı', 'İçinde Samanyolu\'nun uydu gökadası Büyük Macellan Bulutu yer alır.'],
+  ['Kertenkele', 'Kuğu ile Andromeda arasında, zikzak biçimli küçük bir takımyıldızdır.'],
+  ['Zürafa', 'Çok geniş bir alan kaplar ama en parlak yıldızları bile çıplak gözle zor seçilir.'],
+  ['Vaşak', 'Adının, onu görmek için vaşak kadar keskin gözler gerektiği şakasından geldiği anlatılır.'],
+  ['Berenike\'nin Saçı', 'Bir kraliçenin tanrılara adadığı saçlarını temsil eder; içinde çok sayıda gökada vardır.'],
+  ['Av Köpekleri', 'Çoban\'ın tasmalı iki av köpeğidir; yakınındaki Girdap Gökadası ünlüdür.'],
+  ['Yunus', 'Küçük ama belirgin bir elmas şekli vardır; uzun zamandır sıçrayan bir yunus olarak görülür.'],
+  ['Ok', 'Gökyüzünün en küçük takımyıldızlarından biridir; Herkül\'ün attığı bir oka benzetilir.'],
 ];
 
 // renk: renk sayısı, yildiz: [en az, en çok] yıldız sayısı (renk başına), tuzak: en kısa yol kesişmeli
@@ -57,6 +87,15 @@ const PLAN = [
   { renk: 7, yildiz: [3, 4], tuzak: true }, { renk: 7, yildiz: [3, 4], tuzak: true }, { renk: 7, yildiz: [3, 4], tuzak: true },
   { renk: 7, yildiz: [3, 4], tuzak: true }, { renk: 7, yildiz: [3, 4], tuzak: true }, { renk: 7, yildiz: [3, 4], tuzak: true },
 ];
+// 31-60: sabit (baştan çizili, silinemeyen) çizgiler ve 8. renk
+(function () {
+  for (let n = 31; n <= 60; n++) {
+    const renk = n <= 35 ? 7 : 8;
+    const yildiz = n <= 33 ? [3, 3] : n <= 40 ? [3, 4] : n <= 50 ? [3, 4] : [3, 4];
+    const sabit = n <= 33 ? 1 : n <= 45 ? 2 : 3;
+    PLAN.push({ renk, yildiz, tuzak: true, sabit, sik: n > 45 });
+  }
+})();
 const EN = 1, BOY = 1.5, KENAR = 0.09;
 
 function rng(tohum) {
@@ -110,7 +149,7 @@ function capraz(liste) {
 
 function dene(plan, r) {
   const yildizlar = [];
-  const enAz = plan.renk >= 6 ? 0.105 : 0.12;
+  const enAz = plan.renk >= 8 ? 0.092 : plan.renk >= 6 ? 0.105 : 0.12;
   for (let renk = 0; renk < plan.renk; renk++) {
     const sayi = plan.yildiz[0] + Math.floor(r() * (plan.yildiz[1] - plan.yildiz[0] + 1));
     // Her renk gökyüzünde gevşek bir küme oluşturur (gerçek takımyıldızlar gibi); kümeler iç içe geçebilir
@@ -150,31 +189,51 @@ function dene(plan, r) {
   let kisaKesisir = false;
   for (let a = 0; a < kisa.length && !kisaKesisir; a++) for (let b = a + 1; b < kisa.length; b++) if (kesisir(kisa[a], kisa[b])) { kisaKesisir = true; break; }
   if (plan.tuzak && !kisaKesisir) return null;
-  return { yildizlar, cozum: [].concat(...ilk), gecerli, toplam, oran: gecerli / toplam };
+  const cozum = [].concat(...ilk);
+  let sabit = [];
+  if (plan.sabit) {
+    const kisaTum = [].concat(...kisa);
+    const puanli = cozum.map(e => ({ e, p: kisaTum.filter(f => yildizlar[f[0]].r !== yildizlar[e[0]].r &&
+      G.kesisir(yildizlar[e[0]], yildizlar[e[1]], yildizlar[f[0]], yildizlar[f[1]])).length + r() * 0.5 }));
+    puanli.sort((a, b) => b.p - a.p);
+    sabit = puanli.slice(0, plan.sabit).map(x => x.e);
+    // Sabit çizgiler bir rengi tek başına bitirmesin
+    for (const e of sabit) {
+      const renkSabit = sabit.filter(f => yildizlar[f[0]].r === yildizlar[e[0]].r);
+      if (G.renkBagli(yildizlar, renkSabit, yildizlar[e[0]].r)) return null;
+    }
+    if (puanli[0].p < 1) return null;
+  }
+  return { yildizlar, cozum, sabit, gecerli, toplam, oran: gecerli / toplam };
 }
 
 const cikti = [];
 PLAN.forEach((plan, no) => {
   const r = rng(no * 104659 + 29);
   let enIyi = null;
-  const denemeSayisi = no < 2 ? 50 : 6000;
-  for (let d = 0; d < denemeSayisi; d++) {
-    const s = dene(plan, r);
-    if (!s) continue;
-    if (!enIyi || s.oran < enIyi.oran) enIyi = s;
+  const denemeSayisi = no < 2 ? 50 : no < 30 ? 6000 : 2500;
+  for (let tur = 0; tur < 40 && !enIyi; tur++) {
+    const rr = tur === 0 ? r : rng(no * 104659 + 29 + tur * 7919);
+    for (let d = 0; d < denemeSayisi; d++) {
+      const s = dene(plan, rr);
+      if (!s) continue;
+      if (!enIyi || s.oran < enIyi.oran) enIyi = s;
+    }
   }
   if (!enIyi) throw new Error((no + 1) + '. bölüm üretilemedi');
   // Doğrulama: çözüm çizgilerini kurallarla tek tek ekle
-  const cizgiler = [];
+  const cizgiler = enIyi.sabit.map(e => e.slice());
   enIyi.cozum.forEach(([i, j]) => {
+    if (cizgiler.some(c => c[0] === i && c[1] === j)) return;
     const k = G.cizgiKontrol(enIyi.yildizlar, cizgiler, i, j);
     if (!k.tamam) throw new Error((no + 1) + '. bölüm: çözüm çizgisi reddedildi (' + k.sebep + ')');
     cizgiler.push([i, j]);
   });
   if (!G.bitti(enIyi.yildizlar, cizgiler)) throw new Error((no + 1) + '. bölüm: çözüm bölümü bitirmiyor');
   const [ad, bilgi] = TAKIMYILDIZLAR[no];
-  cikti.push({ ad, bilgi, yildizlar: enIyi.yildizlar.map(s => ({ x: +s.x.toFixed(4), y: +s.y.toFixed(4), r: s.r, b: s.b })), cozum: enIyi.cozum });
-  console.log(`${String(no + 1).padStart(2)}. ${ad.padEnd(12)} renk: ${plan.renk}  yıldız: ${String(enIyi.yildizlar.length).padStart(2)}  geçerli seçim: ${String(enIyi.gecerli).padStart(4)} / ${enIyi.toplam}  (%${(enIyi.oran * 100).toFixed(2)})`);
+  cikti.push({ ad, bilgi, yildizlar: enIyi.yildizlar.map(s => ({ x: +s.x.toFixed(4), y: +s.y.toFixed(4), r: s.r, b: s.b })), cozum: enIyi.cozum,
+    ...(enIyi.sabit.length ? { sabit: enIyi.sabit } : {}) });
+  console.log(`${String(no + 1).padStart(2)}. ${ad.padEnd(17)} renk: ${plan.renk} sabit: ${enIyi.sabit.length}  yıldız: ${String(enIyi.yildizlar.length).padStart(2)}  geçerli seçim: ${String(enIyi.gecerli).padStart(4)} / ${enIyi.toplam}  (%${(enIyi.oran * 100).toFixed(2)})`);
 });
 fs.writeFileSync(path.join(__dirname, '..', 'js', 'bolumler.js'),
   '// Bu dosya tools/bolum-uret.js tarafından üretilir. Elle düzenlemeyin.\n' +

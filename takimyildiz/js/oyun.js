@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var G = window.Geometri, BOLUMLER = window.YILDIZ_BOLUMLER, SEKILLER = window.GERCEK_SEKILLER || [];
-  var RENKLER = ['#9fd8ff', '#ffe08a', '#ffb3d1', '#9ff0c8', '#c9b6ff', '#ffc49b', '#8ff0f0'];
-  var RENK_AD = ['Buz mavisi', 'Altın', 'Pembe', 'Nane', 'Lavanta', 'Şeftali', 'Turkuaz'];
+  var RENKLER = ['#9fd8ff', '#ffe08a', '#ffb3d1', '#9ff0c8', '#c9b6ff', '#ffc49b', '#8ff0f0', '#ff9e8f'];
+  var RENK_AD = ['Buz mavisi', 'Altın', 'Pembe', 'Nane', 'Lavanta', 'Şeftali', 'Turkuaz', 'Mercan'];
   var KAYIT = 'takimyildiz-v1';
   var KUTU_EN = 1, KUTU_BOY = 1.5;
   var $ = function (id) { return document.getElementById(id); };
@@ -35,19 +35,66 @@
   ayarYaz();
 
   // ---------- Gök haritası düzeni ----------
-  // Bölüm 1 haritanın altında (alacakaranlık), son bölüm en üstte (gece yarısı). Kümeler kıvrılan bir yol boyunca dizilir.
-  var SATIR = Math.ceil(BOLUMLER.length / 3);
-  var konum = BOLUMLER.map(function (b, i) {
-    var satir = Math.floor(i / 3), sutun = i % 3;
-    if (satir % 2) sutun = 2 - sutun;
-    var j1 = Math.sin(i * 12.9898) * 0.5, j2 = Math.cos(i * 78.233) * 0.5;
-    return { x: sutun * 1.42 + j1 * 0.22 + (satir % 2 ? 0.18 : 0), y: (SATIR - 1 - satir) * 1.95 + j2 * 0.3 };
-  });
+  // Kümeler uzaya kıvrılan bir yol boyunca dağılır: 1. bölüm en altta (alacakaranlık), ilerledikçe yukarı (gece yarısı).
+  // Her kümenin boyutu farklıdır (k: ölçek); yerel yıldız koordinatları kutu içinde k ile büyütülür.
+  function tohumlu(t) { var x = t >>> 0; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+  var GENISLIK = 17;
+  var konum = (function () {
+    // Yol, nehir gibi bir sağa bir sola kıvrılarak yukarı tırmanır; açılar ve boyutlar rastgele olduğu için düzen dizi gibi görünmez
+    var r = tohumlu(20261210), l = [], yonX = 1;
+    var cakisir = function (x, y, k) {
+      for (var j = 0; j < l.length; j++) {
+        var o = l[j];
+        var ax = x + k / 2, ay = y + 0.75 * k, bx = o.x + o.k / 2, by = o.y + 0.75 * o.k;
+        if (Math.abs(ax - bx) < (k + o.k) / 2 + 0.6 && Math.abs(ay - by) < 0.75 * (k + o.k) + 0.65) return true;
+      }
+      return false;
+    };
+    for (var i = 0; i < BOLUMLER.length; i++) {
+      var k = 0.75 + r() * 0.5;
+      if (!i) { l.push({ x: 1.2 + r() * 1.5, y: 0, k: k }); continue; }
+      var o = l[i - 1], ox = o.x + o.k / 2, oy = o.y + 0.75 * o.k, en = null;
+      if (ox > GENISLIK - 2.6) yonX = -1; else if (ox < 2.6) yonX = 1;
+      var hedefA = Math.atan2(-0.06, yonX);
+      for (var d = 0; d < 60 && !en; d++) {
+        for (var deneme = 0; deneme < 30; deneme++) {
+          var a = hedefA + (r() * 2 - 1) * (1.0 + d * 0.04), m = 2.0 + r() * 1.1 + d * 0.04;
+          var cx = ox + Math.cos(a) * m, cy = oy + Math.sin(a) * m;
+          var x = cx - k / 2, y = cy - 0.75 * k;
+          if (x < 0 || x + k > GENISLIK || cakisir(x, y, k)) continue;
+          var puan = Math.cos(a - hedefA) + r() * 0.9;
+          if (!en || puan > en.p) en = { x: x, y: y, p: puan };
+        }
+      }
+      if (!en) en = { x: ox - k / 2, y: oy - 3 - 0.75 * k };
+      l.push({ x: en.x, y: en.y, k: k });
+    }
+    return l;
+  })();
+  function kumeMerkez(i) { var k = konum[i]; return { x: k.x + k.k * KUTU_EN / 2, y: k.y + k.k * KUTU_BOY / 2 }; }
   var HARITA = (function () {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    konum.forEach(function (k) { x0 = Math.min(x0, k.x); y0 = Math.min(y0, k.y); x1 = Math.max(x1, k.x + KUTU_EN); y1 = Math.max(y1, k.y + KUTU_BOY); });
-    var p = 0.35;
-    return { x0: x0 - p, y0: y0 - p - 0.3, x1: x1 + p, y1: y1 + p + 0.3 };
+    konum.forEach(function (k) { x0 = Math.min(x0, k.x); y0 = Math.min(y0, k.y); x1 = Math.max(x1, k.x + k.k * KUTU_EN); y1 = Math.max(y1, k.y + k.k * KUTU_BOY); });
+    var p = 0.8;
+    return { x0: x0 - p, y0: y0 - p, x1: x1 + p, y1: y1 + p + 0.3 };
+  })();
+
+  // Uzak gökyüzü süsleri (dünya koordinatlarında): Samanyolu kuşağı, bulutsular, uzak gökadalar
+  var SUS = (function () {
+    var r = tohumlu(88), w = HARITA.x1 - HARITA.x0, h = HARITA.y1 - HARITA.y0;
+    var bant = { x: (HARITA.x0 + HARITA.x1) / 2, y: (HARITA.y0 + HARITA.y1) / 2, a: -0.95, gen: 3.2 };
+    var toz = [];
+    for (var i = 0; i < 900; i++) {
+      var t = (r() * 2 - 1) * Math.max(w, h) * 0.75, g = (r() + r() + r() - 1.5) * bant.gen * 0.7;
+      toz.push({ x: bant.x + Math.cos(bant.a) * t - Math.sin(bant.a) * g, y: bant.y + Math.sin(bant.a) * t + Math.cos(bant.a) * g,
+        r: 0.006 + r() * 0.012, a: 0.25 + r() * 0.5 });
+    }
+    var renk = ['255,150,200', '120,220,220', '170,140,255', '255,190,140', '140,170,255'];
+    var bulut = [];
+    for (var j = 0; j < 16; j++) bulut.push({ x: HARITA.x0 + r() * w, y: HARITA.y0 + r() * h, r: 1.2 + r() * 2.4, c: renk[j % renk.length], a: 0.05 + r() * 0.06 });
+    var gokada = [];
+    for (var m = 0; m < 12; m++) gokada.push({ x: HARITA.x0 + r() * w, y: HARITA.y0 + r() * h, r: 0.07 + r() * 0.12, d: r() * 3.14, e: 0.3 + r() * 0.4 });
+    return { bant: bant, toz: toz, bulut: bulut, gokada: gokada };
   })();
 
   // Gerçek takımyıldız çizimlerini (gök koordinatları) kutuya izdüşür
@@ -107,7 +154,7 @@
     return { x: (HARITA.x0 + HARITA.x1) / 2, y: (HARITA.y0 + HARITA.y1) / 2, s: Math.min(W / w, H / h) * 0.95 };
   }
   function enKucukS() { return genelKamera().s * 0.9; }
-  function enBuyukS() { return Math.min(W, H / 1.5) * 0.9; }
+  function enBuyukS() { return Math.min(W, H / 1.5) * 1.1; }
   function sinirla(k) {
     var s = Math.max(enKucukS(), Math.min(enBuyukS(), k.s));
     // Görünen alan haritadan taşmasın; harita ekrandan küçükse ortala
@@ -120,9 +167,9 @@
     return { x: x, y: y, s: s };
   }
   function haritaKamera(i) {
-    var s = W / ((HARITA.x1 - HARITA.x0) * 0.98);
-    // Küme ekranın biraz üstünde dursun, alttaki kart onu örtmesin
-    return sinirla({ x: (HARITA.x0 + HARITA.x1) / 2, y: konum[i].y + KUTU_BOY / 2 + (H * 0.1) / s, s: s });
+    // Seçili küme ve komşuları görünsün; küme ekranın biraz üstünde dursun, alttaki kart onu örtmesin
+    var s = Math.min(W / 5.2, H / 8.5), m = kumeMerkez(i);
+    return sinirla({ x: m.x, y: m.y + (H * 0.1) / s, s: s });
   }
   function oyunAlani() {
     var ust = 0, alt = 0;
@@ -133,9 +180,9 @@
   }
   function oyunKamera(i) {
     var a = oyunAlani(), pay = 14;
-    var s = Math.min((W - 2 * pay) / KUTU_EN, (a.alt - a.ust - 2 * pay) / KUTU_BOY);
-    var ortaY = (a.ust + a.alt) / 2;
-    return { x: konum[i].x + KUTU_EN / 2, y: konum[i].y + KUTU_BOY / 2 - (ortaY - H / 2) / s, s: s };
+    var k = konum[i].k, s = Math.min((W - 2 * pay) / (KUTU_EN * k), (a.alt - a.ust - 2 * pay) / (KUTU_BOY * k));
+    var ortaY = (a.ust + a.alt) / 2, m = kumeMerkez(i);
+    return { x: m.x, y: m.y - (ortaY - H / 2) / s, s: s };
   }
   function yumusak(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
   function kameraGit(hedef, sure, bitince) {
@@ -184,7 +231,7 @@
     if (i < 0 || i >= BOLUMLER.length) return;
     bolumNo = i; bolum = BOLUMLER[i];
     yildizlar = bolum.yildizlar.map(function (s) { return { x: s.x, y: s.y, r: s.r, b: s.b }; });
-    cizgiler = []; gecmis = []; hata = 0; ipucuKullandi = false; bitti = false; tamamRenk = {};
+    cizgiler = sabitler(); gecmis = []; hata = 0; ipucuKullandi = false; bitti = false; tamamRenk = {};
     surukle = null; secili = -1; hataGoster = null; ipucuGoster = null; parlama = {}; gercekGoster = null;
     $('seviyeEtiket').textContent = 'Bölüm ' + (i + 1) + ' / ' + BOLUMLER.length;
     $('bolumAd').textContent = bolum.ad;
@@ -193,6 +240,7 @@
     G.renkler(yildizlar).forEach(function (r) {
       var e = document.createElement('i'); e.style.background = RENKLER[r]; e.dataset.r = r; e.title = RENK_AD[r]; serit.appendChild(e);
     });
+    renkKontrol(false);
     sayacGuncelle();
     var uzak = kam.s < haritaKamera(i).s * 0.8; // genel görünümden geliyorsa yolculuk daha uzun sürer
     ekranAc('oyun');
@@ -202,6 +250,8 @@
     });
   }
 
+  function sabitler() { return (bolum && bolum.sabit || []).map(function (c) { return c.slice(); }); }
+  function sabitMi(c) { return (bolum && bolum.sabit || []).some(function (d) { return (d[0] === c[0] && d[1] === c[1]) || (d[0] === c[1] && d[1] === c[0]); }); }
   function sayacGuncelle() {
     $('hataSay').textContent = hata;
     document.querySelectorAll('#renkSerit i').forEach(function (e) {
@@ -213,11 +263,12 @@
   var mesajZaman = 0;
   function mesaj(m) { var e = $('mesaj'); e.textContent = m; e.classList.add('acik'); clearTimeout(mesajZaman); mesajZaman = setTimeout(function () { e.classList.remove('acik'); }, 1600); }
 
-  function ekX(x) { return ekranX(konum[bolumNo].x + x); }
-  function ekY(y) { return ekranY(konum[bolumNo].y + y); }
-  function yerel(e) { var p = dunyaNokta(e.clientX, e.clientY); return { x: p.x - konum[bolumNo].x, y: p.y - konum[bolumNo].y }; }
+  function ekX(x) { return ekranX(konum[bolumNo].x + x * konum[bolumNo].k); }
+  function ekY(y) { return ekranY(konum[bolumNo].y + y * konum[bolumNo].k); }
+  function yerelOlcek() { return kam.s * konum[bolumNo].k; }
+  function yerel(e) { var p = dunyaNokta(e.clientX, e.clientY), k = konum[bolumNo]; return { x: (p.x - k.x) / k.k, y: (p.y - k.y) / k.k }; }
   function yildizBul(p) {
-    var en = -1, ed = Math.max(0.07, 30 / kam.s);
+    var en = -1, ed = Math.max(0.07, 30 / yerelOlcek());
     for (var i = 0; i < yildizlar.length; i++) {
       var d = Math.hypot(yildizlar[i].x - p.x, yildizlar[i].y - p.y);
       if (d < ed) { ed = d; en = i; }
@@ -225,7 +276,7 @@
     return en;
   }
   function cizgiBul(p) {
-    var en = -1, ed = Math.max(0.03, 16 / kam.s);
+    var en = -1, ed = Math.max(0.03, 16 / yerelOlcek());
     for (var k = 0; k < cizgiler.length; k++) {
       var a = yildizlar[cizgiler[k][0]], b = yildizlar[cizgiler[k][1]];
       var dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
@@ -267,6 +318,7 @@
   }
 
   function cizgiSil(k) {
+    if (sabitMi(cizgiler[k])) { mesaj('Bu çizgi sabit, silinemez'); M.hata(); return; }
     var c = cizgiler.splice(k, 1)[0];
     gecmis.push({ tip: 'sil', c: c, k: k }); M.sil(); renkKontrol(false);
   }
@@ -281,8 +333,8 @@
   };
   $('bastan').onclick = function () {
     if (bitti || anim) return;
-    cizgiler = []; gecmis = []; hata = 0; ipucuKullandi = false; tamamRenk = {}; secili = -1;
-    hataGoster = null; ipucuGoster = null; parlama = {}; sayacGuncelle();
+    cizgiler = sabitler(); gecmis = []; hata = 0; ipucuKullandi = false; tamamRenk = {}; secili = -1;
+    hataGoster = null; ipucuGoster = null; parlama = {}; renkKontrol(false); sayacGuncelle();
   };
   $('ipucu').onclick = function () {
     if (bitti || anim) return;
@@ -359,7 +411,7 @@
     if (!surukle) return;
     imlec = yerel(e);
     var b = yildizlar[surukle.bas];
-    if (Math.hypot(imlec.x - b.x, imlec.y - b.y) > Math.max(0.05, 18 / kam.s)) surukle.tasindi = true;
+    if (Math.hypot(imlec.x - b.x, imlec.y - b.y) > Math.max(0.05, 18 / yerelOlcek())) surukle.tasindi = true;
   }
   function oyunBirak(e) {
     if (!surukle) return;
@@ -374,8 +426,8 @@
   function kumeBul(cx, cy) {
     var p = dunyaNokta(cx, cy), en = -1, ed = Infinity;
     for (var i = 0; i < konum.length; i++) {
-      var k = konum[i], mx = k.x + KUTU_EN / 2, my = k.y + KUTU_BOY / 2;
-      var d = Math.max(Math.abs(p.x - mx) / (KUTU_EN / 2 + 0.12), Math.abs(p.y - my) / (KUTU_BOY / 2 + 0.2));
+      var k = konum[i], m = kumeMerkez(i);
+      var d = Math.max(Math.abs(p.x - m.x) / (k.k * KUTU_EN / 2 + 0.15), Math.abs(p.y - m.y) / (k.k * KUTU_BOY / 2 + 0.25));
       if (d <= 1 && d < ed) { ed = d; en = i; }
     }
     return en;
@@ -518,40 +570,40 @@
     ctx.restore();
   }
 
-  function yildizR() { return Math.max(2.2, kam.s * 0.022); }
+  function yildizR(k) { return Math.max(2.2, kam.s * (k || 1) * 0.022); }
 
   // Haritadaki bir küme (oynanmakta olan bölüm hariç)
   function kumeCiz(i, t) {
     var k = konum[i], b = BOLUMLER[i];
-    var sx0 = ekranX(k.x), sy0 = ekranY(k.y), sx1 = ekranX(k.x + KUTU_EN), sy1 = ekranY(k.y + KUTU_BOY);
+    var sx0 = ekranX(k.x), sy0 = ekranY(k.y), sx1 = ekranX(k.x + KUTU_EN * k.k), sy1 = ekranY(k.y + KUTU_BOY * k.k), ks = kam.s * k.k;
     if (sx1 < -40 || sx0 > W + 40 || sy1 < -60 || sy0 > H + 60) return;
     var kilitli = i + 1 > kayit.acik, biten = !!kayit.yildiz[i], siradaki = !kilitli && !biten;
-    var R = yildizR() * (mod === 'oyun' ? 1 : 1.15), alfa = kilitli ? 0.22 : biten ? 1 : 0.85;
+    var R = yildizR(k.k) * (mod === 'oyun' ? 1 : 1.15), alfa = kilitli ? 0.22 : biten ? 1 : 0.85;
     if (mod === 'oyun') alfa *= 0.5;
-    var X = function (x) { return ekranX(k.x + x); }, Y = function (y) { return ekranY(k.y + y); };
+    var X = function (x) { return ekranX(k.x + x * k.k); }, Y = function (y) { return ekranY(k.y + y * k.k); };
     if (kilitli) { // sisli görünüm
-      var mg = ctx.createRadialGradient(X(0.5), Y(0.75), 0, X(0.5), Y(0.75), kam.s * 0.8);
+      var mg = ctx.createRadialGradient(X(0.5), Y(0.75), 0, X(0.5), Y(0.75), ks * 0.8);
       mg.addColorStop(0, 'rgba(150,160,220,.10)'); mg.addColorStop(1, 'rgba(150,160,220,0)');
-      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(X(0.5), Y(0.75), kam.s * 0.8, 0, 6.283); ctx.fill();
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(X(0.5), Y(0.75), ks * 0.8, 0, 6.283); ctx.fill();
     }
     if (siradaki && mod !== 'oyun') { // sıradaki bölüm yumuşakça nabız atar
       var n = 0.5 + 0.5 * Math.sin(t / 420);
       ctx.save(); ctx.strokeStyle = 'rgba(255,224,138,' + (0.25 + 0.35 * n).toFixed(3) + ')'; ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(X(0.5), Y(0.75), kam.s * (0.62 + 0.04 * n), kam.s * 0.88, 0, 0, 6.283); ctx.stroke(); ctx.restore();
+      ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(X(0.5), Y(0.75), ks * (0.62 + 0.04 * n), ks * 0.88, 0, 0, 6.283); ctx.stroke(); ctx.restore();
     }
-    var cz = kayit.cizgi[i] || [];
+    var cz = kayit.cizgi[i] || (kilitli ? [] : b.sabit || []);
     cz.forEach(function (c) {
       var a = b.yildizlar[c[0]], d = b.yildizlar[c[1]];
-      cizgiEkran(X(a.x), Y(a.y), X(d.x), Y(d.y), RENKLER[a.r], Math.max(1, kam.s * 0.0065), 0.8 * alfa);
+      cizgiEkran(X(a.x), Y(a.y), X(d.x), Y(d.y), RENKLER[a.r], Math.max(1, ks * 0.0065), 0.8 * alfa);
     });
     b.yildizlar.forEach(function (s, j) {
       var tit = 1 + 0.08 * Math.sin(t / 600 + j * 1.3 + i);
       yildizSekli(X(s.x), Y(s.y), R * (s.b ? 1.18 : 1) * tit, kilitli ? '#b8bfe6' : RENKLER[s.r], biten ? 0.4 : 0, alfa);
     });
     // Etiket
-    if (mod !== 'oyun' && kam.s > 45) {
+    if (mod !== 'oyun' && ks > 40) {
       var yazi = kilitli ? '🔒' : biten ? b.ad + '  ' + '★★★'.slice(0, kayit.yildiz[i]) : 'Bölüm ' + (i + 1);
-      ctx.save(); ctx.font = '600 ' + Math.round(Math.min(15, Math.max(11, kam.s * 0.12))) + 'px system-ui, sans-serif';
+      ctx.save(); ctx.font = '600 ' + Math.round(Math.min(15, Math.max(11, ks * 0.12))) + 'px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.fillStyle = kilitli ? 'rgba(200,205,240,.45)' : siradaki ? '#ffe08a' : 'rgba(235,238,255,.85)';
       ctx.fillText(yazi, X(0.5), Y(KUTU_BOY) + 14); ctx.restore();
     }
@@ -565,7 +617,7 @@
     if (gecen > top) { gercekGoster = null; return; }
     if (gecen < 0) return;
     var al = Math.min(1, gecen / 700) * Math.min(1, (top - gecen) / 900);
-    var k = konum[gercekGoster.i], X = function (x) { return ekranX(k.x + x); }, Y = function (y) { return ekranY(k.y + y); };
+    var k = konum[gercekGoster.i], X = function (x) { return ekranX(k.x + x * k.k); }, Y = function (y) { return ekranY(k.y + y * k.k); };
     var cizilen = Math.min(1, gecen / 1600); // çizgiler sırayla çizilir
     g.c.forEach(function (c, n) {
       var p = Math.max(0, Math.min(1, cizilen * g.c.length - n)); if (!p) return;
@@ -573,17 +625,30 @@
       cizgiEkran(X(a.x), Y(a.y), X(a.x + (d.x - a.x) * p), Y(a.y + (d.y - a.y) * p), '#fff4d6', 1.6, 0.85 * al);
     });
     ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = '#ffffff';
-    g.y.forEach(function (p) { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), Math.max(1.6, kam.s * 0.012), 0, 6.283); ctx.fill(); });
+    g.y.forEach(function (p) { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), Math.max(1.6, kam.s * k.k * 0.012), 0, 6.283); ctx.fill(); });
     ctx.restore();
   }
 
   // Oynanmakta olan bölüm (canlı çizgiler, hata ve ipucu gösterimi)
   function oyunCiz(t) {
-    var R = yildizR();
+    var R = yildizR(konum[bolumNo].k), ys = yerelOlcek();
     cizgiler.forEach(function (c) {
       var a = yildizlar[c[0]], b = yildizlar[c[1]], r = a.r, p = parlama[r] ? Math.max(0, 1 - (t - parlama[r]) / 900) : 0;
       var bitisP = bitti ? 0.5 + 0.5 * Math.sin((t - bitisZamani) / 260) : 0;
-      var kal = Math.max(1, kam.s * 0.0075);
+      var kal = Math.max(1, ys * 0.0075);
+      if (sabitMi(c)) {
+        // Sabit çizgi: kalın, beyaz çekirdekli, kilitli görünüm
+        cizgiEkran(ekX(a.x), ekY(a.y), ekX(b.x), ekY(b.y), RENKLER[r], kal * 2.4 + bitisP, 0.55);
+        cizgiEkran(ekX(a.x), ekY(a.y), ekX(b.x), ekY(b.y), '#ffffff', Math.max(1, kal * 0.7), 0.85);
+        if (mod === 'oyun' && ys > 120) {
+          var mx = (ekX(a.x) + ekX(b.x)) / 2, my = (ekY(a.y) + ekY(b.y)) / 2;
+          ctx.save(); ctx.fillStyle = 'rgba(20,24,56,.85)'; ctx.beginPath(); ctx.arc(mx, my, 7, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = RENKLER[r]; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 3, my - 1, 6, 4); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(mx, my - 1.5, 2.2, Math.PI, 0); ctx.stroke(); ctx.restore();
+        }
+        return;
+      }
       cizgiEkran(ekX(a.x), ekY(a.y), ekX(b.x), ekY(b.y), RENKLER[r], kal + p * 3 + bitisP, tamamRenk[r] ? 0.95 : 0.7);
     });
     if (mod === 'oyun' && surukle && surukle.tasindi && imlec) {
@@ -629,11 +694,66 @@
     });
   }
 
+  // Uzak gökyüzü süsleri: Samanyolu kuşağı, bulutsular, uzak gökadalar
+  function uzayCiz(t) {
+    var b = SUS.bant, cx = ekranX(b.x), cy = ekranY(b.y), gen = b.gen * kam.s;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(b.a);
+    var lg = ctx.createLinearGradient(0, -gen, 0, gen);
+    lg.addColorStop(0, 'rgba(170,160,255,0)'); lg.addColorStop(0.5, 'rgba(190,180,255,.10)'); lg.addColorStop(1, 'rgba(170,160,255,0)');
+    ctx.fillStyle = lg; ctx.fillRect(-W * 3 - 4000, -gen, W * 6 + 8000, gen * 2); ctx.restore();
+    SUS.bulut.forEach(function (n) {
+      var x = ekranX(n.x), y = ekranY(n.y), r = n.r * kam.s;
+      if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) return;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(' + n.c + ',' + n.a + ')'); g.addColorStop(1, 'rgba(' + n.c + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(235,235,255,1)';
+    for (var i = 0; i < SUS.toz.length; i++) {
+      var d = SUS.toz[i], x = ekranX(d.x), y = ekranY(d.y);
+      if (x < -2 || x > W + 2 || y < -2 || y > H + 2) continue;
+      ctx.globalAlpha = d.a * 0.6; ctx.beginPath(); ctx.arc(x, y, Math.max(0.4, Math.min(1.6, d.r * kam.s)), 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    SUS.gokada.forEach(function (gk) {
+      var x = ekranX(gk.x), y = ekranY(gk.y), r = Math.max(3, gk.r * kam.s);
+      if (x + r * 2 < 0 || x - r * 2 > W || y + r * 2 < 0 || y - r * 2 > H) return;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(gk.d); ctx.scale(1, gk.e);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2);
+      g.addColorStop(0, 'rgba(255,240,220,.55)'); g.addColorStop(0.25, 'rgba(220,200,255,.18)'); g.addColorStop(1, 'rgba(200,180,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2, 0, 6.283); ctx.fill(); ctx.restore();
+    });
+  }
+
+  // Bölümleri sırayla bağlayan yıldız tozu yolu: bitenler ışıltılı, ilerisi sönük
+  function yolCiz(t) {
+    if (mod === 'oyun') return;
+    for (var i = 0; i + 1 < konum.length; i++) {
+      if (i + 1 > kayit.acik + 2) break;
+      var a = kumeMerkez(i), b = kumeMerkez(i + 1);
+      var ka = konum[i].k * 0.85, kb = konum[i + 1].k * 0.85;
+      var dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+      // Yol küme kenarlarından başlasın
+      var x1 = a.x + dx / L * ka, y1 = a.y + dy / L * ka * 1.2, x2 = b.x - dx / L * kb, y2 = b.y - dy / L * kb * 1.2;
+      var bukum = ((i * 37) % 7 - 3) * 0.12, qx = (x1 + x2) / 2 - dy / L * bukum * L, qy = (y1 + y2) / 2 + dx / L * bukum * L;
+      var biten = i + 1 < kayit.acik, siradaki = i + 1 === kayit.acik - 0 && !kayit.yildiz[i + 1];
+      var al = biten ? 0.55 : i + 1 === kayit.acik ? 0.4 : 0.12;
+      ctx.save();
+      ctx.strokeStyle = biten ? 'rgba(255,224,150,' + al + ')' : 'rgba(200,205,255,' + al + ')';
+      ctx.lineWidth = biten ? 1.6 : 1.2; ctx.setLineDash(biten ? [1.5, 6] : [1, 9]); ctx.lineCap = 'round';
+      if (i + 1 === kayit.acik) ctx.lineDashOffset = -t / 60;
+      ctx.beginPath(); ctx.moveTo(ekranX(x1), ekranY(y1)); ctx.quadraticCurveTo(ekranX(qx), ekranY(qy), ekranX(x2), ekranY(y2)); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function ciz(t) {
     boyutDenetle();
     kameraAdim(t);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gokCiz(t);
+    uzayCiz(t);
+    yolCiz(t);
     // Oynanmakta olan bölüm: oyun ekranında ya da bitişten hemen sonra haritaya dönerken canlı çizimle gösterilir
     var canli = bolum && (mod === 'oyun' || (anim && gercekGoster && gercekGoster.i === bolumNo));
     for (var i = 0; i < konum.length; i++) if (!(canli && i === bolumNo)) kumeCiz(i, t);
@@ -653,7 +773,8 @@
       cizgiler: cizgiler.map(function (c) { return c.slice(); }), cozum: bolum ? bolum.cozum : null, kayit: kayit,
       muzik: M.durum(), kamera: { x: kam.x, y: kam.y, s: kam.s },
       yildizlar: yildizlar.map(function (s) { return { x: ekX(s.x), y: ekY(s.y), r: s.r }; }),
-      kumeler: konum.map(function (k) { return { x: ekranX(k.x + KUTU_EN / 2), y: ekranY(k.y + KUTU_BOY / 2) }; })
+      kumeler: konum.map(function (k, i) { var m = kumeMerkez(i); return { x: ekranX(m.x), y: ekranY(m.y) }; }),
+      sabit: bolum && bolum.sabit ? bolum.sabit : []
     };
   };
 })();
