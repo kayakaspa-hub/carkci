@@ -10,11 +10,16 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; color: var(--yazi); overflow: hidden; user-select: none; background: #070b1f;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #gok { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #sahne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   button { font: inherit; border: none; cursor: pointer; color: var(--yazi); }
   .ekran { position: fixed; inset: 0; display: none; flex-direction: column;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .ekran.acik { display: flex; }
+  #oyun, #harita { pointer-events: none; }
+  #oyun button, #harita button, #oyun .sayac { pointer-events: auto; }
+  #menu { background: radial-gradient(ellipse at 50% 45%, rgba(7,11,31,.55), rgba(7,11,31,.15) 70%); }
+  #menu, #nasil { animation: belir .5s ease-out; }
+  @keyframes belir { from { opacity: 0; } to { opacity: 1; } }
 
   #menu { align-items: center; justify-content: center; text-align: center; gap: 14px; }
   #logo { width: 150px; height: 120px; }
@@ -33,6 +38,8 @@
   .ustBar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
   .ustBar h2 { margin: 0; flex: 1; font-size: 22px; }
   .geri { width: 44px; height: 44px; border-radius: 14px; background: var(--panel); font-size: 22px; border: 1px solid rgba(160,175,255,.18); }
+  #haritaIpucu { margin: 0 auto; padding: 6px 12px; border-radius: 12px; background: rgba(20,24,56,.7); font-size: 13px; color: var(--soluk); transition: opacity 1s; }
+  #haritaIpucu.gizli { opacity: 0; }
   #izgara { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 6px 16px 24px; align-content: start; }
   .bolumDugme { aspect-ratio: 1; border-radius: 16px; background: var(--panel); font-size: 20px; font-weight: 800; border: 1px solid rgba(160,175,255,.18);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -57,7 +64,8 @@
     border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; border: 1px solid rgba(160,175,255,.2); }
   #mesaj.acik { opacity: 1; }
 
-  #sonuc { display: none; padding: 12px 14px 14px; margin: 0 10px 10px; border-radius: 18px; background: rgba(22,28,64,.94);
+  #sonucKap { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom); pointer-events: none; }
+  #sonuc { pointer-events: auto; display: none; padding: 12px 14px 14px; margin: 0 10px 10px; border-radius: 18px; background: rgba(22,28,64,.94);
     border: 1px solid rgba(255,224,138,.35); box-shadow: 0 0 30px rgba(255,224,138,.12); animation: yuksel .45s ease-out; }
   #sonuc.acik { display: block; }
   @keyframes yuksel { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -76,7 +84,7 @@
 </style>
 </head>
 <body>
-<canvas id="gok"></canvas>
+<canvas id="sahne"></canvas>
 
 <section id="menu" class="ekran acik">
   <svg id="logo" viewBox="0 0 150 120">
@@ -88,15 +96,15 @@
   <h1>Takımyıldız</h1>
   <p class="alt-baslik">Aynı renkteki yıldızları bağla, çizgiler kesişmesin.</p>
   <button class="menuDugme birincil" id="oynaDugme">Oyna</button>
-  <button class="menuDugme" id="bolumlerDugme">Bölümler</button>
+  <button class="menuDugme" id="bolumlerDugme">Gök Haritası</button>
   <button class="menuDugme" id="nasilDugme">Nasıl oynanır?</button>
   <div id="ayarSatir"><button class="ayarDugme" id="muzikDugme"></button><button class="ayarDugme" id="efektDugme"></button></div>
   <div id="menuYildiz"></div>
 </section>
 
-<section id="bolumler" class="ekran">
-  <div class="ustBar"><button class="geri" data-git="menu">‹</button><h2>Bölümler</h2></div>
-  <div id="izgara"></div>
+<section id="harita" class="ekran">
+  <div class="ustBar"><button class="geri" id="haritaGeri">‹</button><h2>Gök Haritası</h2><div class="sayac"><b id="haritaYildiz">0</b><span>yıldız</span></div></div>
+  <div id="haritaIpucu">Kaydır, iki parmakla yakınlaştır, bir takımyıldıza dokun</div>
 </section>
 
 <section id="nasil" class="ekran">
@@ -118,12 +126,15 @@
   </div>
   <div id="renkSerit"></div>
   <div id="mesaj"></div>
-  <canvas id="tuval"></canvas>
+  <div style="flex:1"></div>
   <div id="altBar">
     <button class="dugme" id="geriAl">↶ Geri al</button>
     <button class="dugme" id="bastan">⟲ Baştan</button>
     <button class="dugme" id="ipucu">✦ İpucu</button>
   </div>
+</section>
+
+<div id="sonucKap">
   <div id="sonuc">
     <div id="sonucSatir">
       <div id="sonucMetin">
@@ -134,9 +145,10 @@
       <button id="sonraki" aria-label="Sonraki bölüm">›</button>
     </div>
   </div>
-</section>
+</div>
 
 <script src="js/geometri.js"></script>
+<script src="js/sekiller.js"></script>
 <script src="js/muzik.js"></script>
 <script src="js/bolumler.js"></script>
 <script src="js/oyun.js"></script>

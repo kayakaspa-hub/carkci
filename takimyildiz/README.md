@@ -13,7 +13,14 @@ Gece göğünde aynı renkteki yıldızları düz çizgilerle bağladığınız 
 - `js/muzik.js` bütün müziği WebAudio ile oyunun içinde üretir (ses dosyası yok): sürekli çalan yumuşak bir ambiyans,
   her bağlantıda farklı bir nota, renk tamamlanınca o renge özel akor ve bölüm sonunda kapanış melodisi.
   Notalar pentatonik diziden seçildiği için her zaman uyumludur. Menüden müzik ve sesler ayrı ayrı kapatılabilir.
-- Her bölüm uzaktan yakınlaşarak açılır; yıldızlar tek tek belirir. Süre yıldız sayısına göre 1,5–3 saniyedir, dokununca atlanır.
+
+## Gök haritası
+- Bütün bölümler tek bir gökyüzünde küçük yıldız kümeleri olarak durur. 1. bölüm haritanın altında (alacakaranlık), son bölüm en üstte (gece yarısı).
+- Bir kümeye dokununca kamera oraya kayar ve bölüm ekranı kaplayana kadar yakınlaşır. Bölüm bitince kamera geri çekilir,
+  çizdiğin çizgiler haritada kalır ve kısa bir süre o takımyıldızın gerçek (basitleştirilmiş) çizimi belirir.
+- Harita parmakla kaydırılır, iki parmakla yakınlaştırılır. Kilitli kümeler sisli ve soluk, sıradaki küme nabız gibi parlar.
+- Ara sıra kayan yıldızlar geçer.
+- Gerçek takımyıldız çizimleri `js/sekiller.js` dosyasındaki yaklaşık gök koordinatlarından izdüşümle çizilir.
 
 ## Bölümler
 30 bölümün her biri bir takımyıldızın adını taşır; bölüm bitince o takımyıldızla ilgili kısa bir bilgi gösterilir.
@@ -31,4 +38,5 @@ yani akla ilk gelen bağlantı çoğu zaman işe yaramaz.
 - `js/geometri.js` – kesişme, yıldız engeli ve bağlılık kontrolleri (tarayıcı ve Node ortak)
 - `js/bolumler.js` – üretilmiş bölüm verisi
 - `js/muzik.js` – müzik ve sesler
-- `js/oyun.js` – oyun ekranı, çizim, açılış ve kayıt
+- `js/sekiller.js` – gerçek takımyıldız çizimleri
+- `js/oyun.js` – gök haritası, kamera, oyun ekranı ve kayıt
