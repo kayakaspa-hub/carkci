@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var G = window.Geometri, BOLUMLER = window.YILDIZ_BOLUMLER, SEKILLER = window.GERCEK_SEKILLER || [];
-  var RENKLER = ['#45b8ff', '#ffd22e', '#ff5fb0', '#2ff08f', '#a77bff', '#ff9430', '#22e8e0', '#ff4f4f'];
-  var RENK_AD = ['Mavi', 'Altın', 'Pembe', 'Yeşil', 'Mor', 'Turuncu', 'Turkuaz', 'Mercan'];
-  var KAYIT = 'takimyildiz-v1';
+  var RENKLER = ['#45b8ff', '#ffd22e', '#ff5fb0', '#2ff08f', '#a77bff', '#ff9430', '#22e8e0', '#ff4f4f', '#fff1c2'];
+  var RENK_AD = ['Mavi', 'Altın', 'Pembe', 'Yeşil', 'Mor', 'Turuncu', 'Turkuaz', 'Mercan', 'Takımyıldız'];
+  var KAYIT = window.DENEME ? 'takimyildiz-deneme' : 'takimyildiz-v1';
   var KUTU_EN = 1, KUTU_BOY = 1.5;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -229,7 +229,7 @@
 
   function bolumGir(i, sure) {
     if (i < 0 || i >= BOLUMLER.length) return;
-    clearTimeout(gecisZaman); gecisZaman = 0; gecisHedef = -1; $('gecis').classList.remove('gorunur');
+    clearTimeout(gecisZaman); gecisZaman = 0; gecisHedef = -1; donusum = null; $('gecis').classList.remove('gorunur');
     bolumNo = i; bolum = BOLUMLER[i];
     yildizlar = bolum.yildizlar.map(function (s) { return { x: s.x, y: s.y, r: s.r, b: s.b }; });
     cizgiler = sabitler(); gecmis = []; hata = 0; ipucuKullandi = false; bitti = false; tamamRenk = {};
@@ -372,12 +372,55 @@
     return y;
   }
 
-  var gecisZaman = 0, gecisHedef = -1;
+  var gecisZaman = 0, gecisHedef = -1, donusum = null;
+  // Oyuncunun takımyıldız yıldızları arasına çektiği çizgiler, gerçek çizgilere kayarak dönüşür
+  function donusumBaslat() {
+    var gr = bolum.gercek.renk, P = cizgiler.filter(function (c) { return yildizlar[c[0]].r === gr; }), Q = bolum.gercek.cizgiler;
+    var orta = function (c) { var a = yildizlar[c[0]], b = yildizlar[c[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    var ciftler = [], kp = P.map(function () { return false; }), kq = Q.map(function () { return false; });
+    var adaylar = [];
+    P.forEach(function (p, a) { Q.forEach(function (q, b) {
+      var m1 = orta(p), m2 = orta(q), ayni = (p[0] === q[0] && p[1] === q[1]) || (p[0] === q[1] && p[1] === q[0]);
+      adaylar.push({ a: a, b: b, m: ayni ? -1 : Math.hypot(m1.x - m2.x, m1.y - m2.y) });
+    }); });
+    adaylar.sort(function (u, v) { return u.m - v.m; });
+    adaylar.forEach(function (c) { if (kp[c.a] || kq[c.b]) return; kp[c.a] = kq[c.b] = true; ciftler.push({ p: P[c.a], q: Q[c.b] }); });
+    P.forEach(function (p, a) { if (!kp[a]) ciftler.push({ p: p, q: null }); });   // fazla çizgi küçülüp kaybolur
+    Q.forEach(function (q, b) { if (!kq[b]) ciftler.push({ p: null, q: q }); });   // eksik çizgi ortasından büyür
+    // Çizgi uçlarını yöne göre eşle (çapraz dönmesin)
+    ciftler.forEach(function (c) {
+      if (c.p && c.q) {
+        var p0 = yildizlar[c.p[0]], q0 = yildizlar[c.q[0]], q1 = yildizlar[c.q[1]];
+        if (Math.hypot(p0.x - q1.x, p0.y - q1.y) < Math.hypot(p0.x - q0.x, p0.y - q0.y)) c.q = [c.q[1], c.q[0]];
+      }
+    });
+    donusum = { t0: performance.now() + 500, sure: 2000, ciftler: ciftler, renk: gr };
+  }
+  function donusumCiz(t, kal) {
+    var p = Math.max(0, Math.min(1, (t - donusum.t0) / donusum.sure)), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    var renk = RENKLER[donusum.renk], parilti = Math.sin(p * Math.PI);
+    donusum.ciftler.forEach(function (c) {
+      var a1, a2, b1, b2, al = 1;
+      if (c.p && c.q) { a1 = yildizlar[c.p[0]]; a2 = yildizlar[c.p[1]]; b1 = yildizlar[c.q[0]]; b2 = yildizlar[c.q[1]]; }
+      else if (c.p) { a1 = yildizlar[c.p[0]]; a2 = yildizlar[c.p[1]]; var m = { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2 }; b1 = m; b2 = m; al = 1 - e; }
+      else { b1 = yildizlar[c.q[0]]; b2 = yildizlar[c.q[1]]; var m2 = { x: (b1.x + b2.x) / 2, y: (b1.y + b2.y) / 2 }; a1 = m2; a2 = m2; al = e; }
+      var x1 = a1.x + (b1.x - a1.x) * e, y1 = a1.y + (b1.y - a1.y) * e, x2 = a2.x + (b2.x - a2.x) * e, y2 = a2.y + (b2.y - a2.y) * e;
+      if (al <= 0.01) return;
+      cizgiEkran(ekX(x1), ekY(y1), ekX(x2), ekY(y2), renk, kal * (1.3 + parilti * 1.2), 0.95 * al);
+      if (p >= 1) cizgiEkran(ekX(x1), ekY(y1), ekX(x2), ekY(y2), '#ffffff', Math.max(1, kal * 0.5), 0.7 * al);
+    });
+  }
   function bolumBitti() {
     bitti = true; bitisZamani = performance.now(); secili = -1; surukle = null; M.bitti();
     var y = puan(), i = bolumNo;
     kayit.yildiz[i] = Math.max(kayit.yildiz[i] || 0, y);
-    kayit.cizgi[i] = cizgiler.map(function (c) { return c.slice(); });
+    if (bolum.gercek) {
+      // Haritada takımyıldızın gerçek çizgileri kalsın
+      var gr = bolum.gercek.renk;
+      kayit.cizgi[i] = cizgiler.filter(function (c) { return yildizlar[c[0]].r !== gr; }).map(function (c) { return c.slice(); })
+        .concat(bolum.gercek.cizgiler.map(function (c) { return c.slice(); }));
+      donusumBaslat();
+    } else kayit.cizgi[i] = cizgiler.map(function (c) { return c.slice(); });
     kayit.acik = Math.max(kayit.acik, Math.min(i + 2, BOLUMLER.length));
     kaydet();
     gecisHedef = i + 1;
@@ -389,11 +432,11 @@
       $('gecisAd').textContent = BOLUMLER[i].ad;
       $('gecisBilgi').textContent = BOLUMLER[i].bilgi;
       requestAnimationFrame(function () { $('gecis').classList.add('gorunur'); });
-      gercekGoster = { i: i, t: performance.now() + 600 };
+      if (!bolum.gercek) gercekGoster = { i: i, t: performance.now() + 600 };
       var o = oyunKamera(i), m = kumeMerkez(i);
       kameraGit(sinirla({ x: m.x, y: m.y + (H * 0.08) / (o.s * 0.42), s: o.s * 0.42 }), 2600);
       gecisZaman = setTimeout(gecisBitir, 4600);
-    }, 1200);
+    }, bolum.gercek ? 3400 : 1200);
   }
   function gecisBitir(hizli) {
     clearTimeout(gecisZaman); gecisZaman = 0;
@@ -707,8 +750,11 @@
   // Oynanmakta olan bölüm (canlı çizgiler, hata ve ipucu gösterimi)
   function oyunCiz(t) {
     var R = yildizR(konum[bolumNo].k), ys = yerelOlcek();
+    var donusenRenk = donusum && bitti ? donusum.renk : -1;
+    if (donusenRenk >= 0) donusumCiz(t, Math.max(1, ys * 0.0075));
     cizgiler.forEach(function (c) {
       var a = yildizlar[c[0]], b = yildizlar[c[1]], r = a.r, p = parlama[r] ? Math.max(0, 1 - (t - parlama[r]) / 900) : 0;
+      if (r === donusenRenk) return;
       var bitisP = bitti ? 0.5 + 0.5 * Math.sin((t - bitisZamani) / 260) : 0;
       var kal = Math.max(1, ys * 0.0075);
       if (sabitMi(c)) {
@@ -785,11 +831,13 @@
     SUS.bulut.forEach(function (n) {
       var r = n.r * UZAY_COZ; g.globalAlpha = n.a; g.drawImage(bulutResmi(n.c), X(n.x) - r, Y(n.y) - r, r * 2, r * 2);
     });
-    g.fillStyle = '#ebebff';
-    SUS.toz.forEach(function (d) { // yıldız tozu (uzaktan bakışta bu resimden gelir)
-      var r = Math.max(0.5, d.r * UZAY_COZ); g.globalAlpha = d.a * 0.6; g.fillRect(X(d.x) - r, Y(d.y) - r, r * 2, r * 2);
-    });
     g.globalAlpha = 1;
+    // Yıldız tozu ayrı bir resimde: yalnız uzaktan bakışta kullanılır (yakında büyütülünce bulanıklaşmasın)
+    var tc = tuvalYap(w, h), tg = tc.getContext('2d'); tg.fillStyle = '#ebebff';
+    SUS.toz.forEach(function (d) {
+      var r = Math.max(0.5, d.r * UZAY_COZ); tg.globalAlpha = d.a * 0.6; tg.fillRect(X(d.x) - r, Y(d.y) - r, r * 2, r * 2);
+    });
+    RESIM.toz = tc;
     SUS.gokada.forEach(function (gk) {
       var r = Math.max(2, gk.r * UZAY_COZ);
       g.save(); g.translate(X(gk.x), Y(gk.y)); g.rotate(gk.d); g.scale(1, gk.e);
@@ -802,8 +850,11 @@
     // Yalnız ekranda görünen parçayı kopyala
     var kx0 = Math.max(0, -sx / o), ky0 = Math.max(0, -sy / o);
     var kx1 = Math.min(u.width, (W - sx) / o), ky1 = Math.min(u.height, (H - sy) / o);
-    if (kx1 > kx0 && ky1 > ky0) ctx.drawImage(u, kx0, ky0, kx1 - kx0, ky1 - ky0, sx + kx0 * o, sy + ky0 * o, (kx1 - kx0) * o, (ky1 - ky0) * o);
-    if (kam.s < 70) return; // yakından bakınca toz tanecikleri keskin çizilir
+    if (kx1 > kx0 && ky1 > ky0) {
+      ctx.drawImage(u, kx0, ky0, kx1 - kx0, ky1 - ky0, sx + kx0 * o, sy + ky0 * o, (kx1 - kx0) * o, (ky1 - ky0) * o);
+      if (kam.s < 70) ctx.drawImage(RESIM.toz, kx0, ky0, kx1 - kx0, ky1 - ky0, sx + kx0 * o, sy + ky0 * o, (kx1 - kx0) * o, (ky1 - ky0) * o);
+    }
+    if (kam.s < 70) return; // yakından bakınca toz tanecikleri tek tek, keskin çizilir
     ctx.fillStyle = 'rgba(235,235,255,1)';
     for (var i = 0; i < SUS.toz.length; i++) {
       var d = SUS.toz[i], x = ekranX(d.x), y = ekranY(d.y);

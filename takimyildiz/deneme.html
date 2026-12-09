@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b1f">
+<title>Takımyıldız — Deneme</title>
+<style>
+  :root { --panel: rgba(28,36,78,.78); --panel2: #26306a; --yazi: #eef0ff; --soluk: #9aa3d6; --altin: #ffe08a; --kirmizi: #ff6b7a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; color: var(--yazi); overflow: hidden; user-select: none; background: #040817 linear-gradient(180deg, #010208 0%, #040817 50%, #081028 100%) fixed;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #sahne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; border: none; cursor: pointer; color: var(--yazi); }
+  .ekran { position: fixed; inset: 0; display: none; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .ekran.acik { display: flex; }
+  #oyun, #harita { pointer-events: none; }
+  #oyun button, #harita button, #oyun .sayac { pointer-events: auto; }
+  #menu { background: radial-gradient(ellipse at 50% 45%, rgba(7,11,31,.55), rgba(7,11,31,.15) 70%); }
+  #menu, #nasil { animation: belir .5s ease-out; }
+  @keyframes belir { from { opacity: 0; } to { opacity: 1; } }
+
+  #menu { align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  #logo { width: 150px; height: 120px; }
+  #menu h1 { margin: 0; font-size: 42px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(180deg, #ffffff, #b9c4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .alt-baslik { color: var(--soluk); margin: 0 0 16px; font-size: 15px; }
+  .menuDugme { width: 240px; padding: 16px; border-radius: 18px; font-size: 18px; font-weight: 800; background: var(--panel);
+    border: 1px solid rgba(160,175,255,.18); box-shadow: 0 4px 0 rgba(0,0,0,.35); backdrop-filter: blur(4px); }
+  .menuDugme.birincil { background: linear-gradient(180deg, #ffe9a8, #f2c25a); color: #2a1d00; box-shadow: 0 4px 0 #9b7420, 0 0 26px rgba(255,224,138,.35); }
+  .menuDugme:active, .dugme:active, .bolumDugme:active { transform: translateY(3px); }
+  #ayarSatir { display: flex; gap: 8px; margin-top: 4px; }
+  .ayarDugme { padding: 9px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; background: var(--panel); border: 1px solid rgba(160,175,255,.18); }
+  .ayarDugme.kapali { opacity: .5; }
+  #menuYildiz { color: var(--altin); font-weight: 700; margin-top: 6px; }
+
+  .ustBar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .ustBar h2 { margin: 0; flex: 1; font-size: 22px; }
+  .geri { width: 44px; height: 44px; border-radius: 14px; background: var(--panel); font-size: 22px; border: 1px solid rgba(160,175,255,.18); }
+  #haritaIpucu { margin: 0 auto; padding: 6px 12px; border-radius: 12px; background: rgba(20,24,56,.7); font-size: 13px; color: var(--soluk); transition: opacity 1s; }
+  #haritaIpucu.gizli { opacity: 0; }
+  #izgara { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 6px 16px 24px; align-content: start; }
+  .bolumDugme { aspect-ratio: 1; border-radius: 16px; background: var(--panel); font-size: 20px; font-weight: 800; border: 1px solid rgba(160,175,255,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .bolumDugme small { font-size: 11px; color: var(--altin); letter-spacing: -1px; min-height: 13px; }
+  .bolumDugme.kilitli { opacity: .35; }
+  .bolumDugme.siradaki { background: linear-gradient(180deg, #ffe9a8, #f2c25a); color: #2a1d00; }
+
+  #oyunUst { display: flex; align-items: center; gap: 10px; padding: 10px 12px 4px; }
+  #bilgiKutu { flex: 1; min-width: 0; }
+  #seviyeEtiket { font-size: 12px; color: var(--soluk); }
+  #bolumAd { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sayac { text-align: center; background: var(--panel); border-radius: 12px; padding: 4px 10px; min-width: 58px; border: 1px solid rgba(160,175,255,.15); }
+  .sayac b { display: block; font-size: 18px; }
+  .sayac span { font-size: 11px; color: var(--soluk); }
+  #renkSerit { display: flex; justify-content: center; gap: 8px; padding: 6px 0 0; }
+  #renkSerit i { width: 14px; height: 14px; border-radius: 50%; opacity: .35; transition: opacity .3s, box-shadow .3s; }
+  #renkSerit i.tamam { opacity: 1; }
+  #tuval { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; }
+  #altBar { display: flex; gap: 10px; padding: 8px 12px 12px; }
+  .dugme { flex: 1; padding: 12px 6px; border-radius: 14px; background: var(--panel); font-weight: 700; font-size: 15px; border: 1px solid rgba(160,175,255,.18); }
+  #mesaj { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); background: rgba(20,24,56,.92); padding: 8px 14px;
+    border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; border: 1px solid rgba(160,175,255,.2); }
+  #mesaj.acik { opacity: 1; }
+
+  #gecis { pointer-events: none; align-items: center; }
+  #gecisKart { margin-top: 70px; max-width: 340px; padding: 14px 18px; text-align: center; border-radius: 18px;
+    background: rgba(6,9,26,.55); backdrop-filter: blur(3px); opacity: 0; transform: translateY(-8px);
+    transition: opacity 1.2s ease, transform 1.2s ease; }
+  #gecis.gorunur #gecisKart { opacity: 1; transform: none; }
+  #gecisYildiz { color: var(--altin); font-size: 22px; letter-spacing: 4px; }
+  #gecisAd { font-size: 24px; font-weight: 900; margin: 2px 0 6px; }
+  #gecisBilgi { font-size: 14px; line-height: 1.5; color: #d3d8ff; }
+  #gecisIpucu { margin-top: auto; margin-bottom: 26px; font-size: 13px; color: rgba(190,198,240,.55); opacity: 0; transition: opacity 1.5s 1.5s; }
+  #gecis.gorunur #gecisIpucu { opacity: 1; }
+  #nasil .icerik { flex: 1; overflow-y: auto; padding: 4px 20px 24px; font-size: 16px; line-height: 1.55; color: #dfe3ff; }
+  #nasil .kural { background: var(--panel); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid rgba(160,175,255,.15); }
+  #nasil b { color: var(--altin); }
+</style>
+</head>
+<body>
+<canvas id="sahne"></canvas>
+
+<section id="menu" class="ekran acik">
+  <svg id="logo" viewBox="0 0 150 120">
+    <g stroke="#ffd22e" stroke-width="2" opacity=".75"><line x1="22" y1="78" x2="58" y2="40"/><line x1="58" y1="40" x2="96" y2="62"/><line x1="96" y1="62" x2="128" y2="24"/></g>
+    <g stroke="#45b8ff" stroke-width="2" opacity=".75"><line x1="30" y1="22" x2="70" y2="96"/><line x1="70" y1="96" x2="122" y2="98"/></g>
+    <g fill="#ffd22e"><circle cx="22" cy="78" r="5"/><circle cx="58" cy="40" r="6"/><circle cx="96" cy="62" r="5"/><circle cx="128" cy="24" r="6"/></g>
+    <g fill="#45b8ff"><circle cx="30" cy="22" r="5"/><circle cx="70" cy="96" r="6"/><circle cx="122" cy="98" r="5"/></g>
+  </svg>
+  <h1>Takımyıldız</h1>
+  <p class="alt-baslik">Deneme: gizli takımyıldız (2 bölüm)</p>
+  <button class="menuDugme birincil" id="oynaDugme">Oyna</button>
+  <button class="menuDugme" id="bolumlerDugme">Gök Haritası</button>
+  <button class="menuDugme" id="nasilDugme">Nasıl oynanır?</button>
+  <div id="ayarSatir"><button class="ayarDugme" id="muzikDugme"></button><button class="ayarDugme" id="efektDugme"></button></div>
+  <div id="menuYildiz"></div>
+</section>
+
+<section id="harita" class="ekran">
+  <div class="ustBar"><button class="geri" id="haritaGeri">‹</button><h2>Gök Haritası</h2><div class="sayac"><b id="haritaYildiz">0</b><span>yıldız</span></div></div>
+  <div id="haritaIpucu">Kaydır, iki parmakla yakınlaştır, bir takımyıldıza dokun</div>
+</section>
+
+<section id="nasil" class="ekran">
+  <div class="ustBar"><button class="geri" data-git="menu">‹</button><h2>Nasıl oynanır?</h2></div>
+  <div class="icerik">
+    <div class="kural"><b>Altın-beyaz</b> yıldızlar gerçek bir takımyıldızın yıldızlarıdır. Onları da bağla; bölüm bitince çizgilerin takımyıldızın gerçek şekline dönüşür.</div>
+    <div class="kural">Bir yıldızdan <b>aynı renkteki</b> başka bir yıldıza parmağını sürükle ya da iki yıldıza sırayla dokun. Aralarına düz bir çizgi çekilir.</div>
+    <div class="kural">Her rengin bütün yıldızları birbirine bağlanınca o renk parlar. <b>Bütün renkler</b> bağlanınca takımyıldızlar tamamlanır.</div>
+    <div class="kural">Çizgiler <b>birbirini kesemez</b> ve başka bir yıldızın <b>üzerinden geçemez</b>. Kurala uymayan çizgi kırmızı yanıp söner ve hata sayılır.</div>
+    <div class="kural">İleri bölümlerde bazı çizgiler <b>baştan çizili</b> gelir. Bu sabit çizgiler beyaz çekirdekli ve kilit işaretlidir; silinemez, onların etrafından dolaşman gerekir.</div>
+    <div class="kural">Bir çizgiyi silmek için üzerine dokun. <b>Geri al</b> son hamleni, <b>İpucu</b> doğru bir çizgiyi ya da yoldaki engeli gösterir.</div>
+    <div class="kural">Hatasız ve ipucusuz bitirirsen <b>★★★</b>. En fazla 2 hata ya da ipucu ile <b>★★</b>, daha fazlası <b>★</b>.</div>
+  </div>
+</section>
+
+<section id="oyun" class="ekran">
+  <div id="oyunUst">
+    <button class="geri" id="oyunGeri">‹</button>
+    <div id="bilgiKutu"><div id="seviyeEtiket"></div><div id="bolumAd"></div></div>
+    <div class="sayac"><b id="hataSay">0</b><span>hata</span></div>
+  </div>
+  <div id="renkSerit"></div>
+  <div id="mesaj"></div>
+  <div style="flex:1"></div>
+  <div id="altBar">
+    <button class="dugme" id="geriAl">↶ Geri al</button>
+    <button class="dugme" id="bastan">⟲ Baştan</button>
+    <button class="dugme" id="ipucu">✦ İpucu</button>
+  </div>
+</section>
+
+<section id="gecis" class="ekran">
+  <div id="gecisKart">
+    <div id="gecisYildiz"></div>
+    <div id="gecisAd"></div>
+    <div id="gecisBilgi"></div>
+  </div>
+  <div id="gecisIpucu">Hızlı geçmek için dokun</div>
+</section>
+
+<script src="js/geometri.js"></script>
+<script src="js/sekiller.js"></script>
+<script src="js/muzik.js"></script>
+<script>window.DENEME = true;</script>
+<script src="js/deneme-bolumler.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
