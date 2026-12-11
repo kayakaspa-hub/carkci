@@ -10,7 +10,7 @@
 
   const $ = (id) => document.getElementById(id);
   const el = {
-    uyg: $('uygulama'), puan: $('puan'), can: $('can'), seviye: $('seviyeYazi'), kart: $('kart'), kelime: $('kelime'), anlam: $('anlam'),
+    uyg: $('uygulama'), puan: $('puan'), can: $('can'), seviye: $('seviyeYazi'), kart: $('kart'), kelime: $('kelime'), anlam: $('anlam'), okunus: $('okunus'),
     halka: document.querySelector('#halka .dolgu'), sure: $('sure'), durum: $('durumYazi'), ilerleme: $('ilerleme'), panel: $('panel'),
     kutular: $('kutular'), klavye: $('klavye'), altin: $('altin'), ses: $('ses'), ipucu: $('ipucu'), kontrol: $('kontrol'), gec: $('gec'),
     alt: $('alt'), yildizlar: $('yildizlar'), sonucMetin: $('sonucMetin'), sonraki: $('sonraki'), tekrar: $('tekrar'), bilgi: $('bilgi'),
@@ -50,7 +50,7 @@
   };
 
   // ---------- Bölüm durumu ----------
-  let kelime = '', anlam = '';
+  let kelime = '', anlam = '', okunus = '';
   let girilen = [], sabit = [];
   let can = CAN, hata = 0, ipucuSayisi = 0;
   let faz = 'bekle';           // bekle | goster | yaz | bitti | kaybetti
@@ -61,7 +61,7 @@
   function bolumKur() {
     sesiKes();
     const i = Math.min(kayit.seviye, KELIMELER.length - 1);
-    [kelime, anlam] = KELIMELER[i];
+    [kelime, anlam, okunus] = KELIMELER[i];
     girilen = Array(kelime.length).fill('');
     sabit = Array(kelime.length).fill(false);
     can = CAN; hata = 0; ipucuSayisi = 0;
@@ -106,12 +106,22 @@
     el.kart.classList.add('gir');
   }
 
+  function anlamGoster(acik) {
+    el.anlam.textContent = acik ? anlam : '';
+    el.okunus.textContent = acik ? okunus : '';
+    if (acik) {
+      // Kelimeyi biraz küçült ki anlam ve okunuş karta sığsın
+      const boy = parseFloat(el.kelime.style.fontSize) || 60;
+      el.kelime.style.fontSize = Math.min(boy, 54) + 'px';
+    }
+  }
+
   // ---------- Gösterme fazı ----------
   function gosterBasla() {
     faz = 'goster';
     kartDurum('');
     kartYazi(kelime);
-    el.anlam.textContent = '';
+    anlamGoster(false);
     el.panel.classList.add('pasif');
     el.durum.textContent = 'Süre dolunca kelime kapanacak';
     baslangic = performance.now();
@@ -144,7 +154,8 @@
     el.sure.innerHTML = '0<small>sn</small>';
     kartDurum('kapali');
     kartYazi('?'.repeat(Math.min(kelime.length, 3)), true);
-    el.anlam.textContent = kelime.length + ' harf';
+    anlamGoster(false);
+    el.okunus.textContent = kelime.length + ' harf';
     el.panel.classList.remove('pasif');
     el.durum.textContent = 'Kelime kapandı, şimdi yaz!';
     sesler.kapan();
@@ -230,7 +241,7 @@
     kutulariCiz('dogru');
     kartDurum('dogru');
     kartYazi(kelime);
-    el.anlam.textContent = anlam;
+    anlamGoster(true);
     el.durum.textContent = 'Doğru! Harika hafıza';
     el.panel.classList.add('pasif');
     el.yildizlar.innerHTML = '★'.repeat(yildiz) + '<span class="bos">' + '★'.repeat(3 - yildiz) + '</span>';
@@ -253,7 +264,7 @@
       faz = 'kaybetti';
       kartDurum('hatali');
       kartYazi(kelime);
-      el.anlam.textContent = anlam;
+      anlamGoster(true);
       el.durum.textContent = 'Canın bitti, doğrusu bu';
       el.panel.classList.add('pasif');
       el.yildizlar.innerHTML = '<span class="bos">★★★</span>';

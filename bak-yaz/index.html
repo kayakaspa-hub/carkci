@@ -41,18 +41,19 @@
   #baslik { text-align: center; font-weight: 800; letter-spacing: .5px; font-size: 15px; margin: 12px 0 8px; text-transform: uppercase; }
 
   /* Kelime kartı */
-  #kart { flex: 1 1 auto; min-height: 104px; max-height: 230px; margin: 0 8px; background: var(--kart); border-radius: 26px;
+  #kart { position: relative; flex: 1 1 auto; min-height: 104px; max-height: 250px; margin: 0 8px; background: var(--kart); border-radius: 26px;
     border: 3px solid var(--kenar); box-shadow: 0 10px 26px rgba(150, 120, 170, .18), inset 0 0 0 4px #fff;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 16px;
     transition: background .3s, border-color .3s; cursor: pointer; }
   #kelime { font-weight: 900; letter-spacing: 2px; line-height: 1.05; color: #45425f; word-break: break-all; }
-  #anlamSatir { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  #anlam { font-size: 16px; color: var(--soluk); font-weight: 700; }
-  #dinle { display: none; flex: 0 0 auto; width: 40px; height: 40px; border: none; border-radius: 50%; padding: 0; cursor: pointer;
-    background: linear-gradient(#e8def3, #d6c6ee); box-shadow: 0 3px 0 #bba6de; font-size: 19px; line-height: 40px; }
-  #dinle:active { transform: translateY(2px); box-shadow: 0 1px 0 #bba6de; }
+  #anlam { margin-top: 6px; font-size: min(30px, 7.6vw); line-height: 1.15; color: #f27a1a; font-weight: 900; padding: 0 34px; }
+  #anlam:empty { display: none; }
+  #okunus { margin-top: 6px; font-size: 16px; color: var(--soluk); font-weight: 700; letter-spacing: .5px; }
+  #dinle { display: none; position: absolute; right: 10px; bottom: 10px; width: 50px; height: 50px; border: none; border-radius: 50%; padding: 0; cursor: pointer;
+    background: linear-gradient(#e8def3, #cdbbea); box-shadow: 0 4px 0 #b49edb; font-size: 23px; line-height: 50px; }
+  #dinle:active { transform: translateY(2px); box-shadow: 0 1px 0 #b49edb; }
   #dinle.caliyor { animation: nabiz .8s ease-in-out infinite; }
-  @keyframes nabiz { 0%, 100% { box-shadow: 0 3px 0 #bba6de, 0 0 0 0 rgba(143,124,201,.45); } 50% { box-shadow: 0 3px 0 #bba6de, 0 0 0 8px rgba(143,124,201,0); } }
+  @keyframes nabiz { 0%, 100% { box-shadow: 0 4px 0 #b49edb, 0 0 0 0 rgba(143,124,201,.45); } 50% { box-shadow: 0 4px 0 #b49edb, 0 0 0 9px rgba(143,124,201,0); } }
   .bitti #dinle, .kaybetti #dinle { display: block; }
   #kart.kapali #kelime { color: #c9bde0; letter-spacing: 10px; }
   #kart.dogru { border-color: #bfe3b2; background: #f6fcf2; }
@@ -190,7 +191,7 @@
 
   <div id="baslik">Kelimeyi iyi bak ve hatırla!</div>
 
-  <div id="kart"><div id="kelime"></div><div id="anlamSatir"><span id="anlam"></span><button id="dinle" aria-label="Dinle">🔊</button></div></div>
+  <div id="kart"><div id="kelime"></div><div id="anlam"></div><div id="okunus"></div><button id="dinle" aria-label="Dinle">🔊</button></div>
 
   <div id="sayac">
     <svg id="halka" viewBox="0 0 50 50"><defs><linearGradient id="halkaRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6a3e6"/><stop offset="1" stop-color="#8fb3ec"/></linearGradient></defs>
