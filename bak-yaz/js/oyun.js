@@ -14,7 +14,7 @@
     halka: document.querySelector('#halka .dolgu'), sure: $('sure'), durum: $('durumYazi'), ilerleme: $('ilerleme'), panel: $('panel'),
     kutular: $('kutular'), klavye: $('klavye'), altin: $('altin'), ses: $('ses'), ipucu: $('ipucu'), kontrol: $('kontrol'), gec: $('gec'),
     alt: $('alt'), yildizlar: $('yildizlar'), sonucMetin: $('sonucMetin'), sonraki: $('sonraki'), tekrar: $('tekrar'), bilgi: $('bilgi'),
-    acilis: $('acilis'), basla: $('basla'), sifirla: $('sifirla'),
+    acilis: $('acilis'), dinle: $('dinle'), basla: $('basla'), sifirla: $('sifirla'),
   };
 
   // ---------- Kayıt ----------
@@ -59,6 +59,7 @@
   el.halka.style.strokeDasharray = CEVRE;
 
   function bolumKur() {
+    sesiKes();
     const i = Math.min(kayit.seviye, KELIMELER.length - 1);
     [kelime, anlam] = KELIMELER[i];
     girilen = Array(kelime.length).fill('');
@@ -324,6 +325,36 @@
     el.acilis.classList.add('acik');
   }
 
+  // ---------- Seslendirme: önce İngilizce, sonra Türkçe ----------
+  const konusma = window.speechSynthesis;
+  function sesSec(dil) {
+    const sesler = konusma ? konusma.getVoices() : [];
+    const tam = { en: ['en-US', 'en_US', 'en-GB', 'en_GB'], tr: ['tr-TR', 'tr_TR'] }[dil];
+    return sesler.find((v) => tam.includes(v.lang)) || sesler.find((v) => v.lang.toLowerCase().startsWith(dil)) || null;
+  }
+  function soyle(metin, dil, hiz) {
+    const u = new SpeechSynthesisUtterance(metin);
+    u.lang = dil === 'en' ? 'en-US' : 'tr-TR';
+    const v = sesSec(dil);
+    if (v) u.voice = v;
+    u.rate = hiz;
+    return u;
+  }
+  function dinlet(e) {
+    if (e) e.stopPropagation();
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+    konusma.cancel();
+    const en = soyle(kelime.toLowerCase(), 'en', 0.85);
+    const tr = soyle(anlam, 'tr', 1);
+    el.dinle.classList.add('caliyor');
+    en.onend = () => setTimeout(() => konusma.speak(tr), 350);
+    tr.onend = tr.onerror = () => el.dinle.classList.remove('caliyor');
+    en.onerror = () => el.dinle.classList.remove('caliyor');
+    konusma.speak(en);
+  }
+  if (konusma) { konusma.getVoices(); konusma.onvoiceschanged = () => konusma.getVoices(); }
+  function sesiKes() { if (konusma) konusma.cancel(); el.dinle.classList.remove('caliyor'); }
+
   // ---------- Klavye ----------
   const SIRALAR = ['QWERTYUIOP', 'ASDFGHJKL', '↺ZXCVBNM⌫'];
   SIRALAR.forEach((sira) => {
@@ -358,6 +389,7 @@
   });
 
   // ---------- Düğmeler ----------
+  el.dinle.onclick = dinlet;
   el.kontrol.onclick = kontrolEt;
   el.ipucu.onclick = ipucuVer;
   el.gec.onclick = gec;
