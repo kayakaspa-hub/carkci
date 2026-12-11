@@ -43,4 +43,6 @@ Yerleştirici, kelimeleri ortak harflerinden kesiştirip tek parça bir çapraz 
 - [ ] Maskot, ses ve görsel cila, ayarlar
 - [ ] Capacitor ile Android, Play Store
 
+Aynı repodaki diğer oyunlar: [Bak & Yaz](bak-yaz/) (İngilizce kelime hafıza oyunu), [Su Ustası](su-ustasi/), [Takımyıldız](takimyildiz/).
+
 Önceki denemeler (Çarkçı, Işık Ustası, Halka Çöz, Ebru Ustası) git geçmişinde duruyor.
