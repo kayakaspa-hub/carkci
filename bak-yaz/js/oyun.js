@@ -1,12 +1,14 @@
-// Bak & Yaz: kelimeyi 6 saniye gör, kart kapanınca harfi harfine yaz.
+// Bak & Yaz: kelimeyi 3 saniye gör, kart kapanınca harfi harfine yaz. 30 bölüm × 8 kelime.
 (() => {
   'use strict';
-  const KELIMELER = window.KELIMELER;
-  const SURE = 6;           // saniye
-  const CAN = 5;            // her bölümde can
+  const BOLUMLER = window.BOLUMLER;
+  const KELIME_SAYISI = 8;  // her bölümde kelime
+  const KELIMELER = BOLUMLER.flat();
+  const SURE = 3;           // kelimenin göründüğü saniye
+  const CAN = 5;            // bölüm başına can (8 kelime boyunca)
   const IPUCU_FIYAT = 3;
   const GEC_FIYAT = 2;
-  const KAYIT = 'bakyaz-v1';
+  const KAYIT = 'bakyaz-v2';
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -14,11 +16,11 @@
     halka: document.querySelector('#halka .dolgu'), sure: $('sure'), durum: $('durumYazi'), ilerleme: $('ilerleme'), panel: $('panel'),
     kutular: $('kutular'), klavye: $('klavye'), altin: $('altin'), ses: $('ses'), ipucu: $('ipucu'), kontrol: $('kontrol'), gec: $('gec'),
     alt: $('alt'), yildizlar: $('yildizlar'), sonucMetin: $('sonucMetin'), sonraki: $('sonraki'), tekrar: $('tekrar'), bilgi: $('bilgi'),
-    acilis: $('acilis'), dinle: $('dinle'), basla: $('basla'), sifirla: $('sifirla'),
+    acilis: $('acilis'), dinle: $('dinle'), hecele: $('hecele'), sira: $('kelimeSira'), basla: $('basla'), sifirla: $('sifirla'),
   };
 
   // ---------- Kayıt ----------
-  const varsayilan = () => ({ seviye: 0, puan: 0, altin: 10, ses: true, yildiz: {} });
+  const varsayilan = () => ({ seviye: 0, can: CAN, puan: 0, altin: 10, ses: true, yildiz: {} });
   let kayit;
   try { kayit = Object.assign(varsayilan(), JSON.parse(localStorage.getItem(KAYIT)) || {}); } catch (e) { kayit = varsayilan(); }
   const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify(kayit)); } catch (e) {} };
@@ -42,8 +44,7 @@
   const sesler = {
     tus: () => ton(660, 0.06, 'triangle', 0.08),
     sil: () => ton(330, 0.07, 'triangle', 0.08),
-    tik: () => ton(880, 0.08, 'sine', 0.1),
-    kapan: () => { ton(520, 0.12, 'sine', 0.14); ton(390, 0.18, 'sine', 0.12, 0.08); },
+    bolum: () => [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, 0.3, 'triangle', 0.14, i * 0.11)),
     dogru: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.25, 'sine', 0.16, i * 0.09)),
     yanlis: () => { ton(220, 0.22, 'square', 0.06); ton(180, 0.28, 'square', 0.06, 0.12); },
     ipucu: () => { ton(990, 0.12, 'sine', 0.12); ton(1320, 0.16, 'sine', 0.1, 0.07); },
@@ -52,21 +53,30 @@
   // ---------- Bölüm durumu ----------
   let kelime = '', anlam = '', okunus = '';
   let girilen = [], sabit = [];
-  let can = CAN, hata = 0, ipucuSayisi = 0;
+  let hata = 0, ipucuSayisi = 0;
   let faz = 'bekle';           // bekle | goster | yaz | bitti | kaybetti
   let baslangic = 0, sonSaniye = -1, kare = 0;
   const CEVRE = 2 * Math.PI * 20;
   el.halka.style.strokeDasharray = CEVRE;
 
-  function bolumKur() {
+  const bolumNo = () => Math.floor(Math.min(kayit.seviye, KELIMELER.length - 1) / KELIME_SAYISI);
+  function baslikYaz() {
+    const i = Math.min(kayit.seviye, KELIMELER.length - 1);
+    el.seviye.textContent = 'BÖLÜM ' + (bolumNo() + 1);
+    el.sira.textContent = (i % KELIME_SAYISI + 1) + ' / ' + KELIME_SAYISI;
+  }
+
+  function kelimeKur() {
     sesiKes();
     const i = Math.min(kayit.seviye, KELIMELER.length - 1);
     [kelime, anlam, okunus] = KELIMELER[i];
     girilen = Array(kelime.length).fill('');
     sabit = Array(kelime.length).fill(false);
-    can = CAN; hata = 0; ipucuSayisi = 0;
-    el.uyg.classList.remove('bitti', 'kaybetti');
-    el.seviye.textContent = 'SEVİYE ' + (i + 1);
+    if (!(kayit.can > 0)) kayit.can = CAN;
+    hata = 0; ipucuSayisi = 0;
+    faz = 'bekle';
+    el.uyg.classList.remove('bitti', 'kaybetti', 'bolumBitti');
+    baslikYaz();
     ilerlemeCiz();
     ustGuncelle();
     kutulariCiz();
@@ -75,15 +85,17 @@
 
   function ustGuncelle() {
     el.puan.textContent = kayit.puan;
-    el.can.textContent = can;
+    el.can.textContent = kayit.can;
     el.altin.textContent = kayit.altin;
     el.ses.textContent = kayit.ses ? '🔊' : '🔇';
   }
 
   function ilerlemeCiz() {
-    const paket = Math.floor(kayit.seviye / 10) * 10;
+    // Bitmiş bir bölümün sonunda (seviye 8'in katı) çubuk dolu görünsün
+    const bitmis = faz === 'bitti' && kayit.seviye % KELIME_SAYISI === 0;
+    const paket = (bitmis ? kayit.seviye - KELIME_SAYISI : Math.floor(kayit.seviye / KELIME_SAYISI) * KELIME_SAYISI);
     el.ilerleme.innerHTML = '';
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < KELIME_SAYISI; k++) {
       const s = document.createElement('span');
       const n = paket + k;
       if (n < kayit.seviye) s.className = 'tamam';
@@ -140,7 +152,6 @@
     if (sn !== sonSaniye) {
       sonSaniye = sn;
       el.sure.innerHTML = sn + '<small>sn</small>';
-      if (sn > 0 && sn <= 3) sesler.tik();
     }
     if (kalan <= 0) { yazBasla(); return; }
     kare = requestAnimationFrame(sayacAdim);
@@ -158,7 +169,6 @@
     el.okunus.textContent = kelime.length + ' harf';
     el.panel.classList.remove('pasif');
     el.durum.textContent = 'Kelime kapandı, şimdi yaz!';
-    sesler.kapan();
     kutulariCiz();
     butonlariGuncelle();
   }
@@ -236,6 +246,7 @@
     kayit.altin += altin;
     kayit.yildiz[kayit.seviye] = Math.max(kayit.yildiz[kayit.seviye] || 0, yildiz);
     kayit.seviye += 1;
+    const bolumBitti = kayit.seviye % KELIME_SAYISI === 0;
     kaydet();
 
     kutulariCiz('dogru');
@@ -245,9 +256,10 @@
     el.durum.textContent = 'Doğru! Harika hafıza';
     el.panel.classList.add('pasif');
     el.yildizlar.innerHTML = '★'.repeat(yildiz) + '<span class="bos">' + '★'.repeat(3 - yildiz) + '</span>';
-    el.sonucMetin.innerHTML = '+' + puan + ' puan · +' + altin + ' <span class="para"></span>';
+    el.sonucMetin.innerHTML = (bolumBitti ? '<b>Bölüm ' + (Math.floor((kayit.seviye - 1) / KELIME_SAYISI) + 1) + ' tamam!</b><br>' : '') +
+      '+' + puan + ' puan · +' + altin + ' <span class="para"></span>';
     el.uyg.classList.add('bitti');
-    sesler.dogru();
+    if (bolumBitti) { el.uyg.classList.add('bolumBitti'); sesler.bolum(); } else sesler.dogru();
     ustGuncelle();
     ilerlemeCiz();
     butonlariGuncelle();
@@ -255,20 +267,25 @@
 
   function yanildi() {
     hata += 1;
-    can -= 1;
+    kayit.can -= 1;
+    kaydet();
     sesler.yanlis();
     if (navigator.vibrate) navigator.vibrate(120);
     kutulariCiz('yanlis');
     ustGuncelle();
-    if (can <= 0) {
+    if (kayit.can <= 0) {
       faz = 'kaybetti';
       kartDurum('hatali');
       kartYazi(kelime);
       anlamGoster(true);
       el.durum.textContent = 'Canın bitti, doğrusu bu';
+      // Bölüm baştan başlar
+      kayit.seviye = bolumNo() * KELIME_SAYISI;
+      kayit.can = CAN;
+      kaydet();
       el.panel.classList.add('pasif');
       el.yildizlar.innerHTML = '<span class="bos">★★★</span>';
-      el.sonucMetin.textContent = 'Kelimeye bir daha bak, tekrar dene.';
+      el.sonucMetin.textContent = 'Bölüm ' + (bolumNo() + 1) + ' baştan başlayacak.';
       el.uyg.classList.add('kaybetti');
       butonlariGuncelle();
       return;
@@ -280,7 +297,7 @@
       girilen = girilen.map((h, i) => (sabit[i] ? h : ''));
       kutulariCiz();
       gosterBasla();
-      el.durum.textContent = 'Yanlış! Bir daha bak · ' + can + ' can kaldı';
+      el.durum.textContent = 'Yanlış! Bir daha bak · ' + kayit.can + ' can kaldı';
     }, 900);
   }
 
@@ -317,22 +334,25 @@
     kayit.altin -= GEC_FIYAT;
     bilgi('Geçildi: ' + kelime + ' = ' + anlam);
     kayit.seviye += 1;
+    if (kayit.seviye % KELIME_SAYISI === 0) kayit.can = CAN;
     kaydet();
-    sonrakiBolum();
+    sonraki();
   }
 
-  function sonrakiBolum() {
+  function sonraki() {
     cancelAnimationFrame(kare);
+    heceKapat();
+    if (faz === 'bitti' && kayit.seviye % KELIME_SAYISI === 0) { kayit.can = CAN; kaydet(); }
     if (kayit.seviye >= KELIMELER.length) { tumuBitti(); return; }
-    bolumKur();
+    kelimeKur();
   }
 
   function tumuBitti() {
     faz = 'bekle';
     el.acilis.querySelector('h1').textContent = 'Tebrikler!';
-    el.acilis.querySelector('p').innerHTML = 'Bütün ' + KELIMELER.length + ' kelimeyi bitirdin.<br>Toplam puanın: <b>' + kayit.puan + '</b>';
+    el.acilis.querySelector('p').innerHTML = 'Bütün ' + BOLUMLER.length + ' bölümü bitirdin.<br>Toplam puanın: <b>' + kayit.puan + '</b>';
     el.basla.textContent = 'BAŞTAN OYNA';
-    el.basla.onclick = () => { kayit.seviye = 0; kaydet(); el.acilis.classList.remove('acik'); bolumKur(); };
+    el.basla.onclick = () => { kayit.seviye = 0; kayit.can = CAN; kaydet(); el.acilis.classList.remove('acik'); kelimeKur(); };
     el.acilis.classList.add('acik');
   }
 
@@ -365,6 +385,89 @@
   }
   if (konusma) { konusma.getVoices(); konusma.onvoiceschanged = () => konusma.getVoices(); }
   function sesiKes() { if (konusma) konusma.cancel(); el.dinle.classList.remove('caliyor'); }
+  el.dinle.addEventListener('click', () => { heceSira++; });
+
+  // ---------- Heceleme sayfası ----------
+  const hp = {
+    perde: $('hecePerde'), kelime: $('heceKelime'), anlam: $('heceAnlam'), kartlar: $('heceKartlar'),
+    birles: $('heceBirles'), dinle: $('heceDinle'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'),
+  };
+  let heceSira = 0; // her okuma için numara: eski okuma yarıda kesilince durur
+  const heceler = () => okunus.split('-');
+
+  function heceAc(e) {
+    if (e) e.stopPropagation();
+    sesiKes();
+    hp.kelime.textContent = kelime;
+    hp.anlam.textContent = anlam;
+    hp.kartlar.innerHTML = '';
+    heceler().forEach((h, i) => {
+      if (i) { const a = document.createElement('span'); a.className = 'arti'; a.textContent = '+'; hp.kartlar.appendChild(a); }
+      const b = document.createElement('button');
+      b.className = 'hece';
+      b.innerHTML = '<small>' + (i + 1) + '</small>' + h;
+      b.onclick = () => heceTek(i);
+      hp.kartlar.appendChild(b);
+    });
+    hp.birles.innerHTML = heceler().join(' <i>+</i> ') + ' <b>=</b> <span>' + kelime.toLowerCase() + '</span>';
+    hp.adim.textContent = heceler().length > 1
+      ? 'Kelimede ' + heceler().length + ' hece var. Önce her heceyi ayrı ayrı söyle, sonra hepsini birleştirip tek seferde oku.'
+      : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.';
+    hp.perde.classList.add('acik');
+    setTimeout(() => heceOku(1), 350);
+  }
+
+  function heceKapat() {
+    heceSira++;
+    if (konusma) konusma.cancel();
+    hp.perde.classList.remove('acik');
+  }
+
+  function heceIsaretle(i) {
+    [...hp.kartlar.querySelectorAll('.hece')].forEach((b, j) => {
+      b.classList.toggle('simdi', j === i);
+      b.classList.toggle('okundu', i === 'hepsi' || (typeof i === 'number' && j < i));
+    });
+    hp.birles.classList.toggle('parla', i === 'hepsi');
+  }
+
+  function heceTek(i) {
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+    heceSira++;
+    konusma.cancel();
+    heceIsaretle(i);
+    const u = soyle(heceler()[i], 'tr', 0.8);
+    u.onend = () => heceIsaretle(-1);
+    konusma.speak(u);
+  }
+
+  // Heceleri sırayla Türkçe sesle oku, sonra kelimenin tamamını İngilizce oku
+  function heceOku(hiz) {
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+    const no = ++heceSira;
+    konusma.cancel();
+    const liste = heceler();
+    let i = 0;
+    const sonraki = () => {
+      if (no !== heceSira) return;
+      if (i < liste.length) {
+        heceIsaretle(i);
+        const u = soyle(liste[i], 'tr', 0.8 * hiz);
+        i++;
+        u.onend = u.onerror = () => setTimeout(sonraki, 450 / hiz);
+        konusma.speak(u);
+      } else {
+        heceIsaretle('hepsi');
+        const u = soyle(kelime.toLowerCase(), 'en', 0.8 * hiz);
+        konusma.speak(u);
+      }
+    };
+    sonraki();
+  }
+
+  hp.dinle.onclick = () => heceOku(1);
+  hp.yavas.onclick = () => heceOku(0.7);
+  hp.kapat.onclick = heceKapat;
 
   // ---------- Klavye ----------
   const SIRALAR = ['QWERTYUIOP', 'ASDFGHJKL', '↺ZXCVBNM⌫'];
@@ -393,8 +496,8 @@
     if (e.key === 'Backspace') { e.preventDefault(); harfSil(); }
     else if (e.key === 'Enter') {
       if (faz === 'yaz') kontrolEt();
-      else if (faz === 'bitti') sonrakiBolum();
-      else if (faz === 'kaybetti') bolumKur();
+      else if (faz === 'bitti') sonraki();
+      else if (faz === 'kaybetti') kelimeKur();
     }
     else if (/^[a-zA-Z]$/.test(e.key)) harfYaz(e.key.toUpperCase());
   });
@@ -404,11 +507,12 @@
   el.kontrol.onclick = kontrolEt;
   el.ipucu.onclick = ipucuVer;
   el.gec.onclick = gec;
-  el.sonraki.onclick = sonrakiBolum;
-  el.tekrar.onclick = bolumKur;
+  el.sonraki.onclick = sonraki;
+  el.tekrar.onclick = kelimeKur;
+  el.hecele.onclick = heceAc;
   el.kart.onclick = () => { if (faz === 'goster' && performance.now() - baslangic > 800) yazBasla(); };
   el.ses.onclick = () => { kayit.ses = !kayit.ses; kaydet(); ustGuncelle(); };
-  el.basla.onclick = () => { sesAc(); el.acilis.classList.remove('acik'); sonrakiBolum(); };
+  el.basla.onclick = () => { sesAc(); el.acilis.classList.remove('acik'); sonraki(); };
   el.sifirla.onclick = () => {
     if (!confirm('Bütün ilerleme silinsin mi?')) return;
     kayit = varsayilan(); kaydet(); ustGuncelle(); ilerlemeCiz();
@@ -420,7 +524,7 @@
   tusBoyu();
   ustGuncelle();
   ilerlemeCiz();
-  el.seviye.textContent = 'SEVİYE ' + (Math.min(kayit.seviye, KELIMELER.length - 1) + 1);
-  if (kayit.seviye > 0) el.basla.textContent = 'DEVAM ET · SEVİYE ' + (Math.min(kayit.seviye, KELIMELER.length - 1) + 1);
+  baslikYaz();
+  if (kayit.seviye > 0) el.basla.textContent = 'DEVAM ET · BÖLÜM ' + (bolumNo() + 1);
   else el.sifirla.style.display = 'none';
 })();

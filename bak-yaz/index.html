@@ -41,6 +41,7 @@
     box-shadow: 0 6px 16px rgba(143, 124, 201, .22), inset 0 -3px 0 rgba(143,124,201,.25); min-width: 140px; }
   #seviyeSekme .tac { color: var(--mor); font-size: 15px; letter-spacing: 6px; }
   #seviyeSekme .tac::before, #seviyeSekme .tac::after { content: "—"; color: #c8b8e4; letter-spacing: 0; margin: 0 6px; }
+  #kelimeSira { font-size: 12px; font-weight: 800; color: var(--mor); margin-top: 1px; }
   #seviyeYazi { font-weight: 800; font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
   .kalp { color: #ea6a78; }
 
@@ -60,7 +61,46 @@
   #dinle:active { transform: translateY(2px); box-shadow: 0 1px 0 #b49edb; }
   #dinle.caliyor { animation: nabiz .8s ease-in-out infinite; }
   @keyframes nabiz { 0%, 100% { box-shadow: 0 4px 0 #b49edb, 0 0 0 0 rgba(143,124,201,.45); } 50% { box-shadow: 0 4px 0 #b49edb, 0 0 0 9px rgba(143,124,201,0); } }
-  .bitti #dinle, .kaybetti #dinle { display: block; }
+  #hecele { display: none; position: absolute; left: 10px; bottom: 10px; width: 50px; height: 50px; border: none; border-radius: 50%; padding: 0; cursor: pointer;
+    background: linear-gradient(#ffe0c2, #f9c597); box-shadow: 0 4px 0 #e0a36c; font-size: 23px; line-height: 50px; }
+  #hecele:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0a36c; }
+  .bitti #dinle, .kaybetti #dinle, .bitti #hecele, .kaybetti #hecele { display: block; }
+  .bolumBitti #sonucMetin b { color: var(--mor); font-size: 15px; }
+
+  /* Heceleme sayfası */
+  #hecePerde { position: fixed; inset: 0; z-index: 7; display: none; flex-direction: column; overflow-y: auto;
+    background: linear-gradient(170deg, #fbf5f0 0%, var(--zemin) 45%, var(--zemin2) 100%);
+    padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px); }
+  #hecePerde.acik { display: flex; animation: sayfaGir .3s ease-out; }
+  @keyframes sayfaGir { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+  .heceIc { width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  #heceKapat { align-self: flex-start; border: none; background: #fffbf7; color: var(--yazi); font: inherit; font-weight: 800; font-size: 15px;
+    border-radius: 18px; padding: 9px 16px; box-shadow: 0 4px 14px rgba(160,130,120,.15); cursor: pointer; }
+  .heceBaslik { text-align: center; font-weight: 800; font-size: 13.5px; letter-spacing: .5px; color: var(--soluk); text-transform: uppercase; }
+  .heceKart { background: var(--kart); border: 3px solid var(--kenar); border-radius: 26px; padding: 18px 14px; text-align: center;
+    box-shadow: 0 10px 26px rgba(150,120,170,.18), inset 0 0 0 4px #fff; }
+  #heceKelime { font-size: min(44px, 10vw); font-weight: 900; letter-spacing: 2px; word-break: break-all; }
+  #heceAnlam { margin-top: 4px; font-size: min(24px, 6vw); font-weight: 900; color: #f27a1a; }
+  #heceAdim { font-size: 14.5px; font-weight: 700; color: var(--yazi); line-height: 1.45; text-align: center; padding: 0 6px; }
+  #heceKartlar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  #heceKartlar .arti { font-weight: 900; color: #c7b8e2; font-size: 20px; }
+  .hece { position: relative; border: 2px solid #e8dfe6; background: #fffdfb; border-radius: 18px; padding: 12px 16px 10px; min-width: 64px;
+    font: inherit; font-weight: 900; font-size: 26px; color: var(--yazi); box-shadow: 0 4px 0 #e6dad8; cursor: pointer; transition: transform .15s, background .2s; }
+  .hece small { position: absolute; top: 3px; left: 8px; font-size: 10px; color: #b8b0c8; }
+  .hece.okundu { background: #f1e8fb; border-color: #cdb9ec; color: var(--mor); }
+  .hece.simdi { background: #ffe9d6; border-color: #f2a25a; color: #d4650c; transform: translateY(-5px) scale(1.08); box-shadow: 0 8px 0 #f0c49b; }
+  #heceBirles { text-align: center; font-size: 19px; font-weight: 800; color: var(--soluk); background: rgba(255,251,247,.8); border-radius: 18px; padding: 12px;
+    transition: background .3s, color .3s; }
+  #heceBirles i { font-style: normal; color: #c7b8e2; }
+  #heceBirles b { color: var(--mor); margin: 0 4px; }
+  #heceBirles span { color: var(--yazi); font-weight: 900; }
+  #heceBirles.parla { background: #eaf7e4; color: #4e9a3d; }
+  #heceBirles.parla span { color: #3d8a2c; }
+  .heceDugmeler { display: flex; gap: 10px; }
+  .heceDugmeler .dugme { flex: 1; padding: 14px 8px; font-size: 17px; }
+  #heceDinle { background: linear-gradient(#b8e3a2, #8fcd74); box-shadow: 0 4px 0 #6faa58; }
+  #heceYavas { background: linear-gradient(#b9d2f5, #8fb3ec); box-shadow: 0 4px 0 #6f93cf; }
+  .heceNot { text-align: center; font-size: 12.5px; color: var(--soluk); font-weight: 700; line-height: 1.45; }
   #kart.kapali #kelime { color: #c9bde0; letter-spacing: 10px; }
   #kart.dogru { border-color: #bfe3b2; background: #f6fcf2; }
   #kart.dogru #kelime { color: #4e9a3d; }
@@ -151,7 +191,7 @@
   /* Bilgi balonu ve açılış perdesi */
   #bilgi { position: fixed; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 86%; z-index: 6;
     background: #fff; color: var(--yazi); padding: 10px 16px; border-radius: 16px; font-size: 14.5px; font-weight: 700; text-align: center;
-    box-shadow: 0 8px 24px rgba(120, 90, 140, .22); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+    box-shadow: 0 8px 24px rgba(120, 90, 140, .22); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 9; }
   #bilgi.acik { opacity: 1; transform: translate(-50%, 0); }
   .perde { position: fixed; inset: 0; z-index: 8; background: rgba(250, 244, 240, .82); backdrop-filter: blur(4px);
     display: none; align-items: center; justify-content: center; padding: 24px; }
@@ -191,18 +231,18 @@
 
   <header>
     <div class="hap"><span class="ikon">⭐</span><span id="puan">0</span></div>
-    <div id="seviyeSekme"><div class="tac">♛</div><div id="seviyeYazi">SEVİYE 1</div></div>
+    <div id="seviyeSekme"><div class="tac">♛</div><div id="seviyeYazi">BÖLÜM 1</div><div id="kelimeSira">1 / 8</div></div>
     <div class="hap"><span class="ikon kalp">❤</span><span id="can">5</span></div>
   </header>
 
   <div id="baslik">Kelimeyi iyi bak ve hatırla!</div>
 
-  <div id="kart"><div id="kelime"></div><div id="anlam"></div><div id="okunus"></div><button id="dinle" aria-label="Dinle">🔊</button></div>
+  <div id="kart"><div id="kelime"></div><div id="anlam"></div><div id="okunus"></div><button id="hecele" aria-label="Hece hece öğren">📖</button><button id="dinle" aria-label="Dinle">🔊</button></div>
 
   <div id="sayac">
     <svg id="halka" viewBox="0 0 50 50"><defs><linearGradient id="halkaRenk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6a3e6"/><stop offset="1" stop-color="#8fb3ec"/></linearGradient></defs>
       <circle class="iz" cx="25" cy="25" r="20"/><circle class="dolgu" cx="25" cy="25" r="20"/></svg>
-    <div id="sure">6<small>sn</small></div>
+    <div id="sure">3<small>sn</small></div>
   </div>
   <div id="durumYazi">Süre dolunca kelime kapanacak</div>
   <div id="ilerleme"></div>
@@ -231,12 +271,29 @@
   </div>
 </div>
 
+<div id="hecePerde">
+  <div class="heceIc">
+    <button id="heceKapat">← Oyuna dön</button>
+    <div class="heceBaslik">Hece hece öğren</div>
+    <div class="heceKart"><div id="heceKelime"></div><div id="heceAnlam"></div></div>
+    <div id="heceAdim"></div>
+    <div id="heceKartlar"></div>
+    <div id="heceBirles"></div>
+    <div class="heceDugmeler">
+      <button class="dugme" id="heceDinle">▶ Hece hece dinle</button>
+      <button class="dugme" id="heceYavas">🐢 Yavaş</button>
+    </div>
+    <div class="heceNot">Heceler Türkçe harflerle, okunduğu gibi yazıldı. Bir heceye dokunursan sadece onu dinlersin.<br>
+      En sonda kelimenin İngilizce okunuşu tek parça olarak çalar.</div>
+  </div>
+</div>
+
 <div id="bilgi"></div>
 
 <div class="perde acik" id="acilis">
   <div class="pencere">
     <h1>Bak &amp; Yaz</h1>
-    <p>İngilizce kelimeye <b>6 saniye</b> iyi bak.<br>Kart kapanınca kelimeyi harfi harfine yaz.<br>Tek harf hatası bile can götürür!</p>
+    <p>İngilizce kelimeye <b>3 saniye</b> iyi bak.<br>Kart kapanınca kelimeyi harfi harfine yaz.<br>Her bölümde 8 kelime ve 5 can var.<br>Tek harf hatası bile can götürür!</p>
     <button class="dugme" id="basla">BAŞLA</button>
     <button id="sifirla">Baştan başla</button>
   </div>
