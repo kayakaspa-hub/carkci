@@ -390,10 +390,14 @@
   // ---------- Heceleme sayfası ----------
   const hp = {
     perde: $('hecePerde'), kelime: $('heceKelime'), anlam: $('heceAnlam'), kartlar: $('heceKartlar'),
-    birles: $('heceBirles'), dinle: $('heceDinle'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'),
+    birles: $('heceBirles'), aciklama: $('heceAciklama'), dinle: $('heceDinle'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'),
   };
   let heceSira = 0; // her okuma için numara: eski okuma yarıda kesilince durur
   const heceler = () => okunus.split('-');
+  const HECE_VERI = window.HECELER || {};
+  const kacis = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // İngilizce heceyi işaretli yazar: birlikte tek ses veren harfler mor, okunmayanlar üstü çizili
+  const isaretli = (parcalar) => parcalar.map(([m, t]) => t === 'g' ? '<span class="hg">' + m + '</span>' : t === 's' ? '<span class="hs">' + m + '</span>' : m).join('');
 
   function heceAc(e) {
     if (e) e.stopPropagation();
@@ -405,11 +409,17 @@
       if (i) { const a = document.createElement('span'); a.className = 'arti'; a.textContent = '+'; hp.kartlar.appendChild(a); }
       const b = document.createElement('button');
       b.className = 'hece';
-      b.innerHTML = '<small>' + (i + 1) + '</small>' + h;
+      const veri = HECE_VERI[kelime] && HECE_VERI[kelime][i];
+      b.innerHTML = '<small>' + (i + 1) + '</small>' + (veri ? '<span class="en">' + isaretli(veri[0]) + '</span>' : '') + h;
       b.onclick = () => heceTek(i);
       hp.kartlar.appendChild(b);
     });
     hp.birles.innerHTML = heceler().join(' <i>+</i> ') + ' <b>=</b> <span>' + kelime.toLowerCase() + '</span>';
+    hp.aciklama.innerHTML = (HECE_VERI[kelime] || []).map(([parca, tr, notlar], i) =>
+      '<div class="acSatir"><div class="acNo">' + (i + 1) + '</div><div class="acIc">' +
+      '<div class="acBas">' + isaretli(parca) + '<span class="ok">→</span><span class="tr">' + tr + '</span></div>' +
+      '<ul>' + notlar.map((n) => '<li>' + kacis(n) + '</li>').join('') + '</ul></div></div>').join('');
+    hp.aciklama.parentElement.style.display = HECE_VERI[kelime] ? '' : 'none';
     hp.adim.textContent = heceler().length > 1
       ? 'Kelimede ' + heceler().length + ' hece var. Önce her heceyi ayrı ayrı söyle, sonra hepsini birleştirip tek seferde oku.'
       : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.';
@@ -429,6 +439,7 @@
       b.classList.toggle('okundu', i === 'hepsi' || (typeof i === 'number' && j < i));
     });
     hp.birles.classList.toggle('parla', i === 'hepsi');
+    [...hp.aciklama.children].forEach((r, j) => r.classList.toggle('simdi', j === i));
   }
 
   function heceTek(i) {

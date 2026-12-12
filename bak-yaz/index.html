@@ -100,6 +100,24 @@
   .heceDugmeler .dugme { flex: 1; padding: 14px 8px; font-size: 17px; }
   #heceDinle { background: linear-gradient(#b8e3a2, #8fcd74); box-shadow: 0 4px 0 #6faa58; }
   #heceYavas { background: linear-gradient(#b9d2f5, #8fb3ec); box-shadow: 0 4px 0 #6f93cf; }
+  .hece .en { display: block; font-size: 13px; font-weight: 800; color: #9c94b2; letter-spacing: 1px; margin-bottom: 1px; }
+  .hece.simdi .en, .hece.okundu .en { color: inherit; opacity: .75; }
+  .hg { color: #7a5cc8; background: #ece3fa; border-radius: 5px; padding: 0 2px; }
+  .hs { color: #b9b2c6; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .heceBolum { background: rgba(255,251,247,.85); border-radius: 22px; padding: 14px 14px 6px; box-shadow: inset 0 0 0 1px #f0e6ee; }
+  .heceBolumBaslik { font-weight: 900; font-size: 16px; text-align: center; }
+  .heceAnahtar { text-align: center; font-size: 12.5px; color: var(--soluk); font-weight: 700; margin: 6px 0 8px; }
+  .acSatir { display: flex; gap: 10px; padding: 10px 6px; border-top: 1px dashed #eadfea; transition: background .2s; border-radius: 12px; }
+  .acSatir:first-child { border-top: none; }
+  .acSatir.simdi { background: #fff1e4; }
+  .acNo { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #efe7f8; color: var(--mor); font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .acIc { flex: 1; min-width: 0; }
+  .acBas { font-weight: 900; font-size: 18px; letter-spacing: 1px; }
+  .acBas .ok { color: #c7b8e2; margin: 0 6px; letter-spacing: 0; }
+  .acBas .tr { color: #f27a1a; letter-spacing: 0; }
+  .acIc ul { margin: 4px 0 0; padding-left: 18px; }
+  .acIc li { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--yazi); }
   .heceNot { text-align: center; font-size: 12.5px; color: var(--soluk); font-weight: 700; line-height: 1.45; }
   #kart.kapali #kelime { color: #c9bde0; letter-spacing: 10px; }
   #kart.dogru { border-color: #bfe3b2; background: #f6fcf2; }
@@ -283,6 +301,11 @@
       <button class="dugme" id="heceDinle">▶ Hece hece dinle</button>
       <button class="dugme" id="heceYavas">🐢 Yavaş</button>
     </div>
+    <div class="heceBolum">
+      <div class="heceBolumBaslik">Hangi harf hangi sesi veriyor?</div>
+      <div class="heceAnahtar"><span class="hg">AB</span> birlikte tek ses &nbsp; <span class="hs">E</span> okunmaz</div>
+      <div id="heceAciklama"></div>
+    </div>
     <div class="heceNot">Heceler Türkçe harflerle, okunduğu gibi yazıldı. Bir heceye dokunursan sadece onu dinlersin.<br>
       En sonda kelimenin İngilizce okunuşu tek parça olarak çalar.</div>
   </div>
@@ -300,6 +323,7 @@
 </div>
 
 <script src="js/kelimeler.js"></script>
+<script src="js/heceler.js"></script>
 <script src="js/oyun.js"></script>
 </body>
 </html>

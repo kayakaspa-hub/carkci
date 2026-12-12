@@ -1,0 +1,34 @@
+# Kurala uymayan heceler için elle yazılmış açıklamalar.
+# Biçim: KELIME#hece_no|işaretli_hece|not1 || not2
+#   hece_no 1'den başlar. işaretli_hece boş bırakılırsa otomatik işaretlenir.
+#   İşaret: [AB] birlikte tek ses veren harfler, (A) okunmayan harf.
+KNOWLEDGE#1|(K)N[OW]|KN ile başlayınca K okunmaz, sadece "n" duyulur. || OW burada "a" gibi okunur; bu kelimeye özel bir okunuştur.
+KNOWLEDGEABLE#1|(K)N[OW]|KN ile başlayınca K okunmaz, sadece "n" duyulur. || OW burada "a" gibi okunur (KNOWLEDGE'daki gibi).
+ACKNOWLEDGE#2|(K)N[OW]|K okunmaz; KN içinde sadece "n" duyulur. || OW burada "a" gibi okunur (KNOWLEDGE'daki gibi).
+CHOCOLATE#1|[CH]OC(O)|CH birlikte "ç" okunur. || İlk O "a" gibi okunur; ikinci O hızlı söylenince hiç duyulmaz.
+EXAGGERATE#1||E burada "i" gibi okunur. || X burada "gz" sesi verir: "g" bu hecede, "z" sonraki hecede duyulur.
+EXAGGERATE#2|A(G)|X'in "z" sesi bu heceye geçer. || A burada "e" gibi okunur. || Çift G'nin ilki okunmaz.
+EXAGGERATE#3|GE|G, E harfinden önce burada "c" okunur. || E vurgusuz hecede zayıf bir "ı" gibi okunur.
+EXHIBITION#1||X'in "k" sesi bu hecede duyulur.
+EXHIBITION#2|(H)I|H okunmaz. || X'in "s" sesi bu heceye geçer: "sı".
+EXTINGUISH#2||X'in "s" sesi bu heceye geçer. || NG birlikte genizden "ng" okunur.
+EXTRAORDINARY#2|TR[AO]R|X'in "s" sesi bu heceye geçer. || AO birlikte "o" okunur; sanki A hiç yokmuş gibi.
+SPECIFICALLY#3|FIC(AL)|FIC "fik" okunur. || AL burada neredeyse hiç duyulmaz.
+UNCOMFORTABLE#2|COMF(OR)|Hızlı söylenince COMFOR "kamf" olur: O "a" gibi okunur, ikinci O ile R neredeyse duyulmaz.
+ENCYCLOPEDIA#6||A burada "ya" gibi duyulur: önceki I ile A arasına kısa bir "y" sesi girer.
+ONOMATOPOEIA#6|[IA]|IA birlikte "ya" okunur: I ile A arasına kısa bir "y" sesi girer.
+INTERESTING#2|T(E)RES|Hızlı söylenince TERES "trıs" olur: ilk E hiç duyulmaz, ikinci E zayıf bir "ı" gibi okunur.
+LANGUAGE#1|LA[N]|A burada "e" gibi okunur. || N, sonraki G ile birlikte genizden "ng" gibi duyulur.
+LANGUAGE#2|G[UA]G(E)|U kısa bir "u", A zayıf bir "ı" gibi duyulur. || İkinci G, E'den önce "c" okunur; sondaki E okunmaz.
+JOURNEY#1|J[OUR]|J, İngilizcede "c" okunur. || OUR birlikte "ör" gibi okunur.
+SQUIRREL#1|S[QU][IR]|QU birlikte "ku" gibi okunur. || IR birlikte "ör" gibi okunur.
+FRIEND#1|FR(I)END|IE burada "e" okunur; I hiç duyulmaz.
+NEIGHBOURHOOD#2|B[OUR]|OUR burada zayıf bir "ır" gibi okunur.
+TREASURE#2|SUR(E)|S burada "j" gibi okunur. || URE vurgusuz hecede zayıf "ır" gibi okunur; sondaki E okunmaz.
+BEAUTIFUL#1|B[EAU]|EAU üç harf birlikte "yu" okunur.
+LIEUTENANT#1|L[IEU]|IEU üç harf birlikte "u" okunur.
+QUESTIONNAIRE#2|[TIO]N|ST'den sonra T "ç" sesi verir: TIO birlikte "çı" okunur.
+QUESTIONNAIRE#3|N[AIR](E)|AIR birlikte "er" okunur; sondaki E okunmaz.
+QUESTIONABLE#2|[TIO]|ST'den sonra T "ç" sesi verir: TIO birlikte "çı" okunur.
+HANDKERCHIEF#1|HAN(D)|A burada "e" gibi okunur. || D okunmaz.
+HANDKERCHIEF#3|[CH][IE]F|CH birlikte "ç" okunur. || IE birlikte "i" okunur.
