@@ -1,0 +1,9 @@
+# Oyunda olmayan, yalnızca ders sayfasını denemek için kelimeler.
+# Açmak için: .../bak-yaz/?ders=CAT   Biçim: KELIME|anlamı|İngilizce heceler (| yerine + ile)
+CAT|kedi|CAT
+DOG|köpek|DOG
+SHIP|gemi|SHIP
+PHONE|telefon|PHONE
+TEACH|öğretmek|TEACH
+NIGHT|gece|NIGHT
+BOOK|kitap|BOOK

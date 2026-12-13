@@ -434,6 +434,9 @@
       : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.';
     hp.ders.hidden = false;
     dn.kutu.hidden = true;
+    harfKur();
+    tumKur();
+    modSec('hece');
     hp.perde.classList.add('acik');
     hp.perde.scrollTop = 0;
     setTimeout(() => heceOku(1), 350);
@@ -441,6 +444,7 @@
 
   function heceKapat() {
     heceSira++;
+    birlestirNo++;
     if (konusma) konusma.cancel();
     mikrofonDur();
     hp.perde.classList.remove('acik');
@@ -509,6 +513,123 @@
   hp.tum.onclick = () => { heceIsaretle('hepsi'); kelimeSoyle(0.9); };
   hp.kapat.onclick = heceKapat;
   hp.denemeAc.onclick = denemeBasla;
+
+  // ---------- Öğrenme modları: harf harf · hece hece · bütün kelime ----------
+  const md = {
+    butonlar: [...document.querySelectorAll('.modlar .mod')],
+    bol: { harf: $('bolHarf'), hece: $('bolHece'), tum: $('bolTum') },
+    harfAdim: $('harfAdim'), harfKartlar: $('harfKartlar'), harfDetay: $('harfDetay'), harfBirles: $('harfBirles'),
+    harfIleri: $('harfIleri'), harfBirlestir: $('harfBirlestir'),
+    tumHeceler: $('tumHeceler'), tumIpa: $('tumIpa'), tumTr: $('tumTr'), tumNormal: $('tumNormal'), tumYavas: $('tumYavas'),
+  };
+  // Harflerin alfabedeki adları (kelimedeki sesleriyle karıştırılmasın diye gösterilir)
+  const HARF_ADI = { A: 'ey', B: 'bi', C: 'si', D: 'di', E: 'i', F: 'ef', G: 'ci', H: 'eyç', I: 'ay', J: 'cey', K: 'key', L: 'el', M: 'em',
+    N: 'en', O: 'ou', P: 'pi', Q: 'kyu', R: 'ar', S: 'es', T: 'ti', U: 'yu', V: 'vi', W: 'dabılyu', X: 'eks', Y: 'uay', Z: 'zi' };
+  let harfIdx = -1, birlestirNo = 0;
+
+  function modSec(mod) {
+    heceSira++; birlestirNo++;
+    if (konusma) konusma.cancel();
+    md.butonlar.forEach((b) => b.classList.toggle('aktif', b.dataset.mod === mod));
+    Object.entries(md.bol).forEach(([k, e]) => { e.hidden = k !== mod; });
+    heceIsaretle(-1);
+  }
+  md.butonlar.forEach((b) => { b.onclick = () => modSec(b.dataset.mod); });
+
+  function harfKur() {
+    const v = veri();
+    const hf = v ? v.hf : [];
+    harfIdx = -1; birlestirNo++;
+    md.harfAdim.textContent = '1) Kelimeyi tanı. 2) Harflere sırayla dokun ya da "Sıradaki harf" ile ilerle; her harfin bu kelimedeki sesini oku. 3) Sonra "Birleştir" ile sesleri birleştir.';
+    md.harfKartlar.className = '';
+    md.harfKartlar.innerHTML = '';
+    hf.forEach(([g, ipa, , vurgu], i) => {
+      const b = document.createElement('button');
+      b.className = 'harf' + (!ipa ? ' sessiz' : g.length > 1 ? ' grup' : '') + (vurgu ? ' vurgu' : '');
+      b.innerHTML = '<span class="hb">' + g + '</span><span class="hi">' + (ipa || 'okunmaz') + '</span>';
+      b.onclick = () => harfSec(i);
+      md.harfKartlar.appendChild(b);
+    });
+    md.harfDetay.innerHTML = '<div class="dt">Bir harfe dokun ya da "Sıradaki harf" ile başla.</div>' +
+      '<div class="dn">Mor kartlar: birlikte tek ses veren harfler · Üstü çizili: okunmayan harf · Turuncu nokta: vurgulu ses</div>';
+    const sesli = hf.filter((x) => x[1]);
+    md.harfBirles.className = '';
+    md.harfBirles.innerHTML = '<div class="ipaz">' + sesli.map((x) => '<span class="nw">' + x[1] + '</span>').join(' <i>+</i> ') + ' <i>→</i> ' + kelime + '</div>' +
+      '<div class="insa"><span>' + kelime + '</span></div>';
+  }
+
+  function harfSec(i) {
+    const v = veri();
+    if (!v || i < 0 || i >= v.hf.length) return;
+    birlestirNo++;
+    md.harfKartlar.classList.remove('yakin');
+    const kartlar = [...md.harfKartlar.children];
+    kartlar.forEach((k, j) => { k.classList.remove('birlesti'); if (k.classList.contains('simdi') && j !== i) k.classList.add('ogrenildi'); k.classList.toggle('simdi', j === i); });
+    harfIdx = i;
+    const [g, ipa, acik, vurgu] = v.hf[i];
+    let html = '<div class="db">' + g + '<span class="ok">→</span><span class="ip">' + (ipa || '∅') + '</span></div>';
+    if (!ipa) {
+      html += '<div class="dt">' + g + (g.length > 1 ? ' harfleri' : ' harfi') + ' bu kelimede yazılır ama okunmaz.</div>';
+    } else {
+      html += '<div class="dt">Yaklaşık: ' + kacis(acik) + '</div>';
+      if (g.length > 1) html += '<div class="dn">' + g.split('').join(' + ') + ' burada birlikte tek ses birimi olarak okunur.</div>';
+      else if (HARF_ADI[g]) html += '<div class="dn">Dikkat: ' + g + ' harfinin adı "' + HARF_ADI[g] + '", ama bu kelimedeki sesi ' + ipa + '.</div>';
+      if (vurgu) html += '<div class="dn">Bu ses vurgulu hecede; biraz daha güçlü söylenir.</div>';
+    }
+    html += '<div class="dn">Türkçe karşılıklar yaklaşıktır.</div>';
+    md.harfDetay.innerHTML = html;
+    sesler.tus();
+  }
+
+  function harfBirlestir() {
+    const v = veri();
+    if (!v) return;
+    const no = ++birlestirNo;
+    heceSira++;
+    if (konusma) konusma.cancel();
+    const kartlar = [...md.harfKartlar.children];
+    kartlar.forEach((k) => k.classList.remove('simdi', 'birlesti'));
+    md.harfKartlar.classList.remove('yakin');
+    md.harfBirles.classList.remove('parla');
+    const insa = md.harfBirles.querySelector('.insa');
+    const parcalar = v.hf.map((x) => x[0]);
+    md.harfDetay.innerHTML = '<div class="dt">Sesleri sırayla birleştiriyoruz…</div>';
+    let k = 0;
+    const adim = () => {
+      if (no !== birlestirNo) return;
+      if (k < parcalar.length) {
+        kartlar[k].classList.add('birlesti', 'ogrenildi');
+        const yapilan = parcalar.slice(0, k + 1).join(''), kalan = parcalar.slice(k + 1).join('');
+        insa.innerHTML = kacis(yapilan) + '<span>' + kacis(kalan) + '</span>';
+        md.harfDetay.innerHTML = '<div class="db">' + (k ? kacis(parcalar.slice(0, k).join('')) + ' + ' : '') + parcalar[k] + '<span class="ok">→</span>' + kacis(yapilan) + '</div>';
+        k++;
+        setTimeout(adim, 650);
+      } else {
+        md.harfKartlar.classList.add('yakin');
+        md.harfBirles.classList.add('parla');
+        insa.textContent = kelime + ' = ' + anlam;
+        md.harfDetay.innerHTML = '<div class="dt">Şimdi kelimenin tamamını dinle: önce yavaş, sonra normal hızda.</div>';
+        setTimeout(() => {
+          if (no !== birlestirNo) return;
+          kelimeSoyle(0.6, () => setTimeout(() => { if (no === birlestirNo) kelimeSoyle(0.95); }, 600));
+        }, 500);
+      }
+    };
+    adim();
+  }
+
+  md.harfIleri.onclick = () => harfSec(harfIdx + 1 < (veri() ? veri().hf.length : 0) ? harfIdx + 1 : 0);
+  md.harfBirlestir.onclick = harfBirlestir;
+
+  function tumKur() {
+    const v = veri();
+    const en = enHeceler();
+    md.tumHeceler.innerHTML = en.map((h, i) => '<span class="' + (v && v.vurgu === i && en.length > 1 ? 'v' : '') + '">' + h + '</span>').join('<span class="nokta">·</span>');
+    md.tumIpa.textContent = v ? v.ipa : '';
+    md.tumTr.innerHTML = 'Yaklaşık okunuş: <b>' + kacis(okunus) + '</b><br>Anlamı: <b>' + kacis(anlam) + '</b>';
+  }
+  md.tumNormal.onclick = () => kelimeSoyle(0.95);
+  md.tumYavas.onclick = () => kelimeSoyle(0.6);
 
   // ---------- Kendini dene ----------
   const dn = {
@@ -772,4 +893,18 @@
   baslikYaz();
   if (kayit.seviye > 0) el.basla.textContent = 'DEVAM ET · BÖLÜM ' + (bolumNo() + 1);
   else el.sifirla.style.display = 'none';
+
+  // ---------- Ders deneme bağlantısı: ?ders=CAT ----------
+  // Oyuna dokunmadan herhangi bir kelimenin ders sayfasını açar (deneme kelimeleri ve oyundaki kelimeler).
+  const dersParam = (new URLSearchParams(location.search).get('ders') || '').toUpperCase();
+  if (dersParam && HECE_VERI[dersParam]) {
+    const v = HECE_VERI[dersParam];
+    const oyundaki = KELIMELER.find((x) => x[0] === dersParam);
+    kelime = dersParam;
+    anlam = oyundaki ? oyundaki[1] : (v.anlam || '');
+    okunus = oyundaki ? oyundaki[2] : v.h.map((x) => x[1]).join('-');
+    el.acilis.classList.remove('acik');
+    heceAc();
+    hp.kapat.onclick = () => { heceKapat(); el.acilis.classList.add('acik'); };
+  }
 })();

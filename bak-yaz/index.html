@@ -175,6 +175,55 @@
   #denemeAtla { background: linear-gradient(#d9d2e3, #c4bad3); box-shadow: 0 4px 0 #a99dbb; }
   #denemeIleri { background: linear-gradient(#b8e3a2, #8fcd74); box-shadow: 0 4px 0 #6faa58; }
   .skor { font-size: 48px; font-weight: 900; color: var(--mor); }
+  .modlar { display: flex; gap: 6px; background: rgba(255,251,247,.85); border-radius: 18px; padding: 5px; box-shadow: inset 0 0 0 1px #f0e6ee; }
+  .mod { flex: 1; border: none; background: none; border-radius: 14px; padding: 10px 4px; font: inherit; font-weight: 800; font-size: 14px;
+    color: var(--soluk); cursor: pointer; }
+  .mod.aktif { background: linear-gradient(#e8def3, #d9cbef); color: #5e4aa6; box-shadow: 0 3px 0 #c3b1e3; }
+  .bolum { display: flex; flex-direction: column; gap: 14px; }
+  .modAdim { font-size: 14.5px; font-weight: 700; color: var(--yazi); line-height: 1.45; text-align: center; padding: 0 6px; }
+  .modNot { text-align: center; font-size: 12.5px; color: var(--soluk); font-weight: 700; line-height: 1.45; }
+  #harfKartlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; transition: gap .5s ease; }
+  .harf { position: relative; min-width: 62px; border: 2px solid #e8dfe6; background: #fffdfb; border-radius: 16px; padding: 10px 8px 8px;
+    font: inherit; color: var(--yazi); box-shadow: 0 4px 0 #e6dad8; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    transition: transform .2s, background .2s, border-color .2s, margin .5s ease, border-radius .5s ease; }
+  .harf .hb { font-size: 28px; font-weight: 900; letter-spacing: 1px; line-height: 1.1; }
+  .harf .hi { font-size: 14px; font-weight: 700; color: var(--mor); margin-top: 3px; font-family: "Noto Sans", "Segoe UI", Roboto, sans-serif; }
+  .harf.grup { background: #f5effc; border-color: #d7c6f0; }
+  .harf.grup .hb { color: #7a5cc8; }
+  .harf.sessiz { background: #f4f2f6; border-style: dashed; box-shadow: none; }
+  .harf.sessiz .hb { color: #b9b2c6; text-decoration: line-through; text-decoration-thickness: 3px; }
+  .harf.sessiz .hi { color: #b9b2c6; font-size: 11px; }
+  .harf.vurgu::after { content: ""; position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #f27a1a; }
+  .harf.ogrenildi { background: #eef8ea; border-color: #bfe3b2; box-shadow: 0 4px 0 #bfe3b2; }
+  .harf.simdi { background: #ffe9d6; border-color: #f2a25a; transform: translateY(-5px) scale(1.06); box-shadow: 0 8px 0 #f0c49b; }
+  #harfKartlar.yakin { gap: 0; }
+  #harfKartlar.yakin .harf { border-radius: 6px; margin: 0 -1px; }
+  #harfKartlar.yakin .harf.birlesti { background: #eaf7e4; border-color: #a9d89a; box-shadow: 0 4px 0 #a9d89a; }
+  #harfDetay { background: rgba(255,251,247,.9); border-radius: 18px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #f0e6ee; text-align: center; min-height: 64px; }
+  #harfDetay .db { font-size: 22px; font-weight: 900; }
+  #harfDetay .db .ok { color: #c7b8e2; margin: 0 8px; }
+  #harfDetay .db .ip { color: var(--mor); font-family: "Noto Sans", "Segoe UI", Roboto, sans-serif; }
+  #harfDetay .dt { font-size: 15px; font-weight: 700; color: var(--yazi); margin-top: 4px; line-height: 1.4; }
+  #harfDetay .dn { font-size: 12.5px; font-weight: 700; color: var(--soluk); margin-top: 4px; }
+  #harfBirles { text-align: center; background: rgba(255,251,247,.8); border-radius: 18px; padding: 12px; font-weight: 800; color: var(--soluk); }
+  #harfBirles .ipaz { font-size: 15px; font-family: "Noto Sans", "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+  #harfBirles .ipaz .nw { white-space: nowrap; }
+  #harfBirles .ipaz i { font-style: normal; color: #c7b8e2; margin: 0 2px; }
+  #harfBirles .insa { font-size: 24px; font-weight: 900; color: var(--yazi); letter-spacing: 3px; margin-top: 6px; min-height: 30px; }
+  #harfBirles .insa span { color: #c9bde0; }
+  #harfBirles.parla { background: #eaf7e4; }
+  #harfBirles.parla .insa { color: #3d8a2c; }
+  #harfIleri { background: linear-gradient(#ffc98a, #f2a54a); box-shadow: 0 4px 0 #c97f2a; }
+  #harfBirlestir { background: linear-gradient(#b8e3a2, #8fcd74); box-shadow: 0 4px 0 #6faa58; }
+  .tumKart { background: var(--kart); border: 3px solid var(--kenar); border-radius: 26px; padding: 18px 12px; text-align: center; }
+  #tumHeceler { font-size: min(34px, 8.5vw); font-weight: 900; letter-spacing: 1px; word-break: break-word; }
+  #tumHeceler .nokta { color: #c7b8e2; margin: 0 2px; }
+  #tumHeceler .v { color: #f27a1a; }
+  #tumIpa { margin-top: 8px; font-size: 20px; font-weight: 700; color: var(--mor); font-family: "Noto Sans", "Segoe UI", Roboto, sans-serif; }
+  #tumTr { margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--soluk); }
+  #tumTr b { color: var(--yazi); }
+  #tumNormal { background: linear-gradient(#dcc2f0, #c3a4e2); box-shadow: 0 4px 0 #a888cb; }
+  #tumYavas { background: linear-gradient(#b9d2f5, #8fb3ec); box-shadow: 0 4px 0 #6f93cf; }
   .heceNot { text-align: center; font-size: 12.5px; color: var(--soluk); font-weight: 700; line-height: 1.45; }
   #kart.kapali #kelime { color: #c9bde0; letter-spacing: 10px; }
   #kart.dogru { border-color: #bfe3b2; background: #f6fcf2; }
@@ -349,9 +398,41 @@
 <div id="hecePerde">
   <div class="heceIc">
     <button id="heceKapat">← Oyuna dön</button>
-    <div class="heceBaslik">Hece hece öğren</div>
+    <div class="heceBaslik">Kelimeyi öğren</div>
     <div class="heceKart"><div id="heceKelime"></div><div id="heceAnlam"></div>
       <div id="heceIpa"></div><div id="heceVurgu"></div></div>
+    <div class="modlar" role="tablist">
+      <button class="mod" data-mod="harf">🔤 Harf harf</button>
+      <button class="mod" data-mod="hece">🧩 Hece hece</button>
+      <button class="mod" data-mod="tum">🔊 Bütün kelime</button>
+    </div>
+
+    <div class="bolum" id="bolHarf" hidden>
+      <div class="modAdim" id="harfAdim"></div>
+      <div id="harfKartlar"></div>
+      <div id="harfDetay"></div>
+      <div id="harfBirles"></div>
+      <div class="heceDugmeler">
+        <button class="dugme" id="harfIleri">👉 Sıradaki harf</button>
+        <button class="dugme" id="harfBirlestir">🔗 Birleştir</button>
+      </div>
+      <div class="modNot">Harf harf modu yazılıdır; harflerin tek başına sesi çalınmaz. Seslendirme hece hece ve bütün kelime modlarındadır.</div>
+    </div>
+
+    <div class="bolum" id="bolTum" hidden>
+      <div class="modAdim">Kelimeyi bir bütün olarak dinle. Vurgulu hece turuncu yazılı; onu biraz daha güçlü söyle.</div>
+      <div class="tumKart">
+        <div id="tumHeceler"></div>
+        <div id="tumIpa"></div>
+        <div id="tumTr"></div>
+      </div>
+      <div class="heceDugmeler">
+        <button class="dugme" id="tumNormal">🔊 Normal hız</button>
+        <button class="dugme" id="tumYavas">🐢 Yavaş</button>
+      </div>
+    </div>
+
+    <div class="bolum" id="bolHece">
     <div id="heceAdim"></div>
     <div id="heceKartlar"></div>
     <div id="heceBirles"></div>
@@ -364,6 +445,7 @@
       <div class="heceBolumBaslik">Harfler nasıl okunuyor?</div>
       <div class="heceAnahtar"><span class="hg">AB</span> birlikte tek ses &nbsp; <span class="hs">E</span> okunmaz</div>
       <div id="heceAciklama"></div>
+    </div>
     </div>
     <button class="dugme" id="denemeAc">✍️ Kendini dene</button>
     <div class="heceNot">Türkçe okunuşlar yaklaşıktır; İngilizce sesleri birebir karşılamaz. Doğru ses için IPA'ya ve İngilizce seslendirmeye güven.<br>

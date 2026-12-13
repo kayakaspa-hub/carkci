@@ -231,9 +231,19 @@ bloklar = re.findall(r'  \[\n(.*?)\n  \],', js, re.S)
 bolumler = [re.findall(r'\["([A-Z]+)", "([^"]*)", "([^"]*)"\]', b) for b in bloklar]
 assert len(bolumler) == 30 and all(len(b) == 8 for b in bolumler)
 
+import harf
+
+# Deneme kelimeleri (oyunda yok; ?ders=KELIME ile açılır)
+deneme = []
+for satir in open(os.path.join(KOK, 'tools/deneme.txt'), encoding='utf-8').read().split('\n'):
+    if satir.strip() and not satir.startswith('#'):
+        w, a, sp = satir.split('|')
+        heceler[w] = sp.split('+')
+        deneme.append((w, a, ''))
+
 cikti = {}
 yeni_okunus = {}
-for kelime, anlam, _ in kelimeler:
+for kelime, anlam, _ in kelimeler + deneme:
     en_list = heceler[kelime]
     sz = sozluk.analiz(kelime)
     tr_list = sz['tr']
@@ -253,14 +263,20 @@ for kelime, anlam, _ in kelimeler:
             notlar = ['Vurgu bu hecede: daha güçlü ve biraz uzun söylenir.'] + notlar
         zorluk += sum(1 for _, t in parca if t == 'g') + 2 * sum(1 for _, t in parca if t == 's')
         satirlar.append([parca, tr, sz['ipa'][n], notlar])
+    hf = harf.birimler(kelime, sozluk.telaffuz(kelime)[0])
+    assert hf, kelime
     cikti[kelime] = {'ipa': '/' + '.'.join(sz['ipa']) + '/', 'vurgu': sz['vurgu'], 'kaynak': sz['kaynak'],
-                     'zorluk': zorluk, 'h': satirlar}
+                     'zorluk': zorluk, 'h': satirlar, 'hf': hf}
+    if (kelime, anlam, '') in deneme:
+        cikti[kelime]['anlam'] = anlam
     yeni_okunus[kelime] = '-'.join(tr_list)
 
 with open(os.path.join(KOK, 'js/heceler.js'), 'w', encoding='utf-8') as f:
     f.write('// tools/hece-uret.py tarafından üretildi; elle düzenleme için tools/hece-elle.txt kullan.\n')
     f.write('// Telaffuz kaynağı: CMU Pronouncing Dictionary (sözlükte olmayanlar için Cambridge Dictionary).\n')
-    f.write('// Her kelime: { ipa, vurgu (hece no, 0dan), kaynak, zorluk, h: [[parçalar, Türkçe yaklaşık, IPA, notlar], ...] }\n')
+    f.write('// Her kelime: { ipa, vurgu (hece no, 0dan), kaynak, zorluk, h: [[parçalar, Türkçe yaklaşık, IPA, notlar], ...],\n')
+    f.write('//   hf: [[harf(ler), IPA, Türkçe yaklaşık açıklama, vurgulu 0/1], ...] (harf harf modu; okunmayanlarda IPA boş),\n')
+    f.write('//   anlam: yalnızca oyunda olmayan deneme kelimelerinde }\n')
     f.write('// Parça tipi: n normal, g birlikte tek ses, s okunmaz\n')
     f.write('window.HECELER = ' + json.dumps(cikti, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
