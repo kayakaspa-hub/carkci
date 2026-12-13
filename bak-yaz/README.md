@@ -24,7 +24,7 @@ Oyna: https://kayakaspa-hub.github.io/carkci/bak-yaz/
     - Kelime, Türkçe anlamı, IPA gösterimi ve vurgulu hece.
     - Hece kartları: üstte İngilizce harfler, ortada Türkçe yaklaşık okunuş, altta hecenin IPA'sı. Vurgulu hecede "VURGU" etiketi var. Karta dokununca yalnız o hece okunur.
     - "Hece hece": heceler sırayla parlayıp okunur, kartlar birleşir, sonra kelime İngilizce çalar. "Bütün kelime": yalnız İngilizce kelime. "Yavaş": daha yavaş okur, sonunda kelimeyi bir de normal hızda çalar.
-    - "Hangi harf hangi sesi veriyor?": her hecenin harf-ses açıklaması; birlikte tek ses veren harfler mor, okunmayanlar üstü çizili.
+    - "Harfler nasıl okunuyor?": her hecenin harf-ses açıklaması; birlikte tek ses veren harfler mor, okunmayanlar üstü çizili.
     - "Kendini dene": heceleri sıraya koy, dinlediğin heceyi seç, eksik harfi tamamla, doğru okunuşu seç ve (telefon destekliyorsa) mikrofonla söyle. Mikrofon adımı yalnızca telefonun ses tanımasının kelimeyi anlayıp anlamadığını gösterir; telaffuz puanı değildir.
   - Türkçe okunuşlar yaklaşıktır; İngilizce sesleri birebir karşılamaz.
 - Bölüm bitince alttaki zıplayan okla sonraki bölüme geçilir.
