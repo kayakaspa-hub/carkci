@@ -2,7 +2,7 @@
 # Girdi: js/kelimeler.js (okunuşlar) + tools/heceler.txt (İngilizce heceler, | ile)
 #        + tools/hece-elle.txt (kurala uymayan heceler için elle yazılmış açıklamalar)
 # Çıktı: js/heceler.js
-# Çalıştır: python3 tools/hece-uret.py
+# Çalıştır: python3 tools/hece-uret.py   (gerekli: pip install cmudict)
 import json, re, os
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -222,12 +222,24 @@ def aciklama(en, tr, son_hece, ilk_hece):
     return parcalar, tekil
 
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sozluk
+
+# Bölümleri oku
+bloklar = re.findall(r'  \[\n(.*?)\n  \],', js, re.S)
+bolumler = [re.findall(r'\["([A-Z]+)", "([^"]*)", "([^"]*)"\]', b) for b in bloklar]
+assert len(bolumler) == 30 and all(len(b) == 8 for b in bolumler)
+
 cikti = {}
-for kelime, anlam, okunus in kelimeler:
+yeni_okunus = {}
+for kelime, anlam, _ in kelimeler:
     en_list = heceler[kelime]
-    tr_list = okunus.split('-')
-    assert len(en_list) == len(tr_list), kelime
+    sz = sozluk.analiz(kelime)
+    tr_list = sz['tr']
+    assert len(en_list) == len(tr_list), (kelime, en_list, tr_list)
     satirlar = []
+    zorluk = len(en_list)
     for n, (en, tr) in enumerate(zip(en_list, tr_list)):
         parca, notlar = aciklama(en, tr, n == len(en_list) - 1, n == 0)
         anahtar = f'{kelime}#{n + 1}'
@@ -237,11 +249,32 @@ for kelime, anlam, okunus in kelimeler:
                 parca = [[m[0] or m[1] or m[2], 'g' if m[0] else 's' if m[1] else 'n']
                          for m in re.findall(r'\[([A-Z]+)\]|\(([A-Z]+)\)|([A-Z]+)', isaret)]
                 assert ''.join(x for x, _ in parca) == en, (anahtar, isaret)
-        satirlar.append([parca, tr, notlar])
-    cikti[kelime] = satirlar
+        if n == sz['vurgu']:
+            notlar = ['Vurgu bu hecede: daha güçlü ve biraz uzun söylenir.'] + notlar
+        zorluk += sum(1 for _, t in parca if t == 'g') + 2 * sum(1 for _, t in parca if t == 's')
+        satirlar.append([parca, tr, sz['ipa'][n], notlar])
+    cikti[kelime] = {'ipa': '/' + '.'.join(sz['ipa']) + '/', 'vurgu': sz['vurgu'], 'kaynak': sz['kaynak'],
+                     'zorluk': zorluk, 'h': satirlar}
+    yeni_okunus[kelime] = '-'.join(tr_list)
 
 with open(os.path.join(KOK, 'js/heceler.js'), 'w', encoding='utf-8') as f:
     f.write('// tools/hece-uret.py tarafından üretildi; elle düzenleme için tools/hece-elle.txt kullan.\n')
-    f.write('// Her kelime: [[parçalar, okunuş, notlar], ...]  parça tipi: n normal, g birlikte tek ses, s okunmaz\n')
+    f.write('// Telaffuz kaynağı: CMU Pronouncing Dictionary (sözlükte olmayanlar için Cambridge Dictionary).\n')
+    f.write('// Her kelime: { ipa, vurgu (hece no, 0dan), kaynak, zorluk, h: [[parçalar, Türkçe yaklaşık, IPA, notlar], ...] }\n')
+    f.write('// Parça tipi: n normal, g birlikte tek ses, s okunmaz\n')
     f.write('window.HECELER = ' + json.dumps(cikti, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+# kelimeler.js: okunuşları sözlükten güncelle, her bölümün içini kolaydan zora sırala
+out = ["// Bak & Yaz: 30 bölüm × 8 kelime. Her kelime: [İngilizce, Türkçe anlamı, yaklaşık okunuş (heceler tireyle)]",
+       "// 1-4. bölüm: 6, 7, 8, 9 harf. 5-30. bölüm: 10-13 harf karışık. Bölüm içi kolaydan zora sıralı.",
+       "// Okunuşlar tools/hece-uret.py ile CMU telaffuz sözlüğünden üretilir.", "window.BOLUMLER = ["]
+for i, b in enumerate(bolumler):
+    b = sorted(b, key=lambda r: (cikti[r[0]]['zorluk'], len(r[0])))
+    out.append(f"  // {i + 1}. bölüm")
+    out.append("  [")
+    for w, a, _ in b:
+        out.append("    " + json.dumps([w, a, yeni_okunus[w]], ensure_ascii=False).replace('","', '", "') + ",")
+    out.append("  ],")
+out.append("];")
+open(os.path.join(KOK, 'js/kelimeler.js'), 'w', encoding='utf-8').write("\n".join(out) + "\n")
 print(len(cikti), 'kelime yazıldı')

@@ -387,14 +387,17 @@
   function sesiKes() { if (konusma) konusma.cancel(); el.dinle.classList.remove('caliyor'); }
   el.dinle.addEventListener('click', () => { heceSira++; });
 
-  // ---------- Heceleme sayfası ----------
+  // ---------- Heceleme sayfası (ders) ----------
   const hp = {
-    perde: $('hecePerde'), kelime: $('heceKelime'), anlam: $('heceAnlam'), kartlar: $('heceKartlar'),
-    birles: $('heceBirles'), aciklama: $('heceAciklama'), dinle: $('heceDinle'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'),
+    perde: $('hecePerde'), ders: document.querySelector('#hecePerde .heceIc'), kelime: $('heceKelime'), anlam: $('heceAnlam'),
+    ipa: $('heceIpa'), vurgu: $('heceVurgu'), kartlar: $('heceKartlar'), birles: $('heceBirles'), aciklama: $('heceAciklama'),
+    dinle: $('heceDinle'), tum: $('heceTum'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'), denemeAc: $('denemeAc'),
   };
   let heceSira = 0; // her okuma için numara: eski okuma yarıda kesilince durur
   const heceler = () => okunus.split('-');
   const HECE_VERI = window.HECELER || {};
+  const veri = () => HECE_VERI[kelime] || null;
+  const enHeceler = () => (veri() ? veri().h.map((x) => x[0].map((p) => p[0]).join('')) : heceler().map((h) => h.toUpperCase()));
   const kacis = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // İngilizce heceyi işaretli yazar: birlikte tek ses veren harfler mor, okunmayanlar üstü çizili
   const isaretli = (parcalar) => parcalar.map(([m, t]) => t === 'g' ? '<span class="hg">' + m + '</span>' : t === 's' ? '<span class="hs">' + m + '</span>' : m).join('');
@@ -402,41 +405,52 @@
   function heceAc(e) {
     if (e) e.stopPropagation();
     sesiKes();
+    const v = veri();
     hp.kelime.textContent = kelime;
     hp.anlam.textContent = anlam;
+    hp.ipa.textContent = v ? v.ipa : '';
+    hp.vurgu.textContent = v && heceler().length > 1 ? 'Vurgu ' + (v.vurgu + 1) + '. hecede: ' + enHeceler()[v.vurgu] : '';
+    hp.kartlar.classList.remove('birlesik');
     hp.kartlar.innerHTML = '';
     heceler().forEach((h, i) => {
       if (i) { const a = document.createElement('span'); a.className = 'arti'; a.textContent = '+'; hp.kartlar.appendChild(a); }
       const b = document.createElement('button');
-      b.className = 'hece';
-      const veri = HECE_VERI[kelime] && HECE_VERI[kelime][i];
-      b.innerHTML = '<small>' + (i + 1) + '</small>' + (veri ? '<span class="en">' + isaretli(veri[0]) + '</span>' : '') + h;
+      const hv = v && v.h[i];
+      b.className = 'hece' + (v && v.vurgu === i && heceler().length > 1 ? ' vurgulu' : '');
+      b.innerHTML = '<small>' + (i + 1) + '</small>' + (v && v.vurgu === i && heceler().length > 1 ? '<span class="vbadge">VURGU</span>' : '') +
+        (hv ? '<span class="en">' + isaretli(hv[0]) + '</span>' : '') + h + (hv ? '<span class="hipa">' + hv[2] + '</span>' : '');
       b.onclick = () => heceTek(i);
       hp.kartlar.appendChild(b);
     });
-    hp.birles.innerHTML = heceler().join(' <i>+</i> ') + ' <b>=</b> <span>' + kelime.toLowerCase() + '</span>';
-    hp.aciklama.innerHTML = (HECE_VERI[kelime] || []).map(([parca, tr, notlar], i) =>
+    hp.birles.innerHTML = enHeceler().join(' <i>+</i> ') + ' <b>=</b> <span>' + kelime + '</span>' +
+      '<span class="satir2">' + heceler().join(' + ') + ' → ' + kelime.toLowerCase() + '</span>';
+    hp.aciklama.innerHTML = (v ? v.h : []).map(([parca, tr, ipa, notlar], i) =>
       '<div class="acSatir"><div class="acNo">' + (i + 1) + '</div><div class="acIc">' +
-      '<div class="acBas">' + isaretli(parca) + '<span class="ok">→</span><span class="tr">' + tr + '</span></div>' +
+      '<div class="acBas">' + isaretli(parca) + '<span class="ok">→</span><span class="tr">' + tr + '</span><span class="aipa">' + ipa + '</span></div>' +
       '<ul>' + notlar.map((n) => '<li>' + kacis(n) + '</li>').join('') + '</ul></div></div>').join('');
-    hp.aciklama.parentElement.style.display = HECE_VERI[kelime] ? '' : 'none';
+    hp.aciklama.parentElement.style.display = v ? '' : 'none';
     hp.adim.textContent = heceler().length > 1
-      ? 'Kelimede ' + heceler().length + ' hece var. Önce her heceyi ayrı ayrı söyle, sonra hepsini birleştirip tek seferde oku.'
+      ? 'Kelimede ' + heceler().length + ' hece var. Önce her heceyi ayrı ayrı dinle ve söyle, sonra hepsini birleştirip tek seferde oku.'
       : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.';
+    hp.ders.hidden = false;
+    dn.kutu.hidden = true;
     hp.perde.classList.add('acik');
+    hp.perde.scrollTop = 0;
     setTimeout(() => heceOku(1), 350);
   }
 
   function heceKapat() {
     heceSira++;
     if (konusma) konusma.cancel();
+    mikrofonDur();
     hp.perde.classList.remove('acik');
   }
 
   function heceIsaretle(i) {
+    hp.kartlar.classList.toggle('birlesik', i === 'hepsi');
     [...hp.kartlar.querySelectorAll('.hece')].forEach((b, j) => {
       b.classList.toggle('simdi', j === i);
-      b.classList.toggle('okundu', i === 'hepsi' || (typeof i === 'number' && j < i));
+      b.classList.toggle('okundu', typeof i === 'number' && j < i);
     });
     hp.birles.classList.toggle('parla', i === 'hepsi');
     [...hp.aciklama.children].forEach((r, j) => r.classList.toggle('simdi', j === i));
@@ -452,33 +466,253 @@
     konusma.speak(u);
   }
 
-  // Heceleri sırayla Türkçe sesle oku, sonra kelimenin tamamını İngilizce oku
+  function kelimeSoyle(hiz, bitti) {
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+    heceSira++;
+    konusma.cancel();
+    const u = soyle(kelime.toLowerCase(), 'en', hiz);
+    if (bitti) u.onend = u.onerror = bitti;
+    konusma.speak(u);
+  }
+
+  // Heceleri sırayla (Türkçe yaklaşık sesle) oku, kartları birleştir, sonra kelimenin tamamını İngilizce oku
   function heceOku(hiz) {
     if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
     const no = ++heceSira;
     konusma.cancel();
     const liste = heceler();
     let i = 0;
-    const sonraki = () => {
+    const adim = () => {
       if (no !== heceSira) return;
       if (i < liste.length) {
         heceIsaretle(i);
         const u = soyle(liste[i], 'tr', 0.8 * hiz);
         i++;
-        u.onend = u.onerror = () => setTimeout(sonraki, 450 / hiz);
+        u.onend = u.onerror = () => setTimeout(adim, 450 / hiz);
         konusma.speak(u);
       } else {
         heceIsaretle('hepsi');
-        const u = soyle(kelime.toLowerCase(), 'en', 0.8 * hiz);
-        konusma.speak(u);
+        setTimeout(() => {
+          if (no !== heceSira) return;
+          // Yavaş modda İngilizce kelime iki kez: önce yavaş, sonra normal hızda
+          const u = soyle(kelime.toLowerCase(), 'en', hiz < 1 ? 0.6 : 0.9);
+          if (hiz < 1) u.onend = () => setTimeout(() => { if (no === heceSira) konusma.speak(soyle(kelime.toLowerCase(), 'en', 0.95)); }, 600);
+          konusma.speak(u);
+        }, 500);
       }
     };
-    sonraki();
+    adim();
   }
 
   hp.dinle.onclick = () => heceOku(1);
   hp.yavas.onclick = () => heceOku(0.7);
+  hp.tum.onclick = () => { heceIsaretle('hepsi'); kelimeSoyle(0.9); };
   hp.kapat.onclick = heceKapat;
+  hp.denemeAc.onclick = denemeBasla;
+
+  // ---------- Kendini dene ----------
+  const dn = {
+    kutu: $('deneme'), soru: $('denemeSoru'), alan: $('denemeAlan'), sonuc: $('denemeSonuc'), ilerleme: $('denemeIlerleme'),
+    adimNo: $('denemeAdimNo'), atla: $('denemeAtla'), ileri: $('denemeIleri'), kapat: $('denemeKapat'),
+  };
+  const TanimaSinifi = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let adimlar = [], adimNo = 0, sonuclar = [], tanima = null;
+  const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  function denemeBasla() {
+    heceSira++;
+    if (konusma) konusma.cancel();
+    const cok = heceler().length > 1;
+    adimlar = [];
+    if (cok) adimlar.push(adimSirala, adimDuydugun);
+    adimlar.push(adimEksik, adimOkunus);
+    if (TanimaSinifi) adimlar.push(adimSoyle);
+    adimNo = 0; sonuclar = [];
+    hp.ders.hidden = true;
+    dn.kutu.hidden = false;
+    hp.perde.scrollTop = 0;
+    adimGoster();
+  }
+
+  function ilerlemeYaz() {
+    dn.ilerleme.innerHTML = adimlar.map((_, i) => '<span class="' + (sonuclar[i] === true ? 'dogru' : sonuclar[i] === false ? 'yanlis' : i === adimNo ? 'simdi' : '') + '"></span>').join('');
+    dn.adimNo.textContent = adimNo < adimlar.length ? (adimNo + 1) + ' / ' + adimlar.length : 'Sonuç';
+  }
+
+  function adimGoster() {
+    mikrofonDur();
+    dn.sonuc.className = ''; dn.sonuc.innerHTML = '';
+    dn.alan.innerHTML = '';
+    dn.ileri.hidden = true; dn.atla.hidden = false;
+    ilerlemeYaz();
+    if (adimNo >= adimlar.length) { sonucGoster(); return; }
+    adimlar[adimNo]();
+  }
+
+  function adimBitti(dogru, mesaj, ek) {
+    if (sonuclar[adimNo] === undefined) sonuclar[adimNo] = dogru;
+    dn.sonuc.className = dogru ? 'iyi' : 'kotu';
+    dn.sonuc.innerHTML = kacis(mesaj) + (ek ? '<small>' + kacis(ek) + '</small>' : '');
+    dn.alan.querySelectorAll('button.secenek').forEach((b) => { b.disabled = true; });
+    dn.ileri.hidden = false; dn.atla.hidden = true;
+    if (dogru) sesler.dogru(); else sesler.yanlis();
+    ilerlemeYaz();
+  }
+
+  const dugme = (metin, sinif, tik) => {
+    const b = document.createElement('button');
+    b.className = 'secenek' + (sinif ? ' ' + sinif : '');
+    b.innerHTML = metin;
+    b.onclick = () => tik(b);
+    dn.alan.appendChild(b);
+    return b;
+  };
+
+  // 1) Heceleri doğru sıraya koy
+  function adimSirala() {
+    const en = enHeceler();
+    dn.soru.innerHTML = 'Heceleri doğru sıraya koy.<span class="ipucu">Anlamı: ' + kacis(anlam) + '</span>';
+    const yuvalar = document.createElement('div');
+    yuvalar.className = 'yuvalar';
+    const kutular = en.map(() => { const y = document.createElement('div'); y.className = 'yuva'; yuvalar.appendChild(y); return y; });
+    dn.alan.appendChild(yuvalar);
+    let sira = 0, hata = false;
+    let karisik = karistir(en.map((h, i) => i));
+    if (karisik.every((x, i) => x === i)) karisik = karisik.reverse();
+    karisik.forEach((i) => {
+      dugme(en[i], '', (b) => {
+        if (en[i] === en[sira]) {
+          kutular[sira].textContent = en[i]; kutular[sira].classList.add('dolu');
+          b.classList.add('kullanildi'); b.disabled = true;
+          sesler.tus();
+          if (++sira === en.length) adimBitti(!hata, hata ? 'Tamamlandı, ama bir yanlış oldu.' : 'Doğru sıra!', en.join(' + ') + ' = ' + kelime);
+        } else {
+          hata = true;
+          b.classList.remove('yanlis'); void b.offsetWidth; b.classList.add('yanlis');
+          sesler.yanlis();
+        }
+      });
+    });
+  }
+
+  // 2) Duyduğun heceyi seç
+  function adimDuydugun() {
+    const en = enHeceler(), tr = heceler();
+    const hedef = Math.floor(Math.random() * en.length);
+    const cal = () => { if (konusma) { konusma.cancel(); konusma.speak(soyle(tr[hedef], 'tr', 0.8)); } };
+    dn.soru.innerHTML = 'Dinlediğin hece hangisi?<span class="ipucu">Tekrar dinlemek için 🔊 düğmesine bas.</span>';
+    const d = document.createElement('button'); d.className = 'dinleDugme'; d.textContent = '🔊'; d.onclick = cal;
+    const sar = document.createElement('div'); sar.style.width = '100%'; sar.appendChild(d); dn.alan.appendChild(sar);
+    karistir(en.map((h, i) => i)).forEach((i) => {
+      dugme(en[i], '', (b) => {
+        const dogru = en[i] === en[hedef];
+        b.classList.add(dogru ? 'dogru' : 'yanlis');
+        if (!dogru) [...dn.alan.querySelectorAll('.secenek')].find((x) => x.textContent === en[hedef]).classList.add('dogru');
+        adimBitti(dogru, dogru ? 'Doğru!' : 'Duyduğun hece ' + en[hedef] + ' idi.', en[hedef] + ' → yaklaşık "' + tr[hedef] + '"');
+      });
+    });
+    setTimeout(cal, 300);
+  }
+
+  // 3) Eksik harfi tamamla: önce okunmayan ya da birlikte ses veren harflerden seç
+  function adimEksik() {
+    const v = veri();
+    let adaylar = [];
+    if (v) {
+      let k = 0;
+      v.h.forEach(([parca]) => parca.forEach(([m, t]) => { for (let j = 0; j < m.length; j++) { if (t !== 'n') adaylar.push(k + j); } k += m.length; }));
+    }
+    if (!adaylar.length) adaylar = [...kelime].map((_, i) => i).filter((i) => 'AEIOUY'.includes(kelime[i]));
+    if (!adaylar.length) adaylar = [...kelime].map((_, i) => i);
+    const yer = adaylar[Math.floor(Math.random() * adaylar.length)];
+    const harf = kelime[yer];
+    let sik = karistir([...'ABCDEFGHIKLMNOPRSTUWY'].filter((h) => h !== harf)).slice(0, 3);
+    sik = karistir([harf, ...sik]);
+    const yaz = (h) => kacis(kelime.slice(0, yer)) + '<b>' + h + '</b>' + kacis(kelime.slice(yer + 1));
+    dn.soru.innerHTML = 'Eksik harfi tamamla.<span class="ipucu">' + kacis(anlam) + ' · okunuşu: ' + kacis(okunus) + '</span>';
+    const k = document.createElement('div'); k.className = 'eksikKelime'; k.innerHTML = yaz('_'); dn.alan.appendChild(k);
+    sik.forEach((h) => dugme(h, '', (b) => {
+      const dogru = h === harf;
+      b.classList.add(dogru ? 'dogru' : 'yanlis');
+      k.innerHTML = yaz(harf);
+      const sessiz = v && (() => { let n = 0; for (const [parca] of v.h) for (const [m, t] of parca) { if (yer >= n && yer < n + m.length) return t; n += m.length; } return 'n'; })();
+      const not = sessiz === 's' ? harf + ' bu kelimede yazılır ama okunmaz.' : sessiz === 'g' ? harf + ' yanındaki harfle birlikte tek bir ses verir.' : '';
+      adimBitti(dogru, dogru ? 'Doğru: ' + kelime : 'Doğrusu: ' + kelime, not);
+    }));
+  }
+
+  // 4) Doğru okunuşu seç
+  function adimOkunus() {
+    const dogru = okunus.replace(/-/g, '·');
+    const harfHarf = kelime.toLowerCase().replace(/c([eiy])/g, 's$1').replace(/w/g, 'v').replace(/q/g, 'k').replace(/x/g, 'ks');
+    const degistir = (t) => {
+      const ciftler = [['ı', 'a'], ['ey', 'a'], ['ay', 'i'], ['i', 'e'], ['e', 'a'], ['o', 'a'], ['u', 'o'], ['ş', 's'], ['ç', 'k'], ['c', 'g']];
+      for (const [a, b] of karistir(ciftler)) { if (t.includes(a)) { const yeni = t.replace(a, b); if (yeni !== t) return yeni; } }
+      return t + 'e';
+    };
+    let sik = [dogru, harfHarf, degistir(dogru)];
+    sik = [...new Set(sik)];
+    while (sik.length < 3) sik.push(degistir(sik[sik.length - 1]));
+    dn.soru.innerHTML = kacis(kelime) + ' nasıl okunur?<span class="ipucu">İstersen önce 🔊 ile dinle.</span>';
+    const d = document.createElement('button'); d.className = 'dinleDugme'; d.textContent = '🔊'; d.onclick = () => kelimeSoyle(0.85);
+    const sar = document.createElement('div'); sar.style.width = '100%'; sar.appendChild(d); dn.alan.appendChild(sar);
+    karistir(sik).forEach((s) => dugme(s, 'genis', (b) => {
+      const ok = s === dogru;
+      b.classList.add(ok ? 'dogru' : 'yanlis');
+      if (!ok) [...dn.alan.querySelectorAll('.secenek')].find((x) => x.textContent === dogru).classList.add('dogru');
+      adimBitti(ok, ok ? 'Doğru!' : 'Doğru okunuş: ' + dogru,
+        s === harfHarf && !ok ? 'İngilizce kelimeler çoğu zaman yazıldığı gibi okunmaz.' : (veri() ? 'IPA: ' + veri().ipa : ''));
+    }));
+  }
+
+  // 5) Söyle: telefonun ses tanıması kelimeyi anlıyor mu? (telaffuz puanı değildir)
+  function adimSoyle() {
+    dn.soru.innerHTML = 'Şimdi sen söyle: <b>' + kacis(kelime.toLowerCase()) + '</b>' +
+      '<span class="ipucu">Mikrofona bas ve kelimeyi söyle. Telefon yalnızca kelimeyi tanıyıp tanımadığını söyler; bu bir telaffuz puanı değildir.</span>';
+    const m = document.createElement('button'); m.className = 'mikrofon'; m.textContent = '🎤';
+    const d = document.createElement('button'); d.className = 'dinleDugme'; d.textContent = '🔊'; d.onclick = () => kelimeSoyle(0.85);
+    const sar = document.createElement('div'); sar.style.cssText = 'width:100%;display:flex;gap:18px;justify-content:center;align-items:center';
+    sar.append(d, m); dn.alan.appendChild(sar);
+    m.onclick = () => {
+      if (tanima) { mikrofonDur(); return; }
+      try {
+        tanima = new TanimaSinifi();
+        tanima.lang = 'en-US'; tanima.maxAlternatives = 5; tanima.interimResults = false;
+        tanima.onresult = (e) => {
+          const duyulan = [...e.results[0]].map((r) => r.transcript.trim().toLowerCase());
+          const tanidi = duyulan.some((t) => t.replace(/[^a-z ]/g, '').split(' ').includes(kelime.toLowerCase()));
+          if (tanidi) adimBitti(true, 'Telefon kelimeyi tanıdı: "' + kelime.toLowerCase() + '"', 'Bu, sesinin anlaşılır olduğunu gösterir; kusursuz telaffuz puanı değildir.');
+          else { dn.sonuc.className = 'kotu'; dn.sonuc.innerHTML = 'Telefon "' + kacis(duyulan[0] || '?') + '" anladı. Bir daha dene.<small>Dinle, heceleri hatırla ve tekrar söyle. İstersen Atla.</small>'; }
+        };
+        tanima.onerror = (e) => {
+          dn.sonuc.className = 'kotu';
+          dn.sonuc.innerHTML = e.error === 'not-allowed' ? 'Mikrofon izni verilmedi.<small>İzin vermek istemezsen bu adımı atlayabilirsin.</small>' : 'Ses alınamadı, bir daha dene.';
+        };
+        tanima.onend = () => { tanima = null; m.classList.remove('dinliyor'); };
+        tanima.start();
+        m.classList.add('dinliyor');
+        dn.sonuc.className = ''; dn.sonuc.textContent = 'Dinliyorum…';
+      } catch (err) { tanima = null; dn.sonuc.textContent = 'Ses tanıma bu cihazda çalışmadı.'; }
+    };
+  }
+
+  function mikrofonDur() { if (tanima) { try { tanima.abort(); } catch (e) {} tanima = null; } }
+
+  function sonucGoster() {
+    const dogru = sonuclar.filter((x) => x === true).length;
+    dn.soru.innerHTML = '<div class="skor">' + dogru + ' / ' + adimlar.length + '</div>' +
+      (dogru === adimlar.length ? 'Harika! Bu kelimenin okunuşunu öğrendin.' : 'İyi gidiyorsun. Dersi bir kez daha dinleyip tekrar deneyebilirsin.');
+    dn.atla.hidden = true;
+    dugme('🔁 Tekrar dene', 'genis', denemeBasla);
+    dugme('📖 Derse dön', 'genis', denemeKapat);
+    if (dogru === adimlar.length) sesler.bolum();
+  }
+
+  function denemeKapat() { mikrofonDur(); dn.kutu.hidden = true; hp.ders.hidden = false; hp.perde.scrollTop = 0; }
+
+  dn.atla.onclick = () => { if (sonuclar[adimNo] === undefined) sonuclar[adimNo] = false; adimNo++; adimGoster(); };
+  dn.ileri.onclick = () => { adimNo++; adimGoster(); };
+  dn.kapat.onclick = denemeKapat;
 
   // ---------- Klavye ----------
   const SIRALAR = ['QWERTYUIOP', 'ASDFGHJKL', '↺ZXCVBNM⌫'];
