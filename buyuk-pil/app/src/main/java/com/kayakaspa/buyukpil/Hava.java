@@ -45,12 +45,12 @@ final class Hava {
     /** Veri eskiyse arka planda indirir, bitince geniş widget'ı yeniler. */
     static void gerekirseYenile(Context context, BroadcastReceiver alici) {
         final Context c = context.getApplicationContext();
-        if (indiriliyor || !eskiMi(c) || PilGenisWidget.sayi(c) == 0) return;
+        if (indiriliyor || !eskiMi(c) || HavaWidget.sayi(c) == 0) return;
         indiriliyor = true;
         final BroadcastReceiver.PendingResult sonuc = alici != null ? alici.goAsync() : null;
         new Thread(() -> {
             try {
-                if (indir(c)) PilGenisWidget.hepsiniGuncelle(c);
+                if (indir(c)) HavaWidget.hepsiniGuncelle(c);
             } finally {
                 indiriliyor = false;
                 if (sonuc != null) sonuc.finish();

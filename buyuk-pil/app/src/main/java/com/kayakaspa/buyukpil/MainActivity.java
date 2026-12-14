@@ -44,6 +44,16 @@ public class MainActivity extends Activity {
         lp.topMargin = dp(24);
         kok.addView(genis, lp);
 
+        Button hava = new Button(this);
+        hava.setText("Hava şeridini ekle (Şanlıurfa)");
+        hava.setTextSize(18);
+        hava.setAllCaps(false);
+        hava.setOnClickListener(v -> widgetEkle(HavaWidget.class));
+        LinearLayout.LayoutParams lp4 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp4.topMargin = dp(10);
+        kok.addView(hava, lp4);
+
         Button ekle = new Button(this);
         ekle.setText("Kare widget'ı ekle (sadece pil)");
         ekle.setTextSize(18);
@@ -59,7 +69,7 @@ public class MainActivity extends Activity {
         bilgi.setTextSize(17);
         bilgi.setGravity(Gravity.CENTER);
         bilgi.setText("Düğme çalışmazsa: ana ekranda boş bir yere basılı tutun → Widget'lar → "
-                + "\"Büyük Pil\" ya da \"Büyük Pil – Geniş\".\n\nWidget'ı köşesinden çekerek büyütebilirsiniz; rakam da büyür.\n"
+                + "\"Büyük Pil – Geniş\" ve \"Büyük Pil – Hava\".\n\nWidget'ı köşesinden çekerek büyütebilirsiniz; rakam da büyür.\n"
                 + "Widget'a dokununca hemen yenilenir.");
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

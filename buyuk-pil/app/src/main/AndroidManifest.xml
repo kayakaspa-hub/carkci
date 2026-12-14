@@ -45,5 +45,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pil_genis_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".HavaWidget"
+            android:exported="true"
+            android:label="@string/hava_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hava_widget_info" />
+        </receiver>
     </application>
 </manifest>
