@@ -1,0 +1,50 @@
+name: Büyük Pil APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'buyuk-pil/**'
+      - '.github/workflows/buyuk-pil-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: buyuk-pil
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: APK derle
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: APK adını düzenle
+        run: cp app/build/outputs/apk/release/app-release.apk BuyukPil.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BuyukPil
+          path: buyuk-pil/BuyukPil.apk
+
+      - name: İndirme sayfasına koy (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: buyuk-pil-${{ github.run_number }}
+          name: Büyük Pil (sürüm ${{ github.run_number }})
+          body: Telefondan BuyukPil.apk dosyasını indirip kurun.
+          files: buyuk-pil/BuyukPil.apk
+          make_latest: false
