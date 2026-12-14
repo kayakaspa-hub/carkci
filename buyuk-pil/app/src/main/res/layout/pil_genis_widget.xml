@@ -5,136 +5,205 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_arka"
     android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingStart="16dp"
     android:paddingTop="10dp"
     android:paddingEnd="16dp"
     android:paddingBottom="10dp">
 
-    <!-- SOL: saat, tarih, gün -->
+    <!-- ÜST: solda saat/tarih/gün, sağda pil -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="start"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <TextClock
-            android:id="@+id/saat"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#F2F4F6"
-            android:textSize="50sp"
-            android:textStyle="bold" />
+            android:layout_weight="1"
+            android:gravity="start"
+            android:orientation="vertical">
 
-        <!-- pil çubuğuyla aynı yükseklikte boşluk: alt satırlar hizalı dursun -->
+            <!-- saat bloğu: tarih ve gün bu bloğun ortasına hizalanır -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextClock
+                    android:id="@+id/saat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="HH:mm"
+                    android:format24Hour="HH:mm"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="#F2F4F6"
+                    android:textSize="50sp"
+                    android:textStyle="bold" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="6dp" />
+
+                <TextClock
+                    android:id="@+id/tarih"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="d MMMM yyyy"
+                    android:format24Hour="d MMMM yyyy"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textColor="#E6E9ED"
+                    android:textSize="15sp" />
+
+                <TextClock
+                    android:id="@+id/gun"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="EEEE"
+                    android:format24Hour="EEEE"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:maxLines="1"
+                    android:textAllCaps="true"
+                    android:textColor="#5AA9FF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
         <FrameLayout
-            android:id="@+id/bosluk"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="6dp" />
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:background="#2F363F" />
 
-        <TextClock
-            android:id="@+id/tarih"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:format12Hour="d MMMM yyyy"
-            android:format24Hour="d MMMM yyyy"
-            android:maxLines="1"
-            android:textColor="#E6E9ED"
-            android:textSize="15sp" />
+            android:layout_weight="1"
+            android:gravity="end"
+            android:orientation="vertical">
 
-        <TextClock
-            android:id="@+id/gun"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="EEEE"
-            android:format24Hour="EEEE"
-            android:maxLines="1"
-            android:textColor="#9AA3AD"
-            android:textSize="13sp" />
+            <TextView
+                android:id="@+id/yuzde"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="78%"
+                android:textColor="#66E07A"
+                android:textSize="50sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/cubuk_yesil"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:max="100"
+                android:progress="78"
+                android:progressDrawable="@drawable/cubuk_yesil" />
+
+            <ProgressBar
+                android:id="@+id/cubuk_sari"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:max="100"
+                android:progressDrawable="@drawable/cubuk_sari"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/cubuk_kirmizi"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:max="100"
+                android:progressDrawable="@drawable/cubuk_kirmizi"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/alt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="⚡ Şarj oluyor"
+                android:textColor="#C8CDD3"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/alt2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text=" "
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <FrameLayout
-        android:layout_width="1dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
+        android:id="@+id/hava_cizgi"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
         android:background="#2F363F" />
 
-    <!-- SAĞ: pil -->
+    <!-- ALT: Şanlıurfa — dün / bugün / yarın -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/hava"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="end"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/yuzde"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="78%"
-            android:textColor="#66E07A"
-            android:textSize="50sp"
-            android:textStyle="bold" />
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView android:id="@+id/h0_ad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dün" android:textColor="#9AA3AD" android:textSize="13sp" />
+            <TextView android:id="@+id/h0_simge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textSize="18sp" />
+            <TextView android:id="@+id/h0_derece" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="—" android:textColor="#E6E9ED" android:textSize="17sp" android:textStyle="bold" />
+        </LinearLayout>
 
-        <ProgressBar
-            android:id="@+id/cubuk_yesil"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="6dp"
-            android:max="100"
-            android:progress="78"
-            android:progressDrawable="@drawable/cubuk_yesil" />
+        <FrameLayout android:layout_width="1dp" android:layout_height="match_parent" android:background="#2F363F" />
 
-        <ProgressBar
-            android:id="@+id/cubuk_sari"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="6dp"
-            android:max="100"
-            android:progressDrawable="@drawable/cubuk_sari"
-            android:visibility="gone" />
-
-        <ProgressBar
-            android:id="@+id/cubuk_kirmizi"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="6dp"
-            android:max="100"
-            android:progressDrawable="@drawable/cubuk_kirmizi"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/alt"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="⚡ Şarj oluyor"
-            android:textColor="#C8CDD3"
-            android:textSize="15sp" />
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView android:id="@+id/h1_ad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bugün" android:textColor="#5AA9FF" android:textSize="13sp" />
+            <TextView android:id="@+id/h1_simge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textSize="18sp" />
+            <TextView android:id="@+id/h1_derece" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="—" android:textColor="#F2F4F6" android:textSize="17sp" android:textStyle="bold" />
+        </LinearLayout>
 
-        <!-- gün satırıyla aynı yükseklik: iki taraf dengeli -->
-        <TextView
-            android:id="@+id/alt2"
-            android:layout_width="wrap_content"
+        <FrameLayout android:layout_width="1dp" android:layout_height="match_parent" android:background="#2F363F" />
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text=" "
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView android:id="@+id/h2_ad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yarın" android:textColor="#9AA3AD" android:textSize="13sp" />
+            <TextView android:id="@+id/h2_simge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textSize="18sp" />
+            <TextView android:id="@+id/h2_derece" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="—" android:textColor="#E6E9ED" android:textSize="17sp" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

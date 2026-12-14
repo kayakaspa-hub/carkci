@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         yuzdeYazi.setTextColor(PilWidget.renk(d[0]));
         PilWidget.hepsiniGuncelle(this);
         PilWidget.zamanla(this);
+        Hava.gerekirseYenile(this, null);
     }
 
     private void widgetEkle(Class<?> tur) {

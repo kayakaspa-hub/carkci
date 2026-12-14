@@ -34,6 +34,7 @@ public class PilWidget extends AppWidgetProvider {
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             hepsiniGuncelle(context);
             zamanla(context);
+            Hava.gerekirseYenile(context, this);
         }
     }
 

@@ -4,5 +4,5 @@
     <string name="widget_name">Büyük Pil</string>
     <string name="widget_aciklama">Pil yüzdesini büyük rakamlarla gösterir</string>
     <string name="genis_name">Büyük Pil – Geniş</string>
-    <string name="genis_aciklama">Solda saat ve tarih, sağda büyük pil yüzdesi</string>
+    <string name="genis_aciklama">Saat, tarih, büyük pil yüzdesi ve Şanlıurfa hava durumu</string>
 </resources>
