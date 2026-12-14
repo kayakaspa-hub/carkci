@@ -34,22 +34,32 @@ public class MainActivity extends Activity {
         yuzdeYazi.setGravity(Gravity.CENTER);
         kok.addView(yuzdeYazi);
 
-        Button ekle = new Button(this);
-        ekle.setText("Widget'ı ana ekrana ekle");
-        ekle.setTextSize(20);
-        ekle.setAllCaps(false);
-        ekle.setOnClickListener(v -> widgetEkle());
+        Button genis = new Button(this);
+        genis.setText("Geniş widget'ı ekle (saat + pil)");
+        genis.setTextSize(20);
+        genis.setAllCaps(false);
+        genis.setOnClickListener(v -> widgetEkle(PilGenisWidget.class));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(24);
-        kok.addView(ekle, lp);
+        kok.addView(genis, lp);
+
+        Button ekle = new Button(this);
+        ekle.setText("Kare widget'ı ekle (sadece pil)");
+        ekle.setTextSize(18);
+        ekle.setAllCaps(false);
+        ekle.setOnClickListener(v -> widgetEkle(PilWidget.class));
+        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp3.topMargin = dp(10);
+        kok.addView(ekle, lp3);
 
         TextView bilgi = new TextView(this);
         bilgi.setTextColor(Color.parseColor("#C8CDD3"));
         bilgi.setTextSize(17);
         bilgi.setGravity(Gravity.CENTER);
         bilgi.setText("Düğme çalışmazsa: ana ekranda boş bir yere basılı tutun → Widget'lar → "
-                + "\"Büyük Pil\".\n\nWidget'ı köşesinden çekerek büyütebilirsiniz; rakam da büyür.\n"
+                + "\"Büyük Pil\" ya da \"Büyük Pil – Geniş\".\n\nWidget'ı köşesinden çekerek büyütebilirsiniz; rakam da büyür.\n"
                 + "Widget'a dokununca hemen yenilenir.");
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -69,11 +79,11 @@ public class MainActivity extends Activity {
         PilWidget.zamanla(this);
     }
 
-    private void widgetEkle() {
+    private void widgetEkle(Class<?> tur) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(this);
         boolean oldu = false;
         if (mgr.isRequestPinAppWidgetSupported()) {
-            oldu = mgr.requestPinAppWidget(new ComponentName(this, PilWidget.class), null, null);
+            oldu = mgr.requestPinAppWidget(new ComponentName(this, tur), null, null);
         }
         if (!oldu) {
             Toast.makeText(this, "Ana ekranda basılı tutup Widget'lar'dan \"Büyük Pil\"i seçin.",

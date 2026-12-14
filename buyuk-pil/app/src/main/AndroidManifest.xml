@@ -32,5 +32,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pil_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".PilGenisWidget"
+            android:exported="true"
+            android:label="@string/genis_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pil_genis_widget_info" />
+        </receiver>
     </application>
 </manifest>

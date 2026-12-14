@@ -55,6 +55,15 @@ public class PilWidget extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context context) {
+        gerekmiyorsaDurdur(context);
+    }
+
+    /** Ekranda hiç widget kalmadıysa yenileme zamanlayıcısını kapat. */
+    static void gerekmiyorsaDurdur(Context context) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+        int kare = mgr.getAppWidgetIds(new ComponentName(context, PilWidget.class)).length;
+        int genis = mgr.getAppWidgetIds(new ComponentName(context, PilGenisWidget.class)).length;
+        if (kare + genis > 0) return;
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(yenileIntent(context));
     }
@@ -65,6 +74,7 @@ public class PilWidget extends AppWidgetProvider {
         AppWidgetManager mgr = AppWidgetManager.getInstance(context);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(context, PilWidget.class));
         for (int id : ids) guncelle(context, mgr, id);
+        PilGenisWidget.hepsiniGuncelle(context);
     }
 
     /** Ekran açıkken her 5 dakikada bir yeniler; telefon uykudayken uyandırmaz (pil harcamaz). */
