@@ -15,7 +15,7 @@ async def main():
         await pg.add_init_script("""Object.defineProperty(window,"speechSynthesis",{value:{getVoices:()=>[],cancel(){},speak(u){setTimeout(()=>u.onend&&u.onend(),5)}}});""")
         await pg.goto(ADRES); await pg.wait_for_timeout(300)
         sorun = []
-        for s in ['ana','dersler','kelimeler','pratik','ilerleme']:
+        for s in ['ana','kelimeler','pratik','ilerleme']:
             await pg.click(f'#altMenu button[data-s={s}]'); await pg.wait_for_timeout(150)
             t = await pg.evaluate(TASMA, '#kabuk')
             if t: sorun.append((s, t))

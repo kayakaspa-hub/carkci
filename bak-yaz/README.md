@@ -10,10 +10,10 @@ Aç: https://kayakaspa-hub.github.io/carkci/bak-yaz/
 Kütüphanesiz, derleme adımı olmayan HTML/CSS/JavaScript; GitHub Pages'te yayınlanır, ana ekrana uygulama olarak eklenebilir.
 Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorage) saklanır.
 
-Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
+Alt menü: **Ana Sayfa · Kelimeler · Pratik · İlerleme**
 
-- **Ana Sayfa:** öğrenme ilerlemesi, sıradaki kelime ve "Derse başla", kısayollar.
-- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-12 de hazır (aşağıda).
+- **Ana Sayfa:** genel ilerleme, "Devam et" (kaldığın ders), bekleyen tekrar varsa günlük tekrar şeridi ve **12 konu alt alta**. Konuya dokununca açılır, içinde dersler sırayla listelenir (✅ biten, ▶ sıradaki). Kaldığın konu açık gelir. Eski `#dersler` bağlantısı Ana Sayfa'daki konulara gider.
+- **Konular (müfredat):** 12 seviye. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-12 de hazır (aşağıda).
   - Harf ekranı: büyük-küçük harf, İngilizce harf adı (Amerikan/İngiliz IPA, Türkçe yaklaşık okunuş), harfin kelime içindeki farklı sesleri ve örnek kelimeler, dinle / yavaş / sen söyle, Amerikan-İngiliz ses seçimi (telefonda İngiliz sesi yoksa Amerikan sesiyle çalar).
   - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
   - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.

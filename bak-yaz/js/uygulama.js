@@ -1,5 +1,6 @@
-// İngilizce Telaffuz — uygulama kabuğu: alt menü (Ana Sayfa, Dersler, Kelimeler, Pratik, İlerleme) ve ekranlar.
-// Ekranlar adres çubuğundaki #ana, #dersler... ile seçilir; telefonun geri tuşu önceki sekmeye döner.
+// İngilizce Telaffuz — uygulama kabuğu: alt menü (Ana Sayfa, Kelimeler, Pratik, İlerleme) ve ekranlar.
+// Ana Sayfa: genel ilerleme, "Devam et", 12 konu alt alta (açılır), her konunun içinde sıralı dersler.
+// Ekranlar adres çubuğundaki #ana, #kelimeler... ile seçilir (eski #dersler bağlantısı Ana Sayfa'ya gider); telefonun geri tuşu önceki sekmeye döner.
 (() => {
   'use strict';
   const { $, kacis } = window.Ortak;
@@ -12,23 +13,7 @@
   const TUM = [...KISA, ...OYUN_KELIMELERI];
 
   const SEKMELER = [
-    ['ana', '🏠', 'Ana Sayfa'], ['dersler', '🎓', 'Dersler'], ['kelimeler', '📖', 'Kelimeler'], ['pratik', '🎤', 'Pratik'], ['ilerleme', '📊', 'İlerleme'],
-  ];
-
-  // Müfredat (dersler sonraki aşamalarda sırayla açılacak)
-  const MUFREDAT = [
-    ['İngilizce alfabesi', '26 harf, büyük-küçük yazılış ve harflerin İngilizce adları.'],
-    ['Harflerin sesleri', 'Harfin adı ile kelimedeki sesi farklıdır: kısa-uzun sesliler, schwa.'],
-    ['Sesleri birleştirme', 'C + A + T = CAT: sesleri tek tek birleştirip kelime okuma.'],
-    ['Sesli harf kalıpları', 'Açık-kapalı hece, silent E: CAP / CAPE, KIT / KITE.'],
-    ['İki harfin oluşturduğu sesler', 'SH, CH, TH (iki sesi), PH, NG, CK, WH, QU.'],
-    ['Karmaşık harf birleşimleri', 'IGH, TCH, DGE, EIGH, OUGH ve aynı yazımın farklı sesleri.'],
-    ['Heceleme ve vurgu', 'Tek, iki ve çok heceli kelimeler; vurgulu hece.'],
-    ['Okunmayan harfler', 'KNIFE, WRITE, HOUR, LAMB, ISLAND.'],
-    ['Zor kelimeler', 'LANGUAGE, BEAUTIFUL, KNOWLEDGE, THROUGH, ENOUGH.'],
-    ['Amerikan ve İngiliz İngilizcesi', 'İki aksanın farkları ve farklı IPA gösterimleri.'],
-    ['Cümle okuma', 'Kelime ve cümle vurgusu, ritim, tonlama, duraklama.'],
-    ['Bağımsız okuma', 'Daha önce görmediğin kelimeleri kurallarla çözümleme.'],
+    ['ana', '🏠', 'Ana Sayfa'], ['kelimeler', '📖', 'Kelimeler'], ['pratik', '🎤', 'Pratik'], ['ilerleme', '📊', 'İlerleme'],
   ];
 
   const BECERILER = [
@@ -46,7 +31,14 @@
   menu.querySelectorAll('button').forEach((b) => { b.onclick = () => git(b.dataset.s); });
 
   const sekme = () => { const h = location.hash.slice(1); return SEKMELER.some((s) => s[0] === h) ? h : 'ana'; };
-  function git(id) { if (sekme() === id) { ciz(); ekranlar.scrollTop = 0; } else location.hash = id; }
+  // Açık konular (yalnızca bu oturumda hatırlanır)
+  const acikKonular = new Set();
+  let sonOtomatik = null;
+  function konularaKaydir() { const k = document.querySelector('.konu.simdiki') || $('konular'); if (k) k.scrollIntoView({ block: 'start' }); }
+  function git(id) {
+    if (id === 'dersler') { if (sekme() !== 'ana') { location.hash = 'ana'; setTimeout(konularaKaydir, 50); } else { ciz(); konularaKaydir(); } return; }
+    if (sekme() === id) { ciz(); ekranlar.scrollTop = 0; } else location.hash = id;
+  }
   window.addEventListener('hashchange', () => { ciz(); ekranlar.scrollTop = 0; });
 
   const siradaki = () => OYUN_KELIMELERI.find((w) => IL.durum(w) !== 'ogrenildi') || null;
@@ -67,112 +59,63 @@
   // ---------- Ekranlar ----------
   const EKRAN = {
     ana() {
-      const oz = IL.ozet(OYUN_KELIMELERI);
-      const s = siradaki();
-      const v = s && VERI[s];
-      const b = s && window.Ders.bilgiler(s);
-      const tekrar = IL.tekrarListesi().length;
       const D = window.Dersler;
       const dl = D.liste();
       const biten = dl.filter((d) => D.durum(d.id) === 'tamam').length;
       const sd = D.siradaki();
-      let sdHarf = '', sdIpa = '';
-      if (sd && sd.seviye === 1) { sdHarf = sd.tekrar ? 'A–Z' : sd.harfler[0] + ' ' + sd.harfler[0].toLowerCase(); sdIpa = sd.tekrar ? '' : window.ALFABE.harfler[sd.harfler[0]].ad_us; }
-      else if (sd && !sd.tekrar && sd.adimlar[0].tur === 'ses') { sdHarf = sd.adimlar[0].harf; sdIpa = sd.adimlar[0].ipa_us; }
-      else if (sd && !sd.tekrar && sd.adimlar[0].tur === 'cumle') { sdHarf = '💬'; sdIpa = ''; }
-      else if (sd && !sd.tekrar) {
-        const a0 = sd.adimlar[0];
-        sdHarf = a0.w || (a0.sol ? a0.sol.w + ' / ' + a0.sag.w : '');
-        sdIpa = a0.tur === 'coz' ? '' : a0.ipa || a0.us || (a0.sol ? '' : (window.HECELER[a0.w] || {}).ipa || '');
-      }
-      else if (sd) sdHarf = '🔁';
-      const svBiten = sd ? D.seviyeDersleri(sd.seviye).filter((d) => D.durum(d.id) === 'tamam').length : 0;
-      const svToplam = sd ? D.seviyeDersleri(sd.seviye).length : 0;
-      return `
-        <div><div class="ust-selam">Merhaba 👋</div>
-          <h1 class="ust-baslik">${oz.incelenen ? 'İngilizce öğrenmeye devam et!' : 'İngilizce okumaya başla!'}</h1></div>
-        <div class="kartK">
-          <div style="display:flex;justify-content:space-between;font-weight:900"><span>Öğrenme ilerlemen</span><span>%${yuzde(biten, dl.length)}</span></div>
-          <div class="cubuk" style="margin:10px 0 8px"><span style="width:${yuzde(biten, dl.length)}%"></span></div>
-          <div class="not" style="text-align:center">${sd ? `Seviye ${sd.seviye}: ${kacis(sd.seviyeAd)} · ${svBiten} / ${svToplam} ders` : 'Hazır derslerin hepsi bitti'} · toplam ${biten} / ${dl.length} ders<br>${oz.ogrenilen} / ${oz.toplam} kelime öğrenildi</div>
-        </div>
-        ${sd ? `
-        <div class="kartK vurgulu">
-          <span class="etiket yesil">★ Sıradaki ders</span>
-          <div style="display:flex;gap:12px;align-items:center;margin:12px 0 14px">
-            <div style="flex:1;min-width:0">
-              <div class="not" style="font-weight:900">Seviye ${sd.seviye} · Ders ${sd.no} / ${sd.toplam}</div>
-              <div style="font-size:21px;font-weight:900;line-height:1.2">${kacis(sd.ad)}</div>
-              <div class="not">${sd.tekrar ? 'Seviyeyi tekrar et ve seviye sınavını çöz.' : sd.seviye === 1 ? 'Harflerin adını ve kelime içindeki seslerini öğren.' : kacis(sd.giris)}</div>
-            </div>
-            <div style="flex:0 0 auto;min-width:92px;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:10px 12px;text-align:center;box-shadow:var(--golge)">
-              <div style="font-size:${sdHarf.length > 4 ? 24 : 36}px;font-weight:900;color:var(--mor-koyu);line-height:1.1">${sdHarf}</div>
-              ${sdIpa ? `<div class="ipa" style="font-weight:800;color:var(--mor-koyu)">${sdIpa}</div>` : ''}
-            </div>
-          </div>
-          <button class="btn ana tam" data-dersac="${sd.id}">▶ Derse başla</button>
-        </div>` : `
-        <div class="kartK vurgulu"><span class="etiket yesil">✓ Hazır derslerin hepsi tamamlandı</span>
-          <p class="ekran-alt" style="margin-top:8px">${D.liste().length && D.liste().every((d) => D.durum(d.id) === 'tamam') ? '12 seviyenin hepsini bitirdin! Kelimeler ve günlük tekrarlarla devam edebilirsin.' : 'Sonraki seviyeler hazırlanıyor; o zamana kadar kelime çalışmalarına ve tekrarlara devam edebilirsin.'}</p></div>`}
-        ${s ? `
-        <div class="kartK">
-          <span class="etiket mor">📖 Sıradaki kelime</span>
-          <div style="display:flex;gap:12px;align-items:center;margin:12px 0 14px">
-            <div style="flex:1;min-width:0">
-              <div style="font-size:26px;font-weight:900;letter-spacing:1px;overflow-wrap:anywhere">${s}</div>
-              <div style="font-size:18px;font-weight:900;color:var(--turuncu)">${kacis(b.anlam)}</div>
-              <div class="not">Dinle, hecele, harflerini incele, sonra kendini dene.</div>
-            </div>
-            <div class="ipa" style="flex:0 0 auto;max-width:45%;background:var(--mor-zemin);border-radius:16px;padding:12px 10px;font-weight:700;color:var(--mor-koyu);font-size:16px;text-align:center">${kacis(v.ipa)}</div>
-          </div>
-          <button class="btn acik tam" data-ders="${s}">Kelimeyi aç</button>
-        </div>` : `
-        <div class="kartK vurgulu bos">🎉 Listedeki bütün kelimeleri öğrendin!</div>`}
-        <div class="izgara">
-          <button class="kisayol" data-git="kelimeler"><span class="i">📚</span><span><b>Kelime Hazinesi</b><small>${TUM.length} kelimeyi incele</small></span></button>
-          <button class="kisayol" data-git="pratik"><span class="i">🎤</span><span><b>Telaffuz Çalışması</b><small>Dinle ve söyle</small></span></button>
-          <button class="kisayol" data-git="pratik"><span class="i">🔁</span><span><b>Günlük Tekrar</b><small>${tekrar ? tekrar + ' kelime bekliyor' : 'Bekleyen yok'}</small></span></button>
-          <button class="kisayol" data-git="ilerleme"><span class="i">📊</span><span><b>İlerlemem</b><small>Başarı durumunu gör</small></span></button>
-        </div>
-        `;
-    },
-
-    dersler() {
-      const D = window.Dersler;
-      const dl = D.liste();
+      const tekrar = IL.tekrarListesi().length;
+      const oz = IL.ozet(OYUN_KELIMELERI);
       const seviyeler = [...new Set(dl.map((d) => d.seviye))];
-      const ikon = { tamam: '✅', acik: '▶', kilitli: '🔒' };
-      const kart = (no) => {
-        const sd = dl.filter((d) => d.seviye === no);
-        const biten = sd.filter((d) => D.durum(d.id) === 'tamam').length;
-        const acik = sd.some((d) => D.durum(d.id) !== 'kilitli');
+      // Kaldığın konu kendiliğinden açık gelir; kullanıcının açıp kapattıkları korunur
+      if (sd && sd.seviye !== sonOtomatik) { acikKonular.delete(sonOtomatik); acikKonular.add(sd.seviye); sonOtomatik = sd.seviye; }
+      const konu = (no) => {
+        const sv = dl.filter((d) => d.seviye === no);
+        const sb = sv.filter((d) => D.durum(d.id) === 'tamam').length;
+        const bitti = sb === sv.length;
         return `
-        <div class="kartK${acik ? ' vurgulu' : ''}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <b style="font-size:17px">Seviye ${no} · ${kacis(sd[0].seviyeAd)}</b><span class="etiket mor">${biten} / ${sd.length}</span>
+        <details class="konu${bitti ? ' bitti' : ''}${sd && sd.seviye === no ? ' simdiki' : ''}" data-sv="${no}" ${acikKonular.has(no) ? 'open' : ''}>
+          <summary>
+            <span class="konu-no">${bitti ? '✓' : no}</span>
+            <span class="konu-ad"><b>${kacis(sv[0].seviyeAd)}</b><small>Seviye ${no} · ${sb} / ${sv.length} ders</small></span>
+            <span class="konu-ok" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="cubuk ince"><span style="width:${yuzde(sb, sv.length)}%"></span></div>
+          <div class="konu-dersler">
+            ${sv.map((d) => {
+              const du = D.durum(d.id);
+              const k = IL.veri.dersler[d.id];
+              const simdi = sd && sd.id === d.id;
+              const ikon = du === 'tamam' ? '✅' : du === 'kilitli' ? '🔒' : simdi ? '▶' : '';
+              const alt = du === 'tamam' ? 'Tamamlandı · en iyi %' + k.enIyi : du === 'kilitli' ? 'Önceki dersi bitirince açılır' : k ? 'Son deneme %' + k.son : simdi ? 'Sıradaki ders' : '';
+              return `<button class="konu-ders${simdi ? ' simdi' : ''}${du === 'kilitli' ? ' kilitli' : ''}" ${du === 'kilitli' ? 'disabled' : `data-dersac="${d.id}"`}>
+                <span class="kd-no">${d.no}</span>
+                <span class="kd-ad">${kacis(d.ad)}${alt ? `<small>${alt}</small>` : ''}</span>
+                <span class="kd-durum">${ikon}</span></button>`;
+            }).join('')}
           </div>
-          <div class="cubuk" style="margin:10px 0 12px"><span style="width:${yuzde(biten, sd.length)}%"></span></div>
-          <div class="liste">
-            ${sd.map((d) => { const du = D.durum(d.id); const k = IL.veri.dersler[d.id]; return `
-              <button class="satirK${du === 'kilitli' ? ' kilitli' : ''}" ${du === 'kilitli' ? 'disabled' : `data-dersac="${d.id}"`}>
-                <span class="no">${d.no}</span>
-                <span class="ana-yazi"><b style="font-size:16px;letter-spacing:0">${kacis(d.ad)}</b>
-                  <small>${du === 'tamam' ? 'Tamamlandı · en iyi %' + k.enIyi : du === 'acik' ? (k ? 'Son deneme %' + k.son + ' · tekrar dene' : 'Başlamaya hazır') : 'Önceki dersi bitirince açılır'}</small></span>
-                <span class="durum">${ikon[du]}</span></button>`; }).join('')}
-          </div>
-        </div>`;
+        </details>`;
       };
       return `
-        <h1 class="ekran-baslik">Dersler</h1>
-        <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. ${D.kilitli ? 'Dersler sırayla açılır; bir dersi geçmek' : 'İstediğin dersi açabilirsin; önerilen sıra yukarıdan aşağıya. Bir dersi tamamlamak'} için mini sınavda en az %${D.baraj} doğru gerekir.</p>
-        ${seviyeler.map(kart).join('')}
-        ${seviyeler.length < MUFREDAT.length ? `<div class="bolum-baslik">Sonraki seviyeler</div>
-        <div class="liste">
-          ${MUFREDAT.map(([ad, acik], i) => [ad, acik, i + 1]).filter((x) => !seviyeler.includes(x[2])).map(([ad, acik, no]) => `
-            <div class="satirK kilitli"><span class="no">${no}</span>
-              <span class="ana-yazi"><b style="font-size:16px;letter-spacing:0">${ad}</b><small>${acik}</small></span>
-              <span class="etiket gri">Hazırlanıyor</span></div>`).join('')}
-        </div>` : ''}`;
+        <div><div class="ust-selam">Merhaba 👋</div>
+          <h1 class="ust-baslik">${biten ? 'İngilizce okumaya devam!' : 'İngilizce okumaya başla!'}</h1></div>
+        <div class="kartK ilerleme-ozet">
+          <div style="display:flex;justify-content:space-between;font-weight:900"><span>Genel ilerleme</span><span>%${yuzde(biten, dl.length)}</span></div>
+          <div class="cubuk" style="margin:8px 0 6px"><span style="width:${yuzde(biten, dl.length)}%"></span></div>
+          <div class="not">Biten ders: <b>${biten} / ${dl.length}</b> · Öğrenilen kelime: <b>${oz.ogrenilen}</b></div>
+        </div>
+        ${sd ? `
+        <button class="devam-et" data-dersac="${sd.id}">
+          <span class="de-ikon">▶</span>
+          <span class="de-yazi"><small>${biten ? 'Devam et' : 'Başla'}</small><b>${kacis(sd.ad)}</b><small>Seviye ${sd.seviye} · ${kacis(sd.seviyeAd)} · Ders ${sd.no} / ${sd.toplam}</small></span>
+          <span class="de-ok">›</span>
+        </button>` : `
+        <div class="kartK vurgulu"><span class="etiket yesil">🏆 Tebrikler</span>
+          <p class="ekran-alt" style="margin-top:8px">12 konunun hepsini bitirdin! Kelimeler ve günlük tekrarla devam edebilirsin.</p></div>`}
+        ${tekrar ? `<button class="tekrar-serit" data-git="pratik">🔁 Günlük tekrar: <b>${tekrar} kelime</b> bekliyor <span>›</span></button>` : ''}
+        <div class="bolum-baslik" id="konular">Konular</div>
+        <div class="konular">${seviyeler.map(konu).join('')}</div>
+        <p class="not" style="text-align:center;margin:2px 0 0">${D.kilitli ? 'Dersler sırayla açılır; bir dersi geçmek' : 'İstediğin dersi açabilirsin; önerilen sıra yukarıdan aşağıya. Bir dersi tamamlamak'} için mini sınavda en az %${D.baraj} doğru gerekir.</p>
+        `;
     },
 
     kelimeler() {
@@ -307,6 +250,13 @@
   }
 
   // Ekrandaki düğmeler: data-ders (ders sayfası), data-deneme (Kendini dene), data-git (sekme)
+  // Konu aç/kapa durumunu hatırla (toggle olayı kabarmaz, yakalama aşamasında dinlenir)
+  ekranlar.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('konu')) return;
+    const no = +d.dataset.sv;
+    if (d.open) acikKonular.add(no); else acikKonular.delete(no);
+  }, true);
   ekranlar.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ders],[data-deneme],[data-git],[data-dersac],[data-telaffuz]');
     if (!t) return;
