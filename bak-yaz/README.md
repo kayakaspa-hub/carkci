@@ -13,7 +13,7 @@ Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorag
 Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 
 - **Ana Sayfa:** öğrenme ilerlemesi, sıradaki kelime ve "Derse başla", kısayollar.
-- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Diğer seviyeler hazırlanıyor.
+- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-8 de hazır (aşağıda); 9-12 hazırlanıyor.
   - Harf ekranı: büyük-küçük harf, İngilizce harf adı (Amerikan/İngiliz IPA, Türkçe yaklaşık okunuş), harfin kelime içindeki farklı sesleri ve örnek kelimeler, dinle / yavaş / sen söyle, Amerikan-İngiliz ses seçimi (telefonda İngiliz sesi yoksa Amerikan sesiyle çalar).
   - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
   - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
@@ -21,6 +21,12 @@ Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 - **Seviye 2 (harflerin sesleri), 7 ders:** ünsüz sesleri (2 ders), birden çok sesi olan ünsüzler (C, G, S, X, QU), kısa sesliler, uzun sesliler, zayıf ses (schwa), tekrar + sınav.
   Her ses ekranında: harf → IPA (Amerikan/İngiliz), Türkçe yaklaşık karşılık, "nasıl söylenir" ağız tarifi, harfin adıyla sesinin farkı, örnek kelimeler ve kelimenin bütün sesleri.
 - **Seviye 3 (sesleri birleştirme), 5 ders:** CVC kelimeler (CAT, BED, HOT…), dört sesli kelimeler (STOP, HAND…), tekrar + sınav.
+- **Seviye 4 (sesli harf kalıpları), 5 ders:** sessiz E (CAP/CAPE, KIT/KITE…), açık ve kapalı hece (GO/GOT, ME/MET…), sesli birleşimleri (AI, AY, EE, EA, OA, IE; OO, OW, OU, OI, OY, AW ve EA'nın kısa sesi), tekrar + sınav. Kelime çiftleri yan yana karşılaştırılır.
+- **Seviye 5 (iki harfin oluşturduğu sesler), 4 ders:** SH, CH, PH, CK; TH'nin iki sesi (/θ/ THINK, /ð/ THIS); NG, WH, QU; tekrar + sınav.
+- **Seviye 6 (karmaşık birleşimler), 3 ders:** IGH, TCH, DGE; EIGH ve OUGH'ın beş okunuşu (THOUGH, THROUGH, ENOUGH, THOUGHT, PLOUGH); tekrar + sınav.
+- **Seviye 7 (heceleme ve vurgu), 6 ders:** tek, iki, üç ve çok heceli kelimeler, vurgusu ilk hecede olmayan kelimeler, tekrar + sınav. Hece ve vurgu verisi `js/heceler.js`'ten (CMU) gelir. Sınav: kaç hece, vurgu hangi hecede, dinlediğin kelime.
+- **Seviye 8 (okunmayan harfler), 3 ders:** KN, WR, MB, H (HOUR); ISLAND, LISTEN, CASTLE, WALK; tekrar + sınav.
+- Bütün örnek kelimelerin okunuşu ve hangi harfin hangi sesi verdiği üretim sırasında CMU sözlüğü ile hizalanarak doğrulanır (`tools/mufredat-uret.py`); uymayan kelime olursa üretim durur.
   Birleştirme ekranı: sesler tek tek (C → /k/, A → /æ/, T → /t/), sonra kartlar birleşir: /k/ + /æ/ + /t/ → CAT; kelime önce yavaş, sonra normal hızda okunur.
 - Seviye 2-3 sınav soruları: kelimede turuncu harfin sesi, bu ses hangi kelimede var, dinlediğin kelime, kelimenin ilk/son sesi, kısa-uzun-zayıf, sesler hangi kelimeyi oluşturur, eksik sesli harf.
 - Bütün örnekler CMU sözlüğünden doğrulanır (`tools/mufredat-uret.py`).
@@ -65,10 +71,12 @@ Dosyalar Google Cloud Text-to-Speech ile üretilir (yapay ses, insan kaydı değ
 `tools/ses-uret.py` betiğini çalıştırır. Gerekli: depo sırrı `GOOGLE_TTS_API_KEY`. Anahtar uygulamaya girmez.
 Dosyalar yokken uygulama tek tek sesleri çalmaz, "ses kaydı hazırlanıyor" yazar; kelimelerin tamamı telefonun sesiyle çalınır.
 - **Kelimeler:** 247 kelime; arama, harf sayısına göre filtre, tekrar/öğrenilen filtresi. Dokununca kelime ders sayfası açılır.
-- **Pratik:** sıradaki kelimeyle "Kendini dene", günlük tekrar (son denemesinde hata yapılan kelimeler), Bak & Yaz hafıza oyunu.
+- **Pratik:** sıradaki kelimeyle "Kendini dene", günlük tekrar (aralıklı tekrar), Bak & Yaz hafıza oyunu.
 - **İlerleme:** öğrenilen/incelenen kelime, tekrar bekleyen, beceri yüzdeleri (harf bilgisi, okuma, heceleme, dinleme, söyleme).
 
-Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** sayılır; hata yapılırsa tekrar listesine girer.
+Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** sayılır.
+
+**Aralıklı tekrar:** her kelime bir kutuda durur. Hata yapılırsa ilk kutuya döner ve hemen tekrar listesine girer; tam doğru yapıldıkça bir üst kutuya geçer ve 1, 3, 7, 14, 30 gün sonra yeniden sorulur (`js/ilerleme.js`, `veri.srs`).
 
 | Dosya | Görevi |
 | --- | --- |

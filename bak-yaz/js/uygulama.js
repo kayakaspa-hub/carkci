@@ -204,9 +204,9 @@
         </div>
         <div class="kartK">
           <span class="etiket turuncu">🔁 Günlük tekrar</span>
-          <p class="ekran-alt" style="margin:8px 0 12px">${tekrar.length ? `Son denemesinde hata yaptığın <b>${tekrar.length}</b> kelime var. Tam doğru yapınca listeden çıkar.` : 'Tekrar bekleyen kelime yok. Kendini dene\'de hata yaptığın kelimeler buraya eklenir.'}</p>
+          <p class="ekran-alt" style="margin:8px 0 12px">${tekrar.length ? `Bugün tekrar zamanı gelen <b>${tekrar.length}</b> kelime var.` : 'Bugün bekleyen tekrar yok.' + (IL.sonrakiTekrarGunu() ? ` Sıradaki tekrar <b>${IL.sonrakiTekrarGunu()} gün</b> sonra.` : ' Kendini dene\'de çalıştığın kelimeler buraya eklenir.')}</p>
           ${tekrar.length ? `<button class="btn turuncu tam" data-deneme="${tekrar[0]}">🔁 Tekrara başla (${tekrar[0]})</button>` : ''}
-          <p class="not" style="margin:10px 0 0">Zamana yayılan aralıklı tekrar sistemi sonraki aşamada eklenecek.</p>
+          <p class="not" style="margin:10px 0 0">Aralıklı tekrar: hata yaptığın kelime hemen tekrar gelir; tam doğru yaptıkça 1, 3, 7, 14 ve 30 gün sonra yeniden sorulur.</p>
         </div>
         <div class="kartK">
           <span class="etiket mor">🎯 Bak &amp; Yaz</span>
@@ -227,7 +227,7 @@
           <div class="sayi"><b>${oz.ogrenilen}</b><small>Öğrenilen kelime</small></div>
           <div class="sayi"><b>${oz.incelenen}</b><small>İncelenen kelime</small></div>
           <div class="sayi"><b>${window.Dersler.liste().filter((d) => window.Dersler.durum(d.id) === 'tamam').length}<span style="font-size:16px;color:var(--soluk)"> / ${window.Dersler.liste().length}</span></b><small>Tamamlanan ders</small></div>
-          <div class="sayi"><b>${tekrar}</b><small>Tekrar bekleyen kelime</small></div>
+          <div class="sayi"><b>${tekrar}</b><small>Bugün tekrar</small></div>
           <div class="sayi"><b>${o.bolum}<span style="font-size:16px;color:var(--soluk)"> / ${o.bolumSayisi}</span></b><small>Bak &amp; Yaz bölümü</small></div>
         </div>
         <div class="kartK">

@@ -45,6 +45,17 @@ SES = {
     'AX': ('ə', 'ə', 'zayıf, belirsiz bir "ı"', 'Ağız gevşek, çok kısa ve hafif; vurgusuz hecelerde en sık duyulan ses.'),
     'KS': ('ks', 'ks', '"ks"', 'İki ses art arda: "k" + "s".'),
     'KW': ('kw', 'kw', '"ku"', '"k" + dudakları yuvarlayan "w".'),
+    'SH': ('ʃ', 'ʃ', '"ş" sesi', 'Türkçedeki "ş" gibi; dudaklar hafif öne doğru.'),
+    'CH': ('tʃ', 'tʃ', '"ç" sesi', 'Türkçedeki "ç" gibi.'),
+    'TH': ('θ', 'θ', '"t" ile "s" arası, sessiz', 'Dil ucunu üst dişlerin arasına koy ve ses tellerini titretmeden üfle (THINK). Türkçede yok.'),
+    'DH': ('ð', 'ð', '"d" ile "z" arası, sesli', 'Dil ucu dişlerin arasında; üflerken ses tellerini titret (THIS). Türkçede yok.'),
+    'NG': ('ŋ', 'ŋ', 'genizden "ng"', 'Dilin arkası damağa değer, ses burundan çıkar; sondaki "g" pek duyulmaz (SING).'),
+    'UH': ('ʊ', 'ʊ', 'kısa ve gevşek bir "u"', 'Kısa bir "u"; dudaklar az yuvarlak (BOOK).'),
+    'AW': ('aʊ', 'aʊ', '"au"', '"a"dan başlayıp "u"ya kayar (COW, HOUSE).'),
+    'OY': ('ɔɪ', 'ɔɪ', '"oy"', '"o"dan "i"ye kayar (BOY).'),
+    'AO': ('ɔ', 'ɔː', '"o" ile "a" arası', 'Dudaklar hafif yuvarlak, ağız açık; uzunca (SAW). Amerikan İngilizcesinde çoğu zaman /ɑ/ gibi söylenir.'),
+    'AH+F': ('ʌf', 'ʌf', '"af"', 'Kısa "a" + "f" (ENOUGH).'),
+    'SESSIZ': ('∅', '∅', 'okunmaz', 'Bu harf yazılır ama söylenmez; kelimeyi okurken atla.'),
 }
 
 
@@ -59,6 +70,8 @@ def ses_kimligi(fonlar):
         return 'KS'
     if cip == ['K', 'W']:
         return 'KW'
+    if cip == ['AH', 'F']:
+        return 'AH+F'
     return '+'.join(cip)
 
 
@@ -86,7 +99,7 @@ def ornek(w, anlam, grup, beklenen):
     fon, b = kelime_coz(w)
     k = 0
     for g, fl in b:
-        if g == grup and fl and ses_kimligi(fl) == beklenen:
+        if g == grup and ((beklenen == 'SESSIZ' and not fl) or (fl and ses_kimligi(fl) == beklenen)):
             return {'w': w, 'a': anlam, 'k': k, 'n': len(g), 'ipa': '/' + '.'.join(sozluk.analiz(w)['ipa']) + '/', 'b': birimler(b)}
         k += len(g)
     sys.exit(f'{w}: "{grup}" harfi {beklenen} sesi vermiyor -> {[(g, ses_kimligi(f) if f else "-") for g, f in b]}')
@@ -96,6 +109,19 @@ def ses_adimi(harfler, kimlik, ornekler, etiket=''):
     us, uk, tr, ipucu = SES[kimlik]
     return {'tur': 'ses', 'harf': harfler, 'ses': kimlik, 'ipa_us': '/' + us + '/', 'ipa_uk': '/' + uk + '/', 'tr': tr, 'ipucu': ipucu,
             'etiket': etiket, 'ornekler': [ornek(w, a, harfler, kimlik) for w, a in ornekler]}
+
+
+def cift_adimi(sol, sag, odak, aciklama):
+    """İki kelimeyi karşılaştırır (CAP / CAPE). odak: karşılaştırılan sesli harf."""
+    out = {'tur': 'cift', 'odak': odak, 'aciklama': aciklama}
+    for taraf, (w, a) in (('sol', sol), ('sag', sag)):
+        k = birlestir_adimi(w, a)
+        i = next(j for j, b in enumerate(k['birimler']) if b['g'] == odak)
+        k['odak'] = i
+        out[taraf] = k
+    if out['sol']['birimler'][out['sol']['odak']]['ses'] == out['sag']['birimler'][out['sag']['odak']]['ses']:
+        sys.exit(f'{sol[0]}/{sag[0]}: {odak} iki kelimede aynı sesi veriyor')
+    return out
 
 
 def birlestir_adimi(w, anlam):
@@ -173,16 +199,135 @@ S3 = [
     ('s3d4', 'Dört sesli kelimeler', 'Yan yana iki ünsüz de ayrı ayrı okunur: S + T + O + P = STOP.', [('STOP', 'durmak'), ('HAND', 'el'), ('LAMP', 'lamba'), ('BEST', 'en iyi'), ('MILK', 'süt'), ('JUMP', 'zıplamak')]),
 ]
 
+# ---------------- SEVİYE 4-8 ----------------
+def ses_dersi(i, ad, giris, adimlar):
+    return {'id': i, 'ad': ad, 'giris': giris, 'adimlar': adimlar}
+
+
+def tekrar_dersi(i, ad, giris):
+    return {'id': i, 'ad': ad, 'giris': giris, 'tekrar': True, 'adimlar': []}
+
+
+S4 = [
+    ses_dersi('s4d1', 'Sessiz E ile uzun sesli', 'Kelimenin sonuna okunmayan bir E gelince, önceki sesli harf kendi adı gibi uzun okunur: CAP → CAPE.', [
+        cift_adimi(('CAP', 'kep'), ('CAPE', 'pelerin'), 'A', 'CAP\'te A kısa /æ/; CAPE\'te sondaki E okunmaz ama A\'yı uzatır: /eɪ/.'),
+        cift_adimi(('KIT', 'takım, set'), ('KITE', 'uçurtma'), 'I', 'KIT\'te I kısa /ɪ/; KITE\'ta sessiz E yüzünden I adı gibi okunur: /aɪ/.'),
+        cift_adimi(('HOP', 'zıplamak'), ('HOPE', 'umut'), 'O', 'HOP\'ta O kısa /ɑ/; HOPE\'ta uzun /oʊ/.'),
+        cift_adimi(('CUT', 'kesmek'), ('CUTE', 'şirin'), 'U', 'CUT\'ta U kısa /ʌ/; CUTE\'ta uzun /ju/.'),
+        cift_adimi(('TAP', 'musluk'), ('TAPE', 'bant'), 'A', 'TAP: kısa A /æ/; TAPE: uzun A /eɪ/.'),
+        cift_adimi(('PIN', 'iğne'), ('PINE', 'çam'), 'I', 'PIN: kısa I /ɪ/; PINE: uzun I /aɪ/.'),
+    ]),
+    ses_dersi('s4d2', 'Açık ve kapalı hece', 'Sesli harf hecenin sonunda kalırsa (açık hece) çoğu zaman adı gibi uzun okunur: GO. Arkasından ünsüz gelirse (kapalı hece) kısa okunur: GOT.', [
+        cift_adimi(('GO', 'gitmek'), ('GOT', 'aldı'), 'O', 'GO açık hece: O uzun /oʊ/. GOT kapalı hece: O kısa /ɑ/.'),
+        cift_adimi(('ME', 'beni'), ('MET', 'tanıştı'), 'E', 'ME açık hece: E uzun /i/. MET kapalı hece: E kısa /ɛ/.'),
+        cift_adimi(('HI', 'merhaba'), ('HIT', 'vurmak'), 'I', 'HI açık hece: I uzun /aɪ/. HIT kapalı hece: I kısa /ɪ/.'),
+        cift_adimi(('NO', 'hayır'), ('NOT', 'değil'), 'O', 'NO açık hece: O uzun /oʊ/. NOT kapalı hece: O kısa /ɑ/.'),
+        cift_adimi(('WE', 'biz'), ('WET', 'ıslak'), 'E', 'WE açık hece: E uzun /i/. WET kapalı hece: E kısa /ɛ/.'),
+    ]),
+    ses_dersi('s4d3', 'Sesli harf birleşimleri 1', 'İki sesli harf yan yana gelince çoğu zaman tek bir ses verir; genellikle ilk harfin adı duyulur.', [
+        ses_adimi('AI', 'EY', [('RAIN', 'yağmur'), ('TRAIN', 'tren')], 'AI = uzun A'),
+        ses_adimi('AY', 'EY', [('DAY', 'gün'), ('PLAY', 'oynamak')], 'AY = uzun A'),
+        ses_adimi('EE', 'IY', [('SEE', 'görmek'), ('TREE', 'ağaç')], 'EE = uzun E'),
+        ses_adimi('EA', 'IY', [('EAT', 'yemek'), ('SEA', 'deniz')], 'EA = uzun E'),
+        ses_adimi('OA', 'OW', [('BOAT', 'tekne'), ('ROAD', 'yol')], 'OA = uzun O'),
+        ses_adimi('IE', 'AY', [('PIE', 'turta'), ('TIE', 'kravat')], 'IE = uzun I'),
+    ]),
+    ses_dersi('s4d4', 'Sesli harf birleşimleri 2', 'Bazı birleşimlerin birden çok sesi var: OO, OW ve EA kelimeye göre farklı okunur. Aynı yazım her zaman aynı sesi vermez.', [
+        ses_adimi('OO', 'UW', [('MOON', 'ay'), ('FOOD', 'yemek')], 'uzun OO'),
+        ses_adimi('OO', 'UH', [('BOOK', 'kitap'), ('LOOK', 'bakmak')], 'kısa OO'),
+        ses_adimi('OW', 'AW', [('COW', 'inek'), ('NOW', 'şimdi')], 'OW = "au"'),
+        ses_adimi('OW', 'OW', [('SNOW', 'kar'), ('SLOW', 'yavaş')], 'OW = uzun O'),
+        ses_adimi('EA', 'EH', [('BREAD', 'ekmek'), ('HEAD', 'baş')], 'EA = kısa E'),
+        ses_adimi('OU', 'AW', [('HOUSE', 'ev'), ('OUT', 'dışarı')], 'OU = "au"'),
+        ses_adimi('OI', 'OY', [('COIN', 'madeni para'), ('OIL', 'yağ')], 'OI = "oy"'),
+        ses_adimi('OY', 'OY', [('BOY', 'oğlan'), ('TOY', 'oyuncak')], 'OY = "oy"'),
+        ses_adimi('AW', 'AO', [('SAW', 'gördü'), ('DRAW', 'çizmek')], 'AW'),
+    ]),
+    tekrar_dersi('s4d5', 'Seviye 4 tekrarı ve sınav', 'Sessiz E, açık-kapalı hece ve sesli birleşimlerini tekrar et, sonra seviye sınavını çöz.'),
+]
+S5 = [
+    ses_dersi('s5d1', 'SH, CH, PH ve CK', 'Bu harf çiftleri iki harf olarak yazılır ama tek bir ses verir.', [
+        ses_adimi('SH', 'SH', [('SHIP', 'gemi'), ('FISH', 'balık')], 'SH = "ş"'),
+        ses_adimi('CH', 'CH', [('CHAIR', 'sandalye'), ('LUNCH', 'öğle yemeği')], 'CH = "ç"'),
+        ses_adimi('PH', 'F', [('PHONE', 'telefon'), ('GRAPH', 'grafik')], 'PH = "f"'),
+        ses_adimi('CK', 'K', [('DUCK', 'ördek'), ('BACK', 'arka')], 'CK = "k"'),
+    ]),
+    ses_dersi('s5d2', 'TH\'nin iki sesi', 'TH Türkçede olmayan iki ses verir: sessiz /θ/ (THINK) ve sesli /ð/ (THIS). İkisinde de dil ucu dişlerin arasındadır.', [
+        ses_adimi('TH', 'TH', [('THINK', 'düşünmek'), ('BATH', 'banyo')], 'sessiz TH /θ/'),
+        ses_adimi('TH', 'DH', [('THIS', 'bu'), ('MOTHER', 'anne')], 'sesli TH /ð/'),
+    ]),
+    ses_dersi('s5d3', 'NG, WH ve QU', 'NG genizden tek ses, WH çoğu zaman sadece /w/, QU ise "kw" okunur.', [
+        ses_adimi('NG', 'NG', [('SING', 'şarkı söylemek'), ('LONG', 'uzun')], 'NG = /ŋ/'),
+        ses_adimi('WH', 'W', [('WHAT', 'ne'), ('WHEN', 'ne zaman')], 'WH = /w/'),
+        ses_adimi('QU', 'KW', [('QUEEN', 'kraliçe'), ('QUICK', 'hızlı')], 'QU = /kw/'),
+    ]),
+    tekrar_dersi('s5d4', 'Seviye 5 tekrarı ve sınav', 'İki harfin oluşturduğu sesleri tekrar et; özellikle TH\'nin iki sesine dikkat et.'),
+]
+S6 = [
+    ses_dersi('s6d1', 'IGH, TCH ve DGE', 'Üç-dört harflik bu gruplarda bazı harfler hiç okunmaz: IGH\'de GH, TCH\'de T, DGE\'de D ve E.', [
+        ses_adimi('IGH', 'AY', [('NIGHT', 'gece'), ('LIGHT', 'ışık')], 'IGH = /aɪ/'),
+        ses_adimi('TCH', 'CH', [('CATCH', 'yakalamak'), ('WATCH', 'izlemek')], 'TCH = /tʃ/'),
+        ses_adimi('DG', 'JH', [('BRIDGE', 'köprü'), ('BADGE', 'rozet')], 'DGE = /dʒ/ (E okunmaz)'),
+    ]),
+    ses_dersi('s6d2', 'EIGH ve OUGH', 'EIGH hep /eɪ/ okunur. OUGH ise İngilizcenin en düzensiz yazımıdır: aynı dört harf kelimeye göre beş farklı ses verebilir.', [
+        ses_adimi('EIGH', 'EY', [('EIGHT', 'sekiz'), ('WEIGHT', 'ağırlık')], 'EIGH = /eɪ/'),
+        ses_adimi('OUGH', 'OW', [('THOUGH', 'gerçi'), ('DOUGH', 'hamur')], 'OUGH 1'),
+        ses_adimi('OUGH', 'UW', [('THROUGH', 'içinden')], 'OUGH 2'),
+        ses_adimi('OUGH', 'AH+F', [('ENOUGH', 'yeterli'), ('TOUGH', 'zor, sert')], 'OUGH 3'),
+        ses_adimi('OUGH', 'AO', [('THOUGHT', 'düşündü')], 'OUGH 4'),
+        ses_adimi('OUGH', 'AW', [('PLOUGH', 'saban'), ('BOUGH', 'dal')], 'OUGH 5'),
+    ]),
+    tekrar_dersi('s6d3', 'Seviye 6 tekrarı ve sınav', 'Karmaşık harf birleşimlerini tekrar et.'),
+]
+S8 = [
+    ses_dersi('s8d1', 'Okunmayan harfler 1', 'Bazı harfler yazılır ama hiç söylenmez. KN\'de K, WR\'de W, MB\'de B, bazı kelimelerin başındaki H.', [
+        ses_adimi('K', 'SESSIZ', [('KNIFE', 'bıçak'), ('KNOW', 'bilmek')], 'KN: K okunmaz'),
+        ses_adimi('W', 'SESSIZ', [('WRITE', 'yazmak'), ('WRONG', 'yanlış')], 'WR: W okunmaz'),
+        ses_adimi('B', 'SESSIZ', [('LAMB', 'kuzu'), ('CLIMB', 'tırmanmak')], 'MB: B okunmaz'),
+        ses_adimi('H', 'SESSIZ', [('HOUR', 'saat (süre)'), ('HONEST', 'dürüst')], 'H okunmaz'),
+    ]),
+    ses_dersi('s8d2', 'Okunmayan harfler 2', 'Kelimenin ortasında da okunmayan harfler olur: ISLAND\'de S, LISTEN ve CASTLE\'da T, WALK ve TALK\'ta L.', [
+        ses_adimi('S', 'SESSIZ', [('ISLAND', 'ada')], 'S okunmaz'),
+        ses_adimi('T', 'SESSIZ', [('LISTEN', 'dinlemek'), ('CASTLE', 'kale')], 'T okunmaz'),
+        ses_adimi('L', 'SESSIZ', [('WALK', 'yürümek'), ('TALK', 'konuşmak')], 'L okunmaz'),
+    ]),
+    tekrar_dersi('s8d3', 'Seviye 8 tekrarı ve sınav', 'Okunmayan harfleri tekrar et.'),
+]
+
+# Seviye 7 (heceleme): kelimeler js/heceler.js içindeki doğrulanmış hece verisinden seçilir
+_HV = json.loads(open(os.path.join(KOK, 'js/heceler.js'), encoding='utf-8').read().split('window.HECELER = ', 1)[1].rstrip().rstrip(';'))
+def hece_adimi(w):
+    if w not in _HV:
+        sys.exit(f'{w}: hece verisi yok')
+    return {'tur': 'heceleme', 'w': w}
+_vurgu2 = [w for w in ['ADVENTURE', 'ACHIEVEMENT', 'DEVELOPMENT', 'TOMORROW', 'BANANA', 'IMPORTANCE', 'TRANSPARENT', 'PERFORMANCE', 'RECOMMEND', 'UNDERSTAND']
+           if w in _HV and _HV[w]['vurgu'] > 0][:6]
+S7 = [
+    ses_dersi('s7d1', 'Tek heceli kelimeler', 'Hece, tek bir sesli ses etrafında toplanan ses grubudur. Bu kelimelerde tek sesli ses var, yani tek hece.', [hece_adimi(w) for w in ['CAT', 'DOG', 'SHIP', 'BOOK', 'NIGHT', 'PHONE']]),
+    ses_dersi('s7d2', 'İki heceli kelimeler', 'Kelimedeki sesli sesleri say: iki sesli ses = iki hece. Vurgulu heceyi biraz daha güçlü söyle.', [hece_adimi(w) for w in ['GARDEN', 'WINTER', 'PLANET', 'SILVER', 'CASTLE', 'KITCHEN']]),
+    ses_dersi('s7d3', 'Üç heceli kelimeler', 'Uzun kelimeleri hecelere ayırarak oku, sonra birleştir.', [hece_adimi(w) for w in ['LIBRARY', 'ELEPHANT', 'BEAUTIFUL', 'CALENDAR', 'HOSPITAL', 'ADVENTURE']]),
+    ses_dersi('s7d4', 'Çok heceli kelimeleri parçalama', 'Dört ve daha çok heceli kelimelerde heceleri tek tek oku; vurgunun yerini bul.', [hece_adimi(w) for w in ['UNIVERSITY', 'TELEVISION', 'VOCABULARY', 'INTERNATIONAL', 'ENCYCLOPEDIA', 'CONVERSATION']]),
+    ses_dersi('s7d5', 'Vurgu her zaman ilk hecede değil', 'İngilizcede vurgu kelimeye göre değişir; yanlış hecede vurgu yapmak kelimeyi anlaşılmaz yapabilir.', [hece_adimi(w) for w in _vurgu2]),
+    tekrar_dersi('s7d6', 'Seviye 7 tekrarı ve sınav', 'Hece sayma ve vurgu bulmayı tekrar et.'),
+]
+
 seviyeler = [
     {'no': 2, 'ad': 'Harflerin sesleri', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': a} for i, ad, g, a in S2]
         + [{'id': 's2d7', 'ad': 'Seviye 2 tekrarı ve sınav', 'giris': 'Bütün harf seslerini bir kez daha gözden geçir, sonra Seviye 2 sınavını çöz.', 'tekrar': True, 'adimlar': []}]},
     {'no': 3, 'ad': 'Sesleri birleştirme', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': [birlestir_adimi(w, a) for w, a in ws]} for i, ad, g, ws in S3]
         + [{'id': 's3d5', 'ad': 'Seviye 3 tekrarı ve sınav', 'giris': 'Öğrendiğin kelimeleri seslerinden birleştirerek oku.', 'tekrar': True, 'adimlar': []}]},
+    {'no': 4, 'ad': 'Sesli harf kalıpları', 'dersler': S4},
+    {'no': 5, 'ad': 'İki harfin oluşturduğu sesler', 'dersler': S5},
+    {'no': 6, 'ad': 'Karmaşık harf birleşimleri', 'dersler': S6},
+    {'no': 7, 'ad': 'Heceleme ve vurgu', 'dersler': S7},
+    {'no': 8, 'ad': 'Okunmayan harfler', 'dersler': S8},
 ]
 
 # Ses dosyası gereken sesler
-kullanilan = sorted({a['ses'] for s in seviyeler for d in s['dersler'] for a in d['adimlar'] if a['tur'] == 'ses'} |
-                    {b['ses'] for s in seviyeler for d in s['dersler'] for a in d['adimlar'] if a['tur'] == 'birlestir' for b in a['birimler'] if b['ses']})
+kullanilan = sorted(({a['ses'] for s in seviyeler for d in s['dersler'] for a in d['adimlar'] if a['tur'] == 'ses'} |
+                    {b['ses'] for s in seviyeler for d in s['dersler'] for a in d['adimlar'] if a['tur'] == 'birlestir' for b in a['birimler'] if b['ses']} |
+                    {b['ses'] for s in seviyeler for d in s['dersler'] for a in d['adimlar'] if a['tur'] == 'cift' for t in ('sol', 'sag') for b in a[t]['birimler'] if b['ses']})
+                   - {'SESSIZ'})
 sesler = {k: {'ipa_us': SES[k][0], 'ipa_uk': SES[k][1], 'tr': SES[k][2], 'ipucu': SES[k][3]} for k in kullanilan}
 
 with open(os.path.join(KOK, 'js/mufredat.js'), 'w', encoding='utf-8') as f:
@@ -191,4 +336,4 @@ with open(os.path.join(KOK, 'js/mufredat.js'), 'w', encoding='utf-8') as f:
     f.write('window.MUFREDAT = ' + json.dumps({'seviyeler': seviyeler, 'sesler': sesler}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 with open(os.path.join(KOK, 'tools/ses-listesi.json'), 'w', encoding='utf-8') as f:
     json.dump({k: {'us': SES[k][0], 'uk': SES[k][1]} for k in kullanilan}, f, ensure_ascii=False, indent=1)
-print(len(kullanilan), 'ses,', sum(len(d['adimlar']) for s in seviyeler for d in s['dersler']), 'adım doğrulandı')
+print(len(kullanilan), 'ses,', sum(len(d['adimlar']) for s in seviyeler for d in s['dersler']), 'adım doğrulandı,', sum(len(s['dersler']) for s in seviyeler), 'ders')

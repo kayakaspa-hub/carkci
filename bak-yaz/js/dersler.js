@@ -18,7 +18,7 @@
 
   // ---------- Ders listesi ve kilit durumu ----------
   const M = window.MUFREDAT || { seviyeler: [], sesler: {} };
-  const SEVIYE_ETIKET = { 1: 'Alfabe', 2: 'Harf sesleri', 3: 'Birleştirme' };
+  const SEVIYE_ETIKET = { 1: 'Alfabe', 2: 'Harf sesleri', 3: 'Birleştirme', 4: 'Sesli kalıpları', 5: 'Harf çiftleri', 6: 'Karmaşık', 7: 'Heceleme', 8: 'Okunmayan' };
   const liste = () => {
     const l = A.dersler.map((d, i) => ({ ...d, seviye: 1, seviyeAd: 'İngilizce alfabesi', no: i + 1, toplam: A.dersler.length }));
     M.seviyeler.forEach((sv) => sv.dersler.forEach((d, i) => l.push({ ...d, seviye: sv.no, seviyeAd: sv.ad, no: i + 1, toplam: sv.dersler.length })));
@@ -56,7 +56,7 @@
     if (d.seviye === 1) {
       if (d.tekrar) adimlar.push({ tur: 'tablo' });
       else d.harfler.forEach((L) => adimlar.push({ tur: 'harf', L }));
-    } else if (d.tekrar) adimlar.push({ tur: d.seviye === 2 ? 'tablo2' : 'tablo3' });
+    } else if (d.tekrar) adimlar.push({ tur: d.seviye === 2 ? 'tablo2' : d.seviye === 3 ? 'tablo3' : 'tabloGenel' });
     else d.adimlar.forEach((a) => adimlar.push(a));
     adimlar.push({ tur: 'sinav' }, { tur: 'sonuc' });
     adim = 0;
@@ -96,6 +96,7 @@
     e.ileri.hidden = a.tur === 'sinav' || a.tur === 'sonuc';
     e.ileri.textContent = adimlar[adim + 1] && adimlar[adim + 1].tur === 'sinav' ? 'Mini sınava geç ➜' : 'Devam ➜';
     ({ giris: girisCiz, harf: harfCiz, tablo: tabloCiz, ses: sesCiz, birlestir: birlestirCiz, tablo2: tablo2Ciz, tablo3: tablo3Ciz,
+      cift: ciftCiz, heceleme: hecelemeCiz, tabloGenel: tabloGenelCiz,
       sinav: sinavBasla, sonuc: sonucCiz })[a.tur](a);
   }
 
@@ -105,7 +106,7 @@
     if (d.seviye > 1) {
       const kayitYok = !Ses.dosyaSayisi();
       e.govde.innerHTML = `
-        <div class="dg-ust">${d.tekrar ? '🔁' : d.seviye === 2 ? '👄' : '🔗'}</div>
+        <div class="dg-ust">${d.tekrar ? '🔁' : { 2: '👄', 3: '🔗', 4: '🔤', 5: '👯', 6: '🧩', 7: '✂️', 8: '🤫' }[d.seviye] || '📘'}</div>
         <h2 class="dg-baslik">${kacis(d.ad)}</h2>
         <p class="dg-yazi">${kacis(d.giris)}</p>
         ${d.seviye === 2 && !d.tekrar ? '<div class="dg-not">Her ekranda bir harfin kelime içindeki <b>sesini</b> öğreneceksin: IPA gösterimi, Türkçe yaklaşık karşılığı, ağzın nasıl hareket ettiği ve örnek kelimeler.</div>' : ''}
@@ -240,29 +241,30 @@
 
   // ---------- Seviye 2: ses ekranı ----------
   function sesCiz(a) {
-    const ipa = ipaAksan(a);
-    const kayit = Ses.sesVar(a.ses, aksan());
+    const sessiz = a.ses === 'SESSIZ';
+    const ipa = sessiz ? '∅' : ipaAksan(a);
+    const kayit = !sessiz && Ses.sesVar(a.ses, aksan());
     const harfAdi = a.harf.length === 1 && A.harfler[a.harf] ? (aksan() === 'uk' ? A.harfler[a.harf].ad_uk : A.harfler[a.harf].ad_us) : '';
     e.govde.innerHTML = `
       ${a.etiket ? '<div class="ss-etiket"><span class="etiket mor">' + kacis(a.etiket) + '</span></div>' : ''}
-      <div class="ss-ust"><span class="ss-harf">${a.harf}</span><span class="ss-ok">→</span><span class="ss-ipa ipa">${ipa}</span></div>
-      <div class="ss-tr">Yaklaşık: <b>${kacis(a.tr)}</b></div>
-      <button class="btn ${kayit ? 'ana' : 'acik'} tam" id="ssDinle" ${kayit ? '' : 'disabled'}>${kayit ? '🔊 Sesi dinle' : '🔇 Ses kaydı hazırlanıyor'}</button>
-      ${aksanSecici()}
+      <div class="ss-ust${a.harf.length > 2 ? ' uzun' : ''}"><span class="ss-harf">${a.harf}</span><span class="ss-ok">→</span><span class="ss-ipa ipa">${ipa}</span></div>
+      <div class="ss-tr">${sessiz ? '<b>Okunmaz</b>' : 'Yaklaşık: <b>' + kacis(a.tr) + '</b>'}</div>
+      ${sessiz ? '<div class="dg-not">🤫 Bu kelimelerde <b>' + a.harf + '</b> yazılır ama <b>hiç okunmaz</b>.</div>' : `<button class="btn ${kayit ? 'ana' : 'acik'} tam" id="ssDinle" ${kayit ? '' : 'disabled'}>${kayit ? '🔊 Sesi dinle' : '🔇 Ses kaydı hazırlanıyor'}</button>`}
+      ${sessiz ? '' : aksanSecici()}
       <div class="dg-not">👄 <b>Nasıl söylenir?</b> ${kacis(a.ipucu)}</div>
-      ${harfAdi ? `<div class="dg-not kucuk">🔤 ${a.harf} harfinin <b>adı</b> ${harfAdi}; bu kelimelerdeki <b>sesi</b> ${ipa}.${harfAdi.replace(/[ː]/g, '') === ipa.replace(/[ː]/g, '') ? ' Burada ses, harfin adıyla aynı.' : ' İkisi farklı.'}</div>` : ''}
+      ${harfAdi && !sessiz ? `<div class="dg-not kucuk">🔤 ${a.harf} harfinin <b>adı</b> ${harfAdi}; bu kelimelerdeki <b>sesi</b> ${ipa}.${harfAdi.replace(/[ː]/g, '') === ipa.replace(/[ː]/g, '') ? ' Burada ses, harfin adıyla aynı.' : ' İkisi farklı.'}</div>` : ''}
       <div class="hf-bolum">
         <div class="hf-bolum-baslik">Örnek kelimeler</div>
         <div class="hd-ornekler">${a.ornekler.map((o) => `
           <button class="hd-ornek" data-w="${o.w}"><b>${isaretle(o)}</b> <span class="ipa">${o.ipa}</span> 🔊<small>${kacis(o.a)}</small>${birimCipleri(o.b)}</button>`).join('')}</div>
         <div class="hd-not">Turuncu harf(ler) bu sesi veriyor. Türkçe karşılıklar yaklaşıktır.</div>
       </div>
-      ${kayit ? '' : kayitYokNotu()}`;
-    $('ssDinle').onclick = () => sesiCal(a.ses);
+      ${kayit || sessiz ? '' : kayitYokNotu()}`;
+    if (!sessiz) $('ssDinle').onclick = () => sesiCal(a.ses);
     e.govde.querySelectorAll('.hd-ornek').forEach((x) => { x.onclick = () => konus(x.dataset.w.toLowerCase(), 0.85); });
     aksanBagla(() => sesCiz(a));
     const no = sira;
-    setTimeout(() => { if (no === sira) { if (!sesiCal(a.ses)) konus(a.ornekler[0].w.toLowerCase(), 0.85); } }, 400);
+    setTimeout(() => { if (no === sira) { if (sessiz || !sesiCal(a.ses)) konus(a.ornekler[0].w.toLowerCase(), 0.85); } }, 400);
   }
 
   // ---------- Seviye 3: birleştirme ekranı ----------
@@ -365,6 +367,143 @@
     });
   }
 
+  // ---------- Seviye 4: kelime çifti karşılaştırma ----------
+  const UZUN = ['EY', 'IY', 'AY', 'OW', 'YUW'];
+  function ciftKart(k, yan) {
+    const o = k.birimler[k.odak];
+    return `<div class="cf-kart">
+      <div class="cf-kelime">${k.birimler.map((b, i) => `<span class="${i === k.odak ? 'odak' : b.ses ? '' : 'sessiz'}">${b.g}</span>`).join('')}</div>
+      <div class="cf-ipa ipa">${k.ipa}</div>
+      <div class="cf-anlam">${kacis(k.a)}</div>
+      <div class="cf-odak"><b>${o.g}</b> → <span class="ipa">${o.ipa}</span><small>${UZUN.includes(o.ses) ? 'uzun (harfin adı gibi)' : 'kısa'}</small></div>
+      <button class="btn ${yan === 'sol' ? 'mavi' : 'ana'}" data-cf="${yan}">🔊 Dinle</button>
+    </div>`;
+  }
+  function ciftCiz(a) {
+    e.govde.innerHTML = `
+      <div class="bl-baslik">Karşılaştır</div>
+      <div class="cf-ikili">${ciftKart(a.sol, 'sol')}<div class="cf-ok">⇄</div>${ciftKart(a.sag, 'sag')}</div>
+      <div class="dg-not">💡 ${kacis(a.aciklama)}</div>
+      <button class="btn turuncu tam" id="cfIkisi">▶ İkisini art arda dinle</button>`;
+    e.govde.querySelectorAll('[data-cf]').forEach((b) => { b.onclick = () => konus(a[b.dataset.cf].w.toLowerCase(), 0.75); });
+    $('cfIkisi').onclick = () => { const no = ++sira; konus(a.sol.w.toLowerCase(), 0.75, () => setTimeout(() => { if (no === sira) konus(a.sag.w.toLowerCase(), 0.75); }, 600)); };
+    const no = sira;
+    setTimeout(() => { if (no === sira) $('cfIkisi').onclick(); }, 400);
+  }
+
+  // ---------- Seviye 7: heceleme ----------
+  const HV = window.HECELER || {};
+  const heceParcalari = (w) => HV[w].h.map((x) => x[0].map((p) => p[0]).join(''));
+  function hecelemeCiz(a) {
+    const v = HV[a.w];
+    const en = heceParcalari(a.w);
+    const tr = v.h.map((x) => x[1]);
+    const b = window.Ders.bilgiler(a.w);
+    e.govde.innerHTML = `
+      <div class="hc-kelime">${kacis(a.w)}</div>
+      <div class="hc-alt"><span class="ipa">${v.ipa}</span> · ${kacis(b ? b.anlam : '')}</div>
+      <div class="hc-bilgi"><b>${en.length}</b> hece${en.length > 1 ? ' · vurgu <b>' + (v.vurgu + 1) + '.</b> hecede' : ''}</div>
+      <div class="hc-heceler" id="hcHeceler">${en.map((h, i) => `
+        <button class="hc-hece${i === v.vurgu && en.length > 1 ? ' vurgu' : ''}" data-i="${i}">
+          ${i === v.vurgu && en.length > 1 ? '<span class="vb">VURGU</span>' : ''}<b>${h}</b><span>${kacis(tr[i])}</span><i class="ipa">${v.h[i][2]}</i></button>`).join('')}</div>
+      <div class="hf-dugmeler iki">
+        <button class="btn turuncu" id="hcSira">▶ Hece hece</button>
+        <button class="btn ana" id="hcKelime">🔊 Kelime</button>
+      </div>
+      <div class="dg-not kucuk">💡 Heceyi bulmak için sesli sesleri say: her sesli ses bir hece demektir. Vurgulu heceyi biraz daha güçlü ve uzun söyle. Hece sesleri Türkçe yaklaşık okunuştan çalınır.</div>
+      <button class="btn acik tam" id="hcAnaliz">📖 Kelime analizini aç</button>`;
+    const kartlar = [...e.govde.querySelectorAll('.hc-hece')];
+    kartlar.forEach((k) => { k.onclick = () => { kartlar.forEach((x) => x.classList.toggle('simdi', x === k)); Ses.cal(tr[+k.dataset.i], 'tr', 0.8); }; });
+    $('hcKelime').onclick = () => konus(a.w.toLowerCase(), 0.85);
+    $('hcSira').onclick = () => {
+      const no = ++sira;
+      let i = 0;
+      const adimAt = () => {
+        if (no !== sira) return;
+        if (i < tr.length) { kartlar.forEach((x, j) => x.classList.toggle('simdi', j === i)); Ses.cal(tr[i++], 'tr', 0.8, null, () => setTimeout(adimAt, 400)); }
+        else { kartlar.forEach((x) => x.classList.remove('simdi')); konus(a.w.toLowerCase(), 0.8); }
+      };
+      adimAt();
+    };
+    $('hcAnaliz').onclick = () => window.Ders.ac(a.w);
+    const no = sira;
+    setTimeout(() => { if (no === sira) konus(a.w.toLowerCase(), 0.85); }, 400);
+  }
+
+  // ---------- Seviye 4-8 tekrar tablosu ----------
+  function tabloGenelCiz() {
+    const ogeler = seviyeDersleri(ders.seviye).filter((d) => !d.tekrar).flatMap((d) => d.adimlar);
+    const etiket = (a) => a.tur === 'ses' ? `<b>${a.harf}</b><span class="ipa">${a.ses === 'SESSIZ' ? 'okunmaz' : ipaAksan(a)}</span><small>${kacis(a.ornekler[0].w)}</small>`
+      : a.tur === 'cift' ? `<b style="font-size:16px">${a.sol.w} / ${a.sag.w}</b><small>${kacis(a.odak)} kısa / uzun</small>`
+      : `<b style="font-size:16px">${a.w}</b><small>${heceParcalari(a.w).length} hece</small>`;
+    e.govde.innerHTML = `
+      <h2 class="dg-baslik">${kacis(ders.seviyeAd)}</h2>
+      <p class="dg-yazi">Bir karta dokun: tekrar gör ve dinle.</p>
+      <div class="ses-tablo">${ogeler.map((a, i) => `<button data-i="${i}">${etiket(a)}</button>`).join('')}</div>
+      <div class="bl-detay" id="tgDetay">Bir karta dokun.</div>`;
+    e.govde.querySelectorAll('.ses-tablo button').forEach((b) => {
+      b.onclick = () => {
+        const a = ogeler[+b.dataset.i];
+        e.govde.querySelectorAll('.ses-tablo button').forEach((x) => x.classList.toggle('secili', x === b));
+        const d = $('tgDetay');
+        if (a.tur === 'ses') {
+          const o = a.ornekler[0];
+          d.innerHTML = `<b>${a.harf}</b> → ${a.ses === 'SESSIZ' ? 'okunmaz' : '<span class="ipa">' + ipaAksan(a) + '</span> · ' + kacis(a.tr)}<br>Örnek: <b>${isaretle(o)}</b> (${kacis(o.a)})`;
+          if (a.ses === 'SESSIZ' || !sesiCal(a.ses)) konus(o.w.toLowerCase(), 0.85);
+        } else if (a.tur === 'cift') {
+          d.innerHTML = `<b>${a.sol.w}</b> <span class="ipa">${a.sol.ipa}</span> ⇄ <b>${a.sag.w}</b> <span class="ipa">${a.sag.ipa}</span><br>${kacis(a.aciklama)}`;
+          const no = ++sira; konus(a.sol.w.toLowerCase(), 0.75, () => setTimeout(() => { if (no === sira) konus(a.sag.w.toLowerCase(), 0.75); }, 500));
+        } else {
+          const v = HV[a.w];
+          d.innerHTML = `<b>${heceParcalari(a.w).join(' · ')}</b> <span class="ipa">${v.ipa}</span><br>${heceParcalari(a.w).length} hece${heceParcalari(a.w).length > 1 ? ', vurgu ' + (v.vurgu + 1) + '. hecede' : ''}`;
+          konus(a.w.toLowerCase(), 0.8);
+        }
+      };
+    });
+  }
+
+  // ---------- Seviye 4-8 sınav soruları ----------
+  const SORU_CIFT = {
+    uzun(a) {
+      const uzun = UZUN.includes(a.sol.birimler[a.sol.odak].ses) ? a.sol : a.sag;
+      return { tur: 'okuma', L: a.odak, soru: `Hangi kelimede <b>${a.odak}</b> harfi kendi adı gibi (uzun) okunur?`,
+        secenekler: karistir([a.sol.w, a.sag.w]).map((x) => ({ m: x, d: x === uzun.w })), aciklama: a.aciklama };
+    },
+    ipa(a, havuz) {
+      const k = karistir([a.sol, a.sag])[0];
+      const diger = havuz.flatMap((x) => (x.tur === 'cift' ? [x.sol.w, x.sag.w] : [])).filter((w) => w !== k.w);
+      return { tur: 'ses', L: a.odak, soru: `<span class="ipa">${k.ipa}</span> hangi kelimenin okunuşu?`, dinle: () => konus(k.w.toLowerCase(), 0.8),
+        secenekler: siklar(k.w, [a.sol.w === k.w ? a.sag.w : a.sol.w, ...diger]), aciklama: `${k.w} = ${k.a}, ${k.ipa}` };
+    },
+  };
+  const SORU_HECE = {
+    sayi(a) {
+      const n = heceParcalari(a.w).length;
+      const adaylar = [n - 1, n + 1, n + 2, n - 2].filter((x) => x > 0).map(String);
+      return { tur: 'hece', L: a.w, soru: `<b>${a.w}</b> kaç heceli?`, dinle: () => konus(a.w.toLowerCase(), 0.8),
+        secenekler: siklar(String(n), adaylar), aciklama: `${heceParcalari(a.w).join(' · ')} → ${n} hece` };
+    },
+    vurgu(a) {
+      const en = heceParcalari(a.w);
+      if (en.length < 2 || new Set(en).size !== en.length) return null;
+      const v = HV[a.w];
+      return { tur: 'hece', L: a.w, soru: `<b>${a.w}</b> kelimesinde vurgu hangi hecede?`, dinle: () => konus(a.w.toLowerCase(), 0.8),
+        secenekler: en.map((h, i) => ({ m: h, d: i === v.vurgu })), aciklama: `Vurgu ${v.vurgu + 1}. hecede: ${en[v.vurgu]} (${v.ipa})` };
+    },
+    dinle(a, havuz) {
+      return { tur: 'dinleme', L: a.w, soru: 'Dinlediğin kelime hangisi?', dinle: () => konus(a.w.toLowerCase(), 0.85),
+        secenekler: siklar(a.w, havuz.map((x) => x.w)), aciklama: `${a.w}` };
+    },
+  };
+  const SORU_SESSIZ = {
+    hangi(a) {
+      const o = karistir(a.ornekler)[0];
+      const harfler = [...new Set(o.w.split(''))];
+      return { tur: 'harf', L: a.harf, soru: `<b>${kacis(o.w)}</b> kelimesinde hangi harf okunmaz?`, dinle: () => konus(o.w.toLowerCase(), 0.8),
+        secenekler: siklar(a.harf, harfler), aciklama: `${o.w}: ${a.harf} yazılır ama okunmaz (${o.ipa}).` };
+    },
+  };
+
   // ---------- Seviye 2-3 sınav soruları ----------
   // Doğru cevap + farklı yanlışlardan 4 şık
   function siklar(dogru, adaylar, bicim = (x) => x) {
@@ -406,7 +545,7 @@
     // Kısa mı, uzun mu, zayıf mı?
     tur(a) {
       const m = /kısa|uzun|vurgusuz/.exec(a.etiket || '');
-      if (!m) return null;
+      if (!m || a.harf.length !== 1) return null;
       const dogru = { kısa: 'kısa ses', uzun: 'uzun ses (harfin adı gibi)', vurgusuz: 'zayıf ses /ə/' }[m[0]];
       const o = karistir(a.ornekler)[0];
       return { tur: 'okuma', L: a.harf, soru: `<b>${isaretle(o)}</b> kelimesindeki turuncu ${a.harf} nasıl okunur?`, dinle: () => konus(o.w.toLowerCase(), 0.85),
@@ -441,22 +580,21 @@
   };
   function sinavHazirla23() {
     const d = ders;
-    const tur = d.seviye === 2 ? 'ses' : 'birlestir';
-    const tum = seviyeAdimlari(d.seviye, tur);
-    const ders_ = d.tekrar ? tum : d.adimlar.filter((a) => a.tur === tur);
-    const havuz = d.tekrar ? tum : [...ders_, ...karistir(tum.filter((x) => !ders_.includes(x))).slice(0, 4)];
-    const G = d.seviye === 2 ? SORU2 : SORU3;
-    const turler = Object.keys(G);
-    const hedef = d.tekrar ? 12 : Math.min(10, ders_.length * 2);
+    const tum = seviyeDersleri(d.seviye).filter((x) => !x.tekrar).flatMap((x) => x.adimlar);
+    const dersin = d.tekrar ? tum : d.adimlar;
+    const havuz = d.tekrar ? tum : [...dersin, ...karistir(tum.filter((x) => !dersin.includes(x))).slice(0, 4)];
+    const uretici = (a) => (a.tur === 'cift' ? SORU_CIFT : a.tur === 'heceleme' ? SORU_HECE : a.tur === 'birlestir' ? SORU3
+      : a.ses === 'SESSIZ' ? { ...SORU_SESSIZ, dinle: SORU2.dinle } : SORU2);
+    const ayniTur = (a) => havuz.filter((x) => x.tur === a.tur);
+    const hedef = d.tekrar ? 12 : Math.min(10, Math.max(6, dersin.length * 2));
     const out = [];
-    let deneme = 0;
-    let liste_ = karistir(ders_);
-    while (out.length < hedef && deneme < 200) {
+    const liste_ = karistir(dersin);
+    for (let deneme = 0; out.length < hedef && deneme < 300; deneme++) {
       const a = liste_[deneme % liste_.length];
-      const t = turler[Math.floor(Math.random() * turler.length)];
-      const q = G[t](a, havuz);
-      deneme++;
-      if (q && q.secenekler.length >= 2) out.push(q);
+      const G = uretici(a);
+      const t = Object.keys(G)[Math.floor(Math.random() * Object.keys(G).length)];
+      const q = G[t](a, ayniTur(a));
+      if (q && q.secenekler.length >= 2 && q.secenekler.filter((o) => o.d).length === 1) out.push(q);
     }
     return karistir(out);
   }

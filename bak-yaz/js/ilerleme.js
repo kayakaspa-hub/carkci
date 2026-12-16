@@ -9,12 +9,22 @@
     beceri: {},      // tur: { d: doğru, t: toplam }  (hece, dinleme, harf, okuma, soyleme)
     dersler: {},     // ders id: { tamam, enIyi (%), son (%), sayi, tarih }
     harfHata: {},
-    telaffuz: {},    // KELIME: { son, enIyi, sayi, tarih } yalnızca gerçek (Azure) telaffuz puanları    // HARF: yanlış sayısı (doğru cevapla azalır); tekrar derslerinde öne alınır
+    telaffuz: {},    // KELIME: { son, enIyi, sayi, tarih } yalnızca gerçek (Azure) telaffuz puanları
+    srs: {},         // KELIME: { kutu 0-5, sonraki (zaman) }  aralıklı tekrar
     ayar: { efekt: true, aksan: 'us' },
   });
   let veri;
   try { veri = Object.assign(bos(), JSON.parse(localStorage.getItem(ANAHTAR)) || {}); } catch (e) { veri = bos(); }
   veri.telaffuz = veri.telaffuz || {};
+  // Aralıklı tekrar (Leitner kutuları): tam doğru → bir üst kutu, hata → ilk kutu ve hemen tekrar.
+  const GUN = 86400000;
+  const ARALIK = [0, 1, 3, 7, 14, 30]; // gün
+  if (!veri.srs) {
+    veri.srs = {};
+    Object.entries(veri.deneme).forEach(([w, d]) => {
+      veri.srs[w] = d.son === d.toplam ? { kutu: 1, sonraki: (d.tarih || Date.now()) + GUN } : { kutu: 0, sonraki: d.tarih || Date.now() };
+    });
+  }
   veri.ayar = Object.assign(bos().ayar, veri.ayar);
   // Eski Bak & Yaz kaydındaki ses ayarını taşı
   try { const eski = JSON.parse(localStorage.getItem('bakyaz-v2')); if (eski && eski.ses === false && !localStorage.getItem(ANAHTAR)) veri.ayar.efekt = false; } catch (e) {}
@@ -30,6 +40,10 @@
       const k = veri.deneme[w] || { enIyi: 0, sayi: 0 };
       k.son = dogru; k.toplam = toplam; k.enIyi = Math.max(k.enIyi || 0, dogru); k.sayi = (k.sayi || 0) + 1; k.tarih = Date.now();
       veri.deneme[w] = k;
+      const r = veri.srs[w] || { kutu: 0 };
+      r.kutu = dogru === toplam ? Math.min(r.kutu + 1, ARALIK.length - 1) : 0;
+      r.sonraki = Date.now() + ARALIK[r.kutu] * GUN;
+      veri.srs[w] = r;
       (adimlar || []).forEach(({ tur, dogru: d }) => {
         const b = veri.beceri[tur] || { d: 0, t: 0 };
         b.t += 1; if (d) b.d += 1;
@@ -44,9 +58,21 @@
       if (d) return d.son === d.toplam ? 'ogrenildi' : 'tekrar';
       return veri.incelenen[w] ? 'incelendi' : '';
     },
-    // Son denemesi tam olmayan kelimeler, en eskisi önce
+    // Zamanı gelmiş tekrarlar: hatalı kelimeler hemen, doğru bilinenler 1-3-7-14-30 gün sonra; en eskisi önce
     tekrarListesi() {
-      return Object.entries(veri.deneme).filter(([, d]) => d.son !== d.toplam).sort((a, b) => a[1].tarih - b[1].tarih).map(([w]) => w);
+      const simdi = Date.now();
+      return Object.entries(veri.srs).filter(([, r]) => r.sonraki <= simdi).sort((a, b) => a[1].sonraki - b[1].sonraki).map(([w]) => w);
+    },
+    // { kutu, gun (kalan gün, 0 = bugün) } ya da null
+    tekrarBilgisi(w) {
+      const r = veri.srs[w];
+      return r ? { kutu: r.kutu, gun: Math.max(0, Math.ceil((r.sonraki - Date.now()) / GUN)) } : null;
+    },
+    // En yakın gelecek tekrar (gün) — bekleyen yoksa
+    sonrakiTekrarGunu() {
+      const simdi = Date.now();
+      const g = Object.values(veri.srs).map((r) => r.sonraki).filter((t) => t > simdi).sort((a, b) => a - b)[0];
+      return g ? Math.ceil((g - simdi) / GUN) : null;
     },
     ozet(kelimeler) {
       let ogrenilen = 0, incelenen = 0;

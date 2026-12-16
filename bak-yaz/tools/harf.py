@@ -38,11 +38,13 @@ def _tablo():
     ekle('U', ['W'], 1)            # GU, QU içinde
     ekle('M', ['AH', 'M'], 2)      # -SM: "enthusiasm"
     ekle('LE', ['AH', 'L'])        # -BLE, -TLE, -CLE: "bıl"
+    ekle('GH', ['F'], 1)
+    ekle('OUGH', ['AH', 'F']); ekle('OUGH', ['AO', 'F']); ekle('AUGH', ['AE', 'F'])  # ENOUGH, COUGH, LAUGH
     # İki-üç harfli ünsüz grupları
     for g, fl in [('SH', ['SH']), ('CH', ['CH']), ('CH', ['K']), ('CH', ['SH']), ('TH', ['TH']), ('TH', ['DH']), ('TH', ['T']),
-                  ('PH', ['F']), ('GH', ['F']), ('GH', ['G']), ('CK', ['K']), ('NG', ['NG']), ('NG', ['NG', 'G']), ('NK', ['NG', 'K']),
+                  ('PH', ['F']), ('GH', ['G']), ('CK', ['K']), ('NG', ['NG']), ('NG', ['NG', 'G']), ('NK', ['NG', 'K']),
                   ('QU', ['K', 'W']), ('QU', ['K']), ('WH', ['W']), ('WH', ['HH']), ('GN', ['N']),
-                  ('MB', ['M']), ('TCH', ['CH']), ('DG', ['JH']), ('SC', ['S']), ('PS', ['S']), ('RH', ['R']),
+                  ('TCH', ['CH']), ('DG', ['JH']), ('SC', ['S']), ('PS', ['S']), ('RH', ['R']),
                   ('TI', ['SH']), ('SI', ['SH']), ('SI', ['ZH']), ('CI', ['SH']), ('SSI', ['SH']), ('TU', ['CH', 'UW']), ('TU', ['CH', 'AH']),
                   ('TU', ['CH', 'ER']), ('DU', ['JH', 'UW']), ('DU', ['JH', 'AH']), ('SU', ['ZH', 'ER']), ('SU', ['SH', 'ER'])]:
         ekle(g, fl, 0)
