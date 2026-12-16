@@ -79,7 +79,12 @@
       let sdHarf = '', sdIpa = '';
       if (sd && sd.seviye === 1) { sdHarf = sd.tekrar ? 'A–Z' : sd.harfler[0] + ' ' + sd.harfler[0].toLowerCase(); sdIpa = sd.tekrar ? '' : window.ALFABE.harfler[sd.harfler[0]].ad_us; }
       else if (sd && !sd.tekrar && sd.adimlar[0].tur === 'ses') { sdHarf = sd.adimlar[0].harf; sdIpa = sd.adimlar[0].ipa_us; }
-      else if (sd && !sd.tekrar) { sdHarf = sd.adimlar[0].w; sdIpa = sd.adimlar[0].ipa; }
+      else if (sd && !sd.tekrar && sd.adimlar[0].tur === 'cumle') { sdHarf = '💬'; sdIpa = ''; }
+      else if (sd && !sd.tekrar) {
+        const a0 = sd.adimlar[0];
+        sdHarf = a0.w || (a0.sol ? a0.sol.w + ' / ' + a0.sag.w : '');
+        sdIpa = a0.tur === 'coz' ? '' : a0.ipa || a0.us || (a0.sol ? '' : (window.HECELER[a0.w] || {}).ipa || '');
+      }
       else if (sd) sdHarf = '🔁';
       const svBiten = sd ? D.seviyeDersleri(sd.seviye).filter((d) => D.durum(d.id) === 'tamam').length : 0;
       const svToplam = sd ? D.seviyeDersleri(sd.seviye).length : 0;
@@ -108,7 +113,7 @@
           <button class="btn ana tam" data-dersac="${sd.id}">▶ Derse başla</button>
         </div>` : `
         <div class="kartK vurgulu"><span class="etiket yesil">✓ Hazır derslerin hepsi tamamlandı</span>
-          <p class="ekran-alt" style="margin-top:8px">Sonraki seviyeler hazırlanıyor; o zamana kadar kelime çalışmalarına ve tekrarlara devam edebilirsin.</p></div>`}
+          <p class="ekran-alt" style="margin-top:8px">${D.liste().length && D.liste().every((d) => D.durum(d.id) === 'tamam') ? '12 seviyenin hepsini bitirdin! Kelimeler ve günlük tekrarlarla devam edebilirsin.' : 'Sonraki seviyeler hazırlanıyor; o zamana kadar kelime çalışmalarına ve tekrarlara devam edebilirsin.'}</p></div>`}
         ${s ? `
         <div class="kartK">
           <span class="etiket mor">📖 Sıradaki kelime</span>
@@ -161,13 +166,13 @@
         <h1 class="ekran-baslik">Dersler</h1>
         <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. Dersler sırayla açılır; bir dersi geçmek için mini sınavda en az %${D.baraj} doğru gerekir.</p>
         ${seviyeler.map(kart).join('')}
-        <div class="bolum-baslik">Sonraki seviyeler</div>
+        ${seviyeler.length < MUFREDAT.length ? `<div class="bolum-baslik">Sonraki seviyeler</div>
         <div class="liste">
           ${MUFREDAT.map(([ad, acik], i) => [ad, acik, i + 1]).filter((x) => !seviyeler.includes(x[2])).map(([ad, acik, no]) => `
             <div class="satirK kilitli"><span class="no">${no}</span>
               <span class="ana-yazi"><b style="font-size:16px;letter-spacing:0">${ad}</b><small>${acik}</small></span>
               <span class="etiket gri">Hazırlanıyor</span></div>`).join('')}
-        </div>`;
+        </div>` : ''}`;
     },
 
     kelimeler() {

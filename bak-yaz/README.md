@@ -13,7 +13,7 @@ Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorag
 Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 
 - **Ana Sayfa:** öğrenme ilerlemesi, sıradaki kelime ve "Derse başla", kısayollar.
-- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-8 de hazır (aşağıda); 9-12 hazırlanıyor.
+- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-12 de hazır (aşağıda).
   - Harf ekranı: büyük-küçük harf, İngilizce harf adı (Amerikan/İngiliz IPA, Türkçe yaklaşık okunuş), harfin kelime içindeki farklı sesleri ve örnek kelimeler, dinle / yavaş / sen söyle, Amerikan-İngiliz ses seçimi (telefonda İngiliz sesi yoksa Amerikan sesiyle çalar).
   - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
   - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
@@ -26,6 +26,10 @@ Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 - **Seviye 6 (karmaşık birleşimler), 3 ders:** IGH, TCH, DGE; EIGH ve OUGH'ın beş okunuşu (THOUGH, THROUGH, ENOUGH, THOUGHT, PLOUGH); tekrar + sınav.
 - **Seviye 7 (heceleme ve vurgu), 6 ders:** tek, iki, üç ve çok heceli kelimeler, vurgusu ilk hecede olmayan kelimeler, tekrar + sınav. Hece ve vurgu verisi `js/heceler.js`'ten (CMU) gelir. Sınav: kaç hece, vurgu hangi hecede, dinlediğin kelime.
 - **Seviye 8 (okunmayan harfler), 3 ders:** KN, WR, MB, H (HOUR); ISLAND, LISTEN, CASTLE, WALK; tekrar + sınav.
+- **Seviye 9 (zor kelimeler), 4 ders:** yazıldığı gibi okunmayan sık kelimeler (SAID, ONE, WOMEN, PEOPLE…), konuşmada kısalan kelimeler (DIFFERENT, VEGETABLE, WEDNESDAY…), ezber gerektirenler (COLONEL, ENOUGH, THROUGH…), tekrar + sınav. Her kelimede "kurala uymayan kısım" notu var (`tools/duzensiz-elle.txt`). Yeni 15 kelime `tools/deneme.txt`'e eklendi (oyunda yok, analiz sayfasında açılır).
+- **Seviye 10 (Amerikan ve İngiliz telaffuzu), 6 ders:** R sesi, iki sesli arasındaki T, A sesi (BATH, DANCE), O sesi (HOT, GO), U'dan önce /j/ ve kelimeye özgü farklar (TOMATO, SCHEDULE, GARAGE, EITHER), tekrar + sınav. Amerikan IPA CMU'dan, İngiliz IPA Britfone'dan; iki okunuş aynı çıkarsa üretim durur. İngiliz sesi yüklü değilse "hangi aksan?" dinleme sorusu sorulmaz.
+- **Seviye 11 (cümle okuma), 5 ders:** vurgulu ve vurgusuz kelimeler, zayıf okunuşlar (a /ə/, of /əv/, to /tə/, can /kən/…; Roach'un zayıf biçim listesi), tonlama (düz cümle ve soru kelimeli soru ↘, evet/hayır sorusu ↗), virgüllerde durak, tekrar + sınav.
+- **Seviye 12 (bağımsız okuma), 4 ders:** daha önce hiçbir derste geçmemiş kelimeler; önce kullanıcı kendisi okumayı dener, sonra "Çözümü göster" ile hece, vurgu, kalıplar ve kurala uymayan kısım açılır. Son sınav.
 - Bütün örnek kelimelerin okunuşu ve hangi harfin hangi sesi verdiği üretim sırasında CMU sözlüğü ile hizalanarak doğrulanır (`tools/mufredat-uret.py`); uymayan kelime olursa üretim durur.
   Birleştirme ekranı: sesler tek tek (C → /k/, A → /æ/, T → /t/), sonra kartlar birleşir: /k/ + /æ/ + /t/ → CAT; kelime önce yavaş, sonra normal hızda okunur.
 - Seviye 2-3 sınav soruları: kelimede turuncu harfin sesi, bu ses hangi kelimede var, dinlediğin kelime, kelimenin ilk/son sesi, kısa-uzun-zayıf, sesler hangi kelimeyi oluşturur, eksik sesli harf.

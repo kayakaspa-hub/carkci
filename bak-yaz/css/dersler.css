@@ -218,3 +218,39 @@
 .ss-ust.uzun { gap: 8px; }
 .ss-ust.uzun .ss-harf { font-size: clamp(44px, 14vw, 64px); }
 .ss-ust.uzun .ss-ipa { font-size: clamp(30px, 9vw, 44px); }
+
+/* Seviye 9 ve 12: düzensiz notları, kalıplar */
+.hc-uyari { background: #fff1e6; border-color: #ffd2ad; }
+.hc-tamam { background: #e9f8ef; border-color: #bfe8cf; }
+.hc-kaliplar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.hc-kaliplar .cip { font-size: 13px; }
+#hcCozum { display: flex; flex-direction: column; gap: 12px; }
+
+/* Seviye 10: aksan */
+.ak-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ak-kart { background: var(--kart); border: 2px solid var(--kenar); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.ak-kart.us { border-color: #bcdcf5; }
+.ak-kart.uk { border-color: #d7ccf3; }
+.ak-ad { font-weight: 900; font-size: 14px; }
+.ak-ipa { font-size: 20px; font-weight: 800; color: var(--mor-koyu); overflow-wrap: anywhere; }
+.ak-kart .btn { padding: 9px 12px; font-size: 14px; }
+
+/* Seviye 11: cümle */
+.cm-cumle { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px 4px; background: var(--kart); border: 2px solid var(--kenar);
+  border-radius: 18px; padding: 16px 10px; margin-top: 6px; }
+.cm-k { border: 0; background: none; padding: 4px 3px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; color: var(--yazi); }
+.cm-k b { line-height: 1.1; }
+.cm-k.v b { font-size: 24px; font-weight: 900; color: var(--turuncu); }
+.cm-k.z b { font-size: 17px; font-weight: 700; color: #8a82a0; }
+.cm-k i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--mor); }
+.cm-k:active { background: var(--mor-zemin); }
+.cm-durak { font-size: 22px; font-weight: 900; color: var(--mavi, #3b8fd9); padding: 0 2px 6px; }
+.cm-ton { font-size: 26px; font-weight: 900; padding: 0 0 2px 4px; }
+.cm-ton.dusen { color: #3a9d63; }
+.cm-ton.yukselen { color: #d9534f; }
+.cm-aciklama { background: var(--mor-zemin); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+.cm-aciklama .cm-ton, .cm-aciklama .cm-durak { font-size: 18px; padding: 0; }
+.cm-ornek.v { color: var(--turuncu); font-weight: 900; }
+.cm-ornek.z { color: #8a82a0; }
+
+.hc-kelime.uzun { font-size: clamp(24px, 8vw, 34px); letter-spacing: 1px; }

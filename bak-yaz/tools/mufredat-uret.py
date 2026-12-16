@@ -311,6 +311,144 @@ S7 = [
     tekrar_dersi('s7d6', 'Seviye 7 tekrarı ve sınav', 'Hece sayma ve vurgu bulmayı tekrar et.'),
 ]
 
+# ---------------- SEVİYE 9: zor kelimeler ----------------
+def zor_adimi(w):
+    if w not in _HV:
+        sys.exit(f'{w}: hece verisi yok')
+    if not _HV[w]['duzensiz']:
+        sys.exit(f'{w}: düzensiz okuma notu yok')
+    return {'tur': 'zor', 'w': w}
+S9 = [
+    ses_dersi('s9d1', 'Yazıldığı gibi okunmayan kelimeler', 'Çok sık kullanılan bazı kelimeler öğrendiğin kurallara uymaz. Bunları kelime olarak tanıyıp ezberlemek gerekir.', [zor_adimi(w) for w in ['SAID', 'ONE', 'WOMEN', 'PEOPLE', 'FRIEND', 'BUSINESS']]),
+    ses_dersi('s9d2', 'Konuşmada kısalan kelimeler', 'Bazı kelimelerde yazılan bir hece konuşmada düşer: VEGETABLE dört heceli görünür ama üç hece söylenir.', [zor_adimi(w) for w in ['DIFFERENT', 'FAMILY', 'VEGETABLE', 'COMFORTABLE', 'CHOCOLATE', 'WEDNESDAY']]),
+    ses_dersi('s9d3', 'Ezber gerektiren kelimeler', 'Bu kelimelerin yazılışı okunuşunu neredeyse hiç göstermez. Önce dinle, sonra yazılışla eşleştir.', [zor_adimi(w) for w in ['COLONEL', 'ENOUGH', 'THROUGH', 'ISLAND', 'BREAKFAST', 'KNOWLEDGE']]),
+    tekrar_dersi('s9d4', 'Seviye 9 tekrarı ve sınav', 'Zor kelimeleri tekrar et.'),
+]
+
+# ---------------- SEVİYE 10: Amerikan ve İngiliz telaffuzu ----------------
+import analiz as AN
+def aksan_adimi(w, anlam, uk_harf=None):
+    us = '/' + ''.join(sozluk.analiz(w)['ipa']) + '/'
+    uk = AN.uk_ipa(w)
+    if not uk:
+        sys.exit(f'{w}: Britfone kaydı yok')
+    if us.replace('ː', '') == uk.replace('ː', ''):
+        sys.exit(f'{w}: iki okunuş aynı görünüyor ({us})')
+    return {'tur': 'aksan', 'w': w, 'a': anlam, 'us': us, 'uk': uk}
+def aksan_dersi(i, ad, giris, kural, kelimeler):
+    d = ses_dersi(i, ad, giris, [aksan_adimi(w, a) for w, a in kelimeler])
+    for a in d['adimlar']:
+        a['kural'] = kural
+    return d
+S10 = [
+    aksan_dersi('s10d1', 'R sesi', 'Amerikan ve İngiliz İngilizcesi arasındaki en belirgin fark R sesidir.',
+                'Amerikan İngilizcesinde R her yerde okunur. İngiliz İngilizcesinde R, arkasından sesli harf gelmiyorsa okunmaz; önceki sesli biraz uzar.',
+                [('CAR', 'araba'), ('HARD', 'zor, sert'), ('FOUR', 'dört'), ('PARTY', 'parti')]),
+    aksan_dersi('s10d2', 'T sesi', 'İki sesli harf arasındaki T iki aksanda farklı duyulur.',
+                'Sözlükte iki aksanda da /t/ yazılır. Ama Amerikan İngilizcesinde iki sesli arasındaki T çoğu zaman hızlı, yumuşak bir "d"ye benzer (WATER → "uadır"). İngiliz İngilizcesinde T net söylenir. Sondaki ER de Amerikan\'da R\'li, İngiliz\'de R\'siz okunur.',
+                [('WATER', 'su'), ('BETTER', 'daha iyi'), ('LATER', 'daha sonra')]),
+    aksan_dersi('s10d3', 'A sesi', 'Bazı kelimelerdeki A iki aksanda farklı sesli harf verir.',
+                'Bu kelimelerde A, Amerikan İngilizcesinde /æ/ ("e" ile "a" arası), İngiliz İngilizcesinde uzun /ɑː/ ("aa") okunur.',
+                [('BATH', 'banyo'), ('DANCE', 'dans'), ('ASK', 'sormak'), ('GRASS', 'çimen')]),
+    aksan_dersi('s10d4', 'O sesi', 'O harfi de iki aksanda farklı okunabilir.',
+                'Kısa O: Amerikan /ɑ/ (ağız açık "a"), İngiliz /ɒ/ (kısa, yuvarlak "o"). Uzun O: Amerikan /oʊ/ ("ou"), İngiliz /əʊ/ ("ıu").',
+                [('HOT', 'sıcak'), ('STOP', 'durmak'), ('GO', 'gitmek'), ('HOME', 'ev')]),
+    aksan_dersi('s10d5', 'U sesi ve kelimeye özgü farklar', 'Bazı farklar bir kurala değil, kelimenin kendisine bağlıdır.',
+                'NEW ve TUESDAY gibi kelimelerde İngiliz İngilizcesi U\'dan önce bir /j/ ("y") ekler. TOMATO, SCHEDULE, GARAGE ve EITHER ise iki aksanda farklı okunan kelimelerdir; tek tek öğrenilir.',
+                [('NEW', 'yeni'), ('TUESDAY', 'salı'), ('TOMATO', 'domates'), ('SCHEDULE', 'program'), ('GARAGE', 'garaj'), ('EITHER', 'ikisinden biri')]),
+    tekrar_dersi('s10d6', 'Seviye 10 tekrarı ve sınav', 'İki aksan arasındaki farkları tekrar et.'),
+]
+
+# ---------------- SEVİYE 11: cümle okuma ----------------
+# Zayıf okunuşlar (vurgusuz) ve güçlü okunuşlar: Roach, English Phonetics and Phonology, "weak forms"; güçlü biçimler CMU.
+ZAYIF = {'A': ('ə', 'eɪ'), 'THE': ('ðə', 'ði'), 'AND': ('ən', 'ænd'), 'BUT': ('bət', 'bʌt'), 'OR': ('ər', 'ɔr'),
+         'TO': ('tə', 'tu'), 'OF': ('əv', 'ʌv'), 'FOR': ('fər', 'fɔr'), 'FROM': ('frəm', 'frʌm'), 'AT': ('ət', 'æt'),
+         'AS': ('əz', 'æz'), 'THAN': ('ðən', 'ðæn'), 'CAN': ('kən', 'kæn'), 'WAS': ('wəz', 'wʌz'), 'ARE': ('ər', 'ɑr'),
+         'HAVE': ('həv', 'hæv'), 'HAS': ('həz', 'hæz'), 'DO': ('də', 'du'), 'SOME': ('səm', 'sʌm'), 'THEM': ('ðəm', 'ðɛm'),
+         'HER': ('hər', 'hɝ'), 'YOUR': ('jər', 'jɔr'), 'WOULD': ('wəd', 'wʊd')}
+VURGUSUZ = set(ZAYIF) | {'I', 'YOU', 'HE', 'SHE', 'IT', 'WE', 'THEY', 'ME', 'HIM', 'US', 'MY', 'HIS', 'OUR', 'THEIR', 'ITS',
+                          'IS', 'AM', 'BE', 'IN', 'ON', 'WITH', 'WILL', 'THERE', 'WHO', 'IF', 'WHEN'}
+SORU_KELIMESI = {'WHAT', 'WHERE', 'WHEN', 'WHY', 'HOW', 'WHO', 'WHICH'}
+def cumle_adimi(en, tr):
+    import re
+    kelimeler = []
+    for i, ham in enumerate(en.split()):
+        w = re.sub(r'[^A-Za-z\']', '', ham).upper()
+        zorla = ham[0] in '*_'
+        if zorla:
+            ham = ham[1:]
+        t = ('v' if ham.startswith('*') or en.split()[i][0] == '*' else 'z') if zorla else ('v' if w not in VURGUSUZ else 'z')
+        if i == 0 and w in SORU_KELIMESI and en.rstrip().endswith('?'):
+            t = 'v'
+        k = {'g': ham, 't': t}
+        if t == 'z' and w in ZAYIF:
+            k['zayif'], k['guclu'] = '/' + ZAYIF[w][0] + '/', '/' + ZAYIF[w][1] + '/'
+        if ham.endswith(','):
+            k['durak'] = 1
+        kelimeler.append(k)
+    temiz = ' '.join(k['g'] for k in kelimeler)
+    ilk = re.sub(r'[^A-Za-z]', '', kelimeler[0]['g']).upper()
+    ton = 'yukselen' if temiz.endswith('?') and ilk not in SORU_KELIMESI else 'dusen'
+    return {'tur': 'cumle', 'en': temiz, 'tr': tr, 'k': kelimeler, 'ton': ton, 'soru': temiz.endswith('?')}
+S11 = [
+    ses_dersi('s11d1', 'Cümlede vurgulu kelimeler', 'Cümlede anlamı taşıyan kelimeler (isim, fiil, sıfat, zarf) vurgulu ve net söylenir. A, THE, TO gibi küçük yardımcı kelimeler hızlı ve hafif geçer.', [
+        cumle_adimi('I want to buy a new car.', 'Yeni bir araba almak istiyorum.'),
+        cumle_adimi('She is reading a book in the garden.', 'Bahçede kitap okuyor.'),
+        cumle_adimi('We can meet at the station.', 'İstasyonda buluşabiliriz.'),
+        cumle_adimi('The children are playing in the park.', 'Çocuklar parkta oynuyor.'),
+        cumle_adimi('He bought some bread and milk.', 'Biraz ekmek ve süt aldı.'),
+    ]),
+    ses_dersi('s11d2', 'Zayıf okunuşlar', 'Vurgusuz küçük kelimeler cümle içinde kısalır ve sesli harfleri çoğu zaman /ə/ olur: OF tek başına /ʌv/, cümlede /əv/.', [
+        cumle_adimi('A cup of tea, please.', 'Bir fincan çay lütfen.'),
+        cumle_adimi('I need to go to the shop.', 'Markete gitmem gerekiyor.'),
+        cumle_adimi('There was a lot of rain.', 'Çok yağmur vardı.'),
+        cumle_adimi('I like bread and butter.', 'Tereyağlı ekmeği severim.'),
+        cumle_adimi('She can swim faster than me.', 'Benden hızlı yüzebilir.'),
+    ]),
+    ses_dersi('s11d3', 'Tonlama: cümle ve soru', 'Düz cümlelerin ve WHAT, WHERE gibi soru kelimesiyle başlayan soruların sonunda ses düşer. Evet/hayır sorularının sonunda ses yükselir.', [
+        cumle_adimi('It is cold today.', 'Bugün hava soğuk.'),
+        cumle_adimi('Are you ready?', 'Hazır mısın?'),
+        cumle_adimi('Where do you live?', 'Nerede yaşıyorsun?'),
+        cumle_adimi('Do you like coffee?', 'Kahve sever misin?'),
+        cumle_adimi('What time is it?', 'Saat kaç?'),
+        cumle_adimi('Can you help me?', 'Bana yardım edebilir misin?'),
+    ]),
+    ses_dersi('s11d4', 'Duraklar ve ritim', 'Virgüllerde kısa bir durak yapılır. Uzun cümleyi anlam gruplarına bölerek okumak hem anlaşılmayı hem nefesi kolaylaştırır.', [
+        cumle_adimi('When I got home, I made some tea.', 'Eve gelince biraz çay yaptım.'),
+        cumle_adimi('If it rains tomorrow, we will stay at home.', 'Yarın yağmur yağarsa evde kalacağız.'),
+        cumle_adimi('My brother, who lives in London, is a doctor.', 'Londra\'da yaşayan erkek kardeşim doktor.'),
+        cumle_adimi('First, wash your hands, then sit down.', 'Önce ellerini yıka, sonra otur.'),
+    ]),
+    tekrar_dersi('s11d5', 'Seviye 11 tekrarı ve sınav', 'Vurgu, zayıf okunuş, tonlama ve durakları tekrar et.'),
+]
+
+# ---------------- SEVİYE 12: bağımsız okuma ----------------
+_kullanilan = set()
+for _d in S4 + S5 + S6 + S7 + S8 + S9 + S10:
+    for _a in _d['adimlar']:
+        for _k in ('w',):
+            if _k in _a: _kullanilan.add(_a[_k])
+        for _o in _a.get('ornekler', []): _kullanilan.add(_o['w'])
+        for _t in ('sol', 'sag'):
+            if _t in _a: _kullanilan.add(_a[_t]['w'])
+def coz_sec(n, kosul):
+    aday = sorted((w for w, v in _HV.items() if w not in _kullanilan and 'anlam' not in v and kosul(v)), key=lambda w: (_HV[w]['zorluk'], w))
+    if len(aday) < n:
+        sys.exit('Seviye 12 için yeterli kelime yok')
+    adim = len(aday) / n
+    secim = [aday[int(i * adim)] for i in range(n)]
+    _kullanilan.update(secim)
+    return [{'tur': 'coz', 'w': w} for w in secim]
+S12 = [
+    ses_dersi('s12d1', 'Yeni kelimeyi kendin oku', 'Bu kelimeleri ilk kez görüyorsun. Önce kendin okumayı dene: heceleri ayır, tanıdığın kalıpları bul. Sonra çözümü açıp kontrol et.',
+              coz_sec(6, lambda v: not v['duzensiz'] and not v['sessiz'] and len(v['h']) == 2 and v['kaliplar'])),
+    ses_dersi('s12d2', 'Uzun kelimeleri çöz', 'Üç ve dört heceli kelimelerde önce heceleri bul, sonra vurgunun yerini tahmin et.',
+              coz_sec(6, lambda v: not v['duzensiz'] and len(v['h']) in (3, 4))),
+    ses_dersi('s12d3', 'Kurala uymayan kısmı fark et', 'Bazı kelimelerin bir kısmı kurallarla tahmin edilemez. Bu kelimelerde hangi kısmın düzensiz olduğunu bulmaya çalış.',
+              coz_sec(6, lambda v: v['duzensiz'] and len(v['h']) <= 4)),
+    tekrar_dersi('s12d4', 'Son sınav', 'Yeni kelimeleri çözmeyi tekrar et ve son sınavı çöz.'),
+]
+
 seviyeler = [
     {'no': 2, 'ad': 'Harflerin sesleri', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': a} for i, ad, g, a in S2]
         + [{'id': 's2d7', 'ad': 'Seviye 2 tekrarı ve sınav', 'giris': 'Bütün harf seslerini bir kez daha gözden geçir, sonra Seviye 2 sınavını çöz.', 'tekrar': True, 'adimlar': []}]},
@@ -321,6 +459,10 @@ seviyeler = [
     {'no': 6, 'ad': 'Karmaşık harf birleşimleri', 'dersler': S6},
     {'no': 7, 'ad': 'Heceleme ve vurgu', 'dersler': S7},
     {'no': 8, 'ad': 'Okunmayan harfler', 'dersler': S8},
+    {'no': 9, 'ad': 'Zor kelimeler', 'dersler': S9},
+    {'no': 10, 'ad': 'Amerikan ve İngiliz telaffuzu', 'dersler': S10},
+    {'no': 11, 'ad': 'Cümle okuma', 'dersler': S11},
+    {'no': 12, 'ad': 'Bağımsız okuma', 'dersler': S12},
 ]
 
 # Ses dosyası gereken sesler

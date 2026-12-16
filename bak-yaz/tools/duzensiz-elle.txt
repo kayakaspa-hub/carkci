@@ -28,3 +28,19 @@ TECHNOLOGY|CH burada /k/ okunur (Yunanca kökenli).
 MELANCHOLY|CH burada /k/ okunur (Yunanca kökenli).
 PHENOMENON|Yunancadan gelir; PH /f/ okunur.
 SILHOUETTE|Fransızcadan gelir; H okunmaz.
+DIFFERENT|Yazıda üç hece var; hızlı konuşmada ortadaki E çoğu zaman düşer: "dif-rınt".
+WEDNESDAY|İlk D ve ikinci E okunmaz: "uenz-di". Yazılışından çok farklı okunur.
+COMFORTABLE|O burada /ʌ/ ("a") okunur; konuşmada çoğu zaman üç hece söylenir: "kamf-tı-bıl".
+VEGETABLE|Ortadaki E okunmaz; yazıda dört hece görünür ama üç hece söylenir: "vec-tı-bıl".
+FAMILY|Hızlı konuşmada ortadaki I çoğu zaman düşer: "fem-li".
+BUSINESS|U burada /ɪ/ ("i") okunur, ortadaki I okunmaz: "biz-nıs".
+COLONEL|Yazılışında R yok ama "kör-nıl" okunur; tamamen ezberlenmesi gereken bir kelime.
+WOMEN|O burada /ɪ/ ("i") okunur: "ui-mın". Tekili WOMAN'da O farklı okunur.
+ONE|Başta yazılmayan bir /w/ sesi var: "uan".
+PEOPLE|EO birlikte /i/ okunur; O duyulmaz.
+FRIEND|IE burada /ɛ/ ("e") okunur; PIE'daki gibi /aɪ/ değil.
+SAID|AI burada /ɛ/ ("e") okunur; RAIN'deki gibi /eɪ/ değil.
+ENOUGH|OUGH burada /ʌf/ okunur: GH "f" sesi verir.
+THROUGH|OUGH burada /u/ okunur; GH okunmaz.
+ISLAND|S okunmaz: "ay-lınd".
+BREAKFAST|BREAK tek başına "breyk" okunur ama BREAKFAST'ta EA /ɛ/ olur: "brek-fıst".

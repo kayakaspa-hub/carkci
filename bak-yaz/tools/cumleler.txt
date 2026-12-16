@@ -246,3 +246,18 @@ ARCHIPELAGO|The archipelago has hundreds of islands.|Takımadada yüzlerce ada v
 PHILOSOPHER|Socrates was a Greek philosopher.|Sokrates bir Yunan filozofuydu.
 CHRYSANTHEMUM|A chrysanthemum blooms in autumn.|Kasımpatı sonbaharda açar.
 HANDKERCHIEF|He gave me a clean handkerchief.|Bana temiz bir mendil verdi.
+DIFFERENT|My sister and I like different films.|Kız kardeşim ve ben farklı filmleri severiz.
+WEDNESDAY|We have a test on Wednesday.|Çarşamba günü sınavımız var.
+COMFORTABLE|This chair is very comfortable.|Bu sandalye çok rahat.
+VEGETABLE|Carrot is my favourite vegetable.|Havuç en sevdiğim sebze.
+FAMILY|My family lives in a small town.|Ailem küçük bir kasabada yaşıyor.
+BUSINESS|Her father has a small business.|Babasının küçük bir işletmesi var.
+COLONEL|The colonel spoke to the soldiers.|Albay askerlerle konuştu.
+WOMEN|Three women are waiting at the door.|Kapıda üç kadın bekliyor.
+ONE|I have one brother.|Bir erkek kardeşim var.
+PEOPLE|Many people visit this city.|Bu şehri çok insan ziyaret ediyor.
+SAID|He said hello to everyone.|Herkese merhaba dedi.
+ENOUGH|We have enough time.|Yeterince zamanımız var.
+THROUGH|The train goes through a long tunnel.|Tren uzun bir tünelin içinden geçiyor.
+ISLAND|They live on a small island.|Küçük bir adada yaşıyorlar.
+BREAKFAST|I eat eggs for breakfast.|Kahvaltıda yumurta yerim.
