@@ -1,8 +1,36 @@
-# Bak & Yaz
+# İngilizce Telaffuz
 
-İngilizce kelime hafıza oyunu. Kelimeye 3 saniye bak, kart kapanınca harfi harfine yaz.
+Sıfırdan İngilizce okuma ve telaffuz eğitim uygulaması (eski adı: Bak & Yaz hafıza oyunu).
+Amaç: İngilizceyi hiç bilmeyen birinin harfleri, harf seslerini, heceleri ve vurguyu öğrenip daha önce görmediği kelimeleri okuyabilmesi.
 
-Oyna: https://kayakaspa-hub.github.io/carkci/bak-yaz/
+Aç: https://kayakaspa-hub.github.io/carkci/bak-yaz/
+
+## Yapı (Aşama 2)
+
+Kütüphanesiz, derleme adımı olmayan HTML/CSS/JavaScript; GitHub Pages'te yayınlanır, ana ekrana uygulama olarak eklenebilir.
+Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorage) saklanır.
+
+Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
+
+- **Ana Sayfa:** öğrenme ilerlemesi, sıradaki kelime ve "Derse başla", kısayollar.
+- **Dersler:** 12 seviyelik müfredat. Dersler sonraki aşamalarda sırayla açılacak (şimdilik hepsi kilitli).
+- **Kelimeler:** 247 kelime; arama, harf sayısına göre filtre, tekrar/öğrenilen filtresi. Dokununca kelime ders sayfası açılır.
+- **Pratik:** sıradaki kelimeyle "Kendini dene", günlük tekrar (son denemesinde hata yapılan kelimeler), Bak & Yaz hafıza oyunu.
+- **İlerleme:** öğrenilen/incelenen kelime, tekrar bekleyen, beceri yüzdeleri (harf bilgisi, okuma, heceleme, dinleme, söyleme).
+
+Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** sayılır; hata yapılırsa tekrar listesine girer.
+
+| Dosya | Görevi |
+| --- | --- |
+| `css/tema.css` | Tasarım sistemi: renkler, kartlar, düğmeler, alt menü |
+| `css/oyun-ders.css` | Bak & Yaz oyunu, ders sayfası ve Kendini dene stilleri |
+| `js/ilerleme.js` | Kullanıcı ilerlemesi (localStorage, anahtar `ingtel-v1`) |
+| `js/ortak.js` | Ortak yardımcılar ve ses altyapısı (seslendirme, efekt sesleri) |
+| `js/ders.js` | Kelime ders sayfası ve Kendini dene (`Ders.ac(KELIME)`) |
+| `js/oyun.js` | Bak & Yaz hafıza oyunu (`Oyun.ac()`) |
+| `js/uygulama.js` | Uygulama kabuğu: alt menü ve ekranlar |
+
+# Bak & Yaz hafıza oyunu (Pratik sekmesinde)
 
 ## Bölümler
 
@@ -44,8 +72,7 @@ Oyunda olmayan deneme kelimeleri (CAT, DOG, SHIP, PHONE, TEACH, NIGHT, BOOK) `to
 
 | Dosya | Görevi |
 | --- | --- |
-| `index.html` | Ekran düzeni, stiller, heceleme sayfası |
-| `js/oyun.js` | Sayaç, kart, kutular, klavye, can, ipucu/geç, ses, heceleme, kayıt |
+| `index.html` | Ekran iskeleti |
 | `js/kelimeler.js` | 30 bölüm × 8 kelime: `['KELIME', 'anlamı', 'o-ku-nu-şu']` |
 | `js/heceler.js` | Her kelimenin IPA'sı, vurgusu, zorluk puanı, heceleri ve açıklamaları (üretilir, elle düzenlenmez) |
 | `tools/harf.py` | Harf harf modu: harfleri kelimenin sözlük telaffuzundaki seslerle eşleştirir |
