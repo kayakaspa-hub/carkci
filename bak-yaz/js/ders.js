@@ -461,7 +461,13 @@
   // ---------- Dışarıya açılan arayüz ----------
   adimSirala.tur = 'hece'; adimDuydugun.tur = 'dinleme'; adimEksik.tur = 'harf'; adimOkunus.tur = 'okuma'; adimSoyle.tur = 'soyleme';
   let kapaninca = null;
-  hp.kapat.onclick = () => { heceKapat(); if (kapaninca) { const f = kapaninca; kapaninca = null; f(); } };
+  function kapatIc() {
+    if (!hp.perde.classList.contains('acik')) return;
+    heceKapat();
+    if (kapaninca) { const f = kapaninca; kapaninca = null; f(); }
+  }
+  // Kendi düğmesiyle kapanınca geri tuşu kaydı da silinir; geri tuşuyla kapanınca Katman kapatIc'i çağırır
+  hp.kapat.onclick = () => { if (!hp.perde.classList.contains('acik')) return; kapatIc(); window.Katman.kapandi(); };
 
   // Oyunda olan kelimenin anlam ve okunuşu kelime listesinden, deneme kelimelerininki ders verisinden gelir
   function bilgiler(w) {
@@ -477,8 +483,10 @@
       const b = bilgiler(w);
       if (!b) return false;
       ({ kelime, anlam, okunus } = b);
+      const zatenAcik = hp.perde.classList.contains('acik');
       kapaninca = secenek.kapaninca || null;
       heceAc();
+      if (!zatenAcik) window.Katman.ac(kapatIc);
       window.Ilerleme.incelendi(kelime);
       if (secenek.deneme) denemeBasla();
       return true;

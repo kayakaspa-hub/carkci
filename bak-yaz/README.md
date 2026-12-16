@@ -5,7 +5,7 @@ Amaç: İngilizceyi hiç bilmeyen birinin harfleri, harf seslerini, heceleri ve 
 
 Aç: https://kayakaspa-hub.github.io/carkci/bak-yaz/
 
-## Yapı (Aşama 2)
+## Yapı
 
 Kütüphanesiz, derleme adımı olmayan HTML/CSS/JavaScript; GitHub Pages'te yayınlanır, ana ekrana uygulama olarak eklenebilir.
 Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorage) saklanır.
@@ -13,7 +13,11 @@ Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorag
 Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 
 - **Ana Sayfa:** öğrenme ilerlemesi, sıradaki kelime ve "Derse başla", kısayollar.
-- **Dersler:** 12 seviyelik müfredat. Dersler sonraki aşamalarda sırayla açılacak (şimdilik hepsi kilitli).
+- **Dersler:** 12 seviyelik müfredat. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Diğer seviyeler hazırlanıyor.
+  - Harf ekranı: büyük-küçük harf, İngilizce harf adı (Amerikan/İngiliz IPA, Türkçe yaklaşık okunuş), harfin kelime içindeki farklı sesleri ve örnek kelimeler, dinle / yavaş / sen söyle, Amerikan-İngiliz ses seçimi (telefonda İngiliz sesi yoksa Amerikan sesiyle çalar).
+  - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
+  - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
+  - Örnek kelimelerin hepsinde harfin gerçekten o sesi verdiği CMU sözlüğünden otomatik doğrulanır (`tools/alfabe-uret.py`).
 - **Kelimeler:** 247 kelime; arama, harf sayısına göre filtre, tekrar/öğrenilen filtresi. Dokununca kelime ders sayfası açılır.
 - **Pratik:** sıradaki kelimeyle "Kendini dene", günlük tekrar (son denemesinde hata yapılan kelimeler), Bak & Yaz hafıza oyunu.
 - **İlerleme:** öğrenilen/incelenen kelime, tekrar bekleyen, beceri yüzdeleri (harf bilgisi, okuma, heceleme, dinleme, söyleme).
@@ -26,6 +30,9 @@ Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** 
 | `css/oyun-ders.css` | Bak & Yaz oyunu, ders sayfası ve Kendini dene stilleri |
 | `js/ilerleme.js` | Kullanıcı ilerlemesi (localStorage, anahtar `ingtel-v1`) |
 | `js/ortak.js` | Ortak yardımcılar ve ses altyapısı (seslendirme, efekt sesleri) |
+| `js/alfabe.js` | Seviye 1 verisi: harf adları, sesler, örnek kelimeler (üretilir: `python3 tools/alfabe-uret.py`) |
+| `js/dersler.js` | Ders motoru: ders ekranı, harf ekranı, mini sınav, kilit sistemi (`Dersler.ac(id)`) |
+| `css/dersler.css` | Ders ekranı stilleri |
 | `js/ders.js` | Kelime ders sayfası ve Kendini dene (`Ders.ac(KELIME)`) |
 | `js/oyun.js` | Bak & Yaz hafıza oyunu (`Oyun.ac()`) |
 | `js/uygulama.js` | Uygulama kabuğu: alt menü ve ekranlar |

@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="İngilizce Telaffuz">
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/oyun-ders.css">
+<link rel="stylesheet" href="css/dersler.css">
 </head>
 <body>
 <div id="kabuk">
@@ -165,14 +166,33 @@
   </div>
 </div>
 
+<!-- Ders ekranı (Seviye 1: alfabe dersleri) -->
+<div id="dersEkrani" hidden>
+  <div class="de-ic">
+    <header class="de-ust">
+      <button class="de-geri" id="dersGeri" aria-label="Derslerden çık">‹</button>
+      <span id="dersBaslik"></span>
+      <span class="etiket turuncu" id="dersEtiket"></span>
+    </header>
+    <main id="dersGovde"></main>
+    <footer class="de-alt">
+      <button class="btn acik" id="dersOnceki">‹ Geri</button>
+      <div id="dersNoktalar"></div>
+      <button class="btn ana" id="dersIleri">Devam ➜</button>
+    </footer>
+  </div>
+</div>
+
 <div id="bilgi"></div>
 
 <script src="js/kelimeler.js"></script>
 <script src="js/heceler.js"></script>
+<script src="js/alfabe.js"></script>
 <script src="js/ilerleme.js"></script>
 <script src="js/ortak.js"></script>
 <script src="js/ders.js"></script>
 <script src="js/oyun.js"></script>
+<script src="js/dersler.js"></script>
 <script src="js/uygulama.js"></script>
 </body>
 </html>

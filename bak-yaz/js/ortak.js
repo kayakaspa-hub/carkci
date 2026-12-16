@@ -12,7 +12,26 @@
     clearTimeout(bilgi.t);
     bilgi.t = setTimeout(() => e.classList.remove('acik'), 2200);
   }
+  // Üst üste açılan sayfalar (ders, oyun...) için telefonun geri tuşu: geri tuşu en üstteki sayfayı kapatır
+  const yigin = [];
+  let atla = 0;
+  const Katman = {
+    ac(kapat) { yigin.push(kapat); history.pushState({ katman: yigin.length }, ''); },
+    // Sayfa kendi düğmesiyle kapandığında çağrılır: geçmişteki kaydını da siler
+    // sonra: geçmiş kaydı silindikten sonra çalışacak iş (ör. başka sekmeye geçmek)
+    kapandi(sonra) {
+      if (yigin.length) { yigin.pop(); atla++; bekleyen.push(sonra || null); history.back(); } else if (sonra) sonra();
+    },
+  };
+  const bekleyen = [];
+  window.addEventListener('popstate', () => {
+    if (atla) { atla--; const f = bekleyen.shift(); if (f) f(); return; }
+    const kapat = yigin.pop();
+    if (kapat) kapat();
+  });
+
   window.Ortak = { $, kacis, karistir, bilgi };
+  window.Katman = Katman;
 
   // ---- Efekt sesleri (tuş, doğru, yanlış...) ----
   let ses = null;
@@ -43,16 +62,21 @@
 
   // ---- Seslendirme ----
   const konusma = window.speechSynthesis;
-  function sesSec(dil) {
+  // aksan: 'us' (Amerikan) ya da 'uk' (İngiliz); yalnızca İngilizce için
+  function sesSec(dil, aksan) {
     const sesler = konusma ? konusma.getVoices() : [];
-    const tam = { en: ['en-US', 'en_US', 'en-GB', 'en_GB'], tr: ['tr-TR', 'tr_TR'] }[dil];
-    return sesler.find((v) => tam.includes(v.lang)) || sesler.find((v) => v.lang.toLowerCase().startsWith(dil)) || null;
+    const tam = { en: aksan === 'uk' ? ['en-GB', 'en_GB'] : ['en-US', 'en_US', 'en-GB', 'en_GB'], tr: ['tr-TR', 'tr_TR'] }[dil];
+    const t = sesler.find((v) => tam.includes(v.lang));
+    if (t || (dil === 'en' && aksan === 'uk')) return t || null;
+    return sesler.find((v) => v.lang.toLowerCase().startsWith(dil)) || null;
   }
+  // Telefonda İngiliz İngilizcesi sesi var mı?
+  const ingilizSesVar = () => !!(konusma && konusma.getVoices().some((v) => /en[-_]GB/i.test(v.lang)));
   // Bir okuma nesnesi hazırlar (çalmaz)
-  function soyle(metin, dil, hiz) {
+  function soyle(metin, dil, hiz, aksan) {
     const u = new SpeechSynthesisUtterance(metin);
-    u.lang = dil === 'en' ? 'en-US' : 'tr-TR';
-    const v = sesSec(dil);
+    u.lang = dil === 'en' ? (aksan === 'uk' ? 'en-GB' : 'en-US') : 'tr-TR';
+    const v = sesSec(dil, aksan);
     if (v) u.voice = v;
     u.rate = hiz;
     return u;
@@ -60,5 +84,14 @@
   if (konusma) { konusma.getVoices(); konusma.onvoiceschanged = () => konusma.getVoices(); }
   const kes = () => { if (konusma) konusma.cancel(); };
 
-  window.Ses = { konusma, soyle, kes, efekt, sesAc };
+  // Hemen çalar (öncekini keser). bitti: okuma bitince çağrılır
+  function cal(metin, dil, hiz, aksan, bitti) {
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+    kes();
+    const u = soyle(metin, dil, hiz, aksan);
+    if (bitti) u.onend = u.onerror = bitti;
+    konusma.speak(u);
+  }
+
+  window.Ses = { konusma, soyle, cal, kes, efekt, sesAc, ingilizSesVar };
 })();

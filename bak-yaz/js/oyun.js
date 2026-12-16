@@ -419,9 +419,15 @@
   }
   $('seviyeSekme').onclick = duraklat;
   $('oyundanCik').onclick = () => window.Oyun.kapat();
+  function kapatIc() {
+    if (ekran.hidden) return;
+    cancelAnimationFrame(kare); if (faz === 'goster' || faz === 'yaz') faz = 'bekle';
+    sesiKes(); ekran.hidden = true;
+    if (window.Uygulama) window.Uygulama.yenile();
+  }
   window.Oyun = {
-    ac() { ekran.hidden = false; tusBoyu(); duraklat(); },
-    kapat() { cancelAnimationFrame(kare); if (faz === 'goster' || faz === 'yaz') faz = 'bekle'; sesiKes(); window.Ders.kapat(); ekran.hidden = true; if (window.Uygulama) window.Uygulama.yenile(); },
+    ac() { ekran.hidden = false; tusBoyu(); duraklat(); window.Katman.ac(kapatIc); },
+    kapat() { if (ekran.hidden) return; window.Ders.kapat(); kapatIc(); window.Katman.kapandi(); },
     ozet: () => ({ bolum: Math.min(bolumNo() + 1, BOLUMLER.length), bolumSayisi: BOLUMLER.length, puan: kayit.puan, bitenKelime: Math.min(kayit.seviye, KELIMELER.length), toplam: KELIMELER.length }),
   };
 })();
