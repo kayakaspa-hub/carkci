@@ -8,11 +8,13 @@
     deneme: {},      // KELIME: { son, enIyi, toplam, sayi, tarih }  (Kendini dene sonuçları)
     beceri: {},      // tur: { d: doğru, t: toplam }  (hece, dinleme, harf, okuma, soyleme)
     dersler: {},     // ders id: { tamam, enIyi (%), son (%), sayi, tarih }
-    harfHata: {},    // HARF: yanlış sayısı (doğru cevapla azalır); tekrar derslerinde öne alınır
+    harfHata: {},
+    telaffuz: {},    // KELIME: { son, enIyi, sayi, tarih } yalnızca gerçek (Azure) telaffuz puanları    // HARF: yanlış sayısı (doğru cevapla azalır); tekrar derslerinde öne alınır
     ayar: { efekt: true, aksan: 'us' },
   });
   let veri;
   try { veri = Object.assign(bos(), JSON.parse(localStorage.getItem(ANAHTAR)) || {}); } catch (e) { veri = bos(); }
+  veri.telaffuz = veri.telaffuz || {};
   veri.ayar = Object.assign(bos().ayar, veri.ayar);
   // Eski Bak & Yaz kaydındaki ses ayarını taşı
   try { const eski = JSON.parse(localStorage.getItem('bakyaz-v2')); if (eski && eski.ses === false && !localStorage.getItem(ANAHTAR)) veri.ayar.efekt = false; } catch (e) {}
@@ -68,6 +70,15 @@
         if (dogru) { if (h > 1) veri.harfHata[harfi] = h - 1; else delete veri.harfHata[harfi]; } else veri.harfHata[harfi] = h + 1;
       }
       kaydet();
+    },
+    telaffuzSonucu(w, puan) {
+      const t = veri.telaffuz[w] || { enIyi: 0, sayi: 0 };
+      t.son = puan; t.enIyi = Math.max(t.enIyi, puan); t.sayi += 1; t.tarih = Date.now();
+      veri.telaffuz[w] = t; kaydet();
+    },
+    telaffuzOzet() {
+      const l = Object.values(veri.telaffuz);
+      return { sayi: l.length, ortalama: l.length ? Math.round(l.reduce((a, t) => a + t.son, 0) / l.length) : null };
     },
     sifirla() { const ayar = veri.ayar; veri = bos(); veri.ayar = ayar; kaydet(); },
   };

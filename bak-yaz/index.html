@@ -200,8 +200,35 @@
   </div>
 </div>
 
+<!-- Telaffuz değerlendirme ekranı -->
+<div id="telaffuzEkrani" hidden>
+  <div class="tl-ic">
+    <header class="de-ust">
+      <button class="de-geri" id="tlGeri" aria-label="Geri">‹</button>
+      <span>Telaffuz değerlendirme</span>
+      <button class="tl-tekrar" id="tlTekrar">Tekrar ↻</button>
+    </header>
+    <div class="tl-govde">
+      <div class="tl-kart">
+        <div id="tlKelime"></div>
+        <div id="tlAnlam"></div>
+        <div id="tlIpa" class="ipa"></div>
+        <div class="aksan" id="tlAksan"><button data-aksan="us">🇺🇸 Amerikan</button><button data-aksan="uk">🇬🇧 İngiliz</button></div>
+      </div>
+      <div class="tl-dugmeler">
+        <button class="tl-dinle" id="tlDinle" aria-label="Doğrusunu dinle">🔊<small>Dinle</small></button>
+        <button class="tl-mik" id="tlMik" aria-label="Mikrofon">🎤</button>
+      </div>
+      <div id="tlDurum"></div>
+      <div id="tlSonuc"></div>
+      <button class="btn ana tam" id="tlSonraki" hidden>Sonraki kelime ➜</button>
+    </div>
+  </div>
+</div>
+
 <div id="bilgi"></div>
 
+<script src="js/ayar.js"></script>
 <script src="js/kelimeler.js"></script>
 <script src="js/heceler.js"></script>
 <script src="js/alfabe.js"></script>
@@ -212,6 +239,7 @@
 <script src="js/ders.js"></script>
 <script src="js/oyun.js"></script>
 <script src="js/dersler.js"></script>
+<script src="js/telaffuz.js"></script>
 <script src="js/uygulama.js"></script>
 </body>
 </html>

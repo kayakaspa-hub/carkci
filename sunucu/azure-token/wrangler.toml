@@ -1,0 +1,7 @@
+name = "ingilizce-telaffuz-token"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Sırları komut satırından ekleyin (depoya yazmayın):
+#   npx wrangler secret put AZURE_SPEECH_KEY
+#   npx wrangler secret put AZURE_SPEECH_REGION

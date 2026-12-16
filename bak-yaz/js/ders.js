@@ -75,7 +75,7 @@
       3: () => { modSec('harf'); harfSec(0); },
       4: () => { modSec('tum'); kelimeSoyle(0.6); },
       5: () => { modSec('harf'); harfBirlestir(); },
-      6: () => { denemeBasla(); },
+      6: () => { window.Telaffuz.ac(kelime); },
     }[n];
     hp.sira.querySelector('[data-os="' + n + '"]').classList.add('yapildi');
     yap();

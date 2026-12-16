@@ -53,6 +53,13 @@
   const durumIkon = (w) => ({ ogrenildi: '<span title="Öğrenildi">✅</span>', tekrar: '<span title="Tekrar">🔁</span>', incelendi: '<span title="İncelendi">👁️</span>' }[IL.durum(w)] || '');
   const yuzde = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
+  // Telaffuz değerlendirmesi: bitince listedeki sonraki kelimeye geçilebilir
+  function telaffuzBaslat(w) {
+    const i = OYUN_KELIMELERI.indexOf(w);
+    const sonraki = OYUN_KELIMELERI[i + 1];
+    window.Telaffuz.ac(w, { kapaninca: ciz, sonraki: sonraki ? () => telaffuzBaslat(sonraki) : null });
+  }
+
   function dersAc(w, deneme) {
     window.Ders.ac(w, { deneme, kapaninca: ciz });
   }
@@ -190,6 +197,12 @@
             : '<p class="not" style="margin:10px 0 0">Bu cihazda ses tanıma yok; mikrofon adımı gösterilmez.</p>'}
         </div>
         <div class="kartK">
+          <span class="etiket yesil">🗣️ Telaffuz değerlendirme</span>
+          <p class="ekran-alt" style="margin:8px 0 12px">Kelimeyi mikrofona söyle; ${window.Telaffuz.kurulu() ? 'hece ve ses düzeyinde puan al, zorlandığın sesin nasıl çıkarılacağını öğren.' : 'fonem düzeyindeki puanlama için Azure Speech servisinin kurulması gerekiyor. Şimdilik yalnızca telefonun ses tanıması kontrol edilir (puan değildir).'}</p>
+          ${s ? `<button class="btn yesil tam" data-telaffuz="${s}">🎤 ${s} ile başla</button>` : ''}
+          <p class="not" style="margin:10px 0 0">${window.Telaffuz.kurulu() ? '✓ Azure Speech bağlı.' : '⚙️ Kurulmadı: sunucu/azure-token/README.md'}</p>
+        </div>
+        <div class="kartK">
           <span class="etiket turuncu">🔁 Günlük tekrar</span>
           <p class="ekran-alt" style="margin:8px 0 12px">${tekrar.length ? `Son denemesinde hata yaptığın <b>${tekrar.length}</b> kelime var. Tam doğru yapınca listeden çıkar.` : 'Tekrar bekleyen kelime yok. Kendini dene\'de hata yaptığın kelimeler buraya eklenir.'}</p>
           ${tekrar.length ? `<button class="btn turuncu tam" data-deneme="${tekrar[0]}">🔁 Tekrara başla (${tekrar[0]})</button>` : ''}
@@ -226,6 +239,12 @@
               <div class="cubuk yesil"><span style="width:${x && x.t ? yuzde(x.d, x.t) : 0}%"></span></div>`; }).join('')}
           </div>
           <p class="not" style="margin:4px 0 0">Beceriler ders sınavlarındaki ve "Kendini dene" alıştırmalarındaki cevaplardan hesaplanır.</p>
+        </div>
+        <div class="kartK">
+          <div class="bolum-baslik" style="margin:0 0 6px">Telaffuz</div>
+          ${(() => { const t = IL.telaffuzOzet(); return t.sayi
+            ? `<div class="cubuk yesil"><span style="width:${t.ortalama}%"></span></div><p class="not" style="margin:6px 0 0">${t.sayi} kelime değerlendirildi · son puanların ortalaması <b>${t.ortalama} / 100</b> (Azure Speech).</p>`
+            : `<p class="not" style="margin:0">${window.Telaffuz.kurulu() ? 'Henüz telaffuz değerlendirmesi yapılmadı.' : 'Fonem düzeyinde telaffuz puanı için Azure Speech servisi henüz kurulmadı; bu yüzden telaffuz puanı yok.'}</p>`; })()}
         </div>
         <div class="kartK">
           <div class="bolum-baslik" style="margin:0 0 6px">Kelime listesi</div>
@@ -284,9 +303,10 @@
 
   // Ekrandaki düğmeler: data-ders (ders sayfası), data-deneme (Kendini dene), data-git (sekme)
   ekranlar.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-ders],[data-deneme],[data-git],[data-dersac]');
+    const t = e.target.closest('[data-ders],[data-deneme],[data-git],[data-dersac],[data-telaffuz]');
     if (!t) return;
-    if (t.dataset.dersac) window.Dersler.ac(t.dataset.dersac, ciz);
+    if (t.dataset.telaffuz) telaffuzBaslat(t.dataset.telaffuz);
+    else if (t.dataset.dersac) window.Dersler.ac(t.dataset.dersac, ciz);
     else if (t.dataset.ders) dersAc(t.dataset.ders, false);
     else if (t.dataset.deneme) dersAc(t.dataset.deneme, true);
     else if (t.dataset.git) git(t.dataset.git);

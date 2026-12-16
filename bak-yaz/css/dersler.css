@@ -139,3 +139,50 @@
 .sn-soru .eksik { font-size: 34px; letter-spacing: 6px; color: var(--mor-koyu); }
 .sn-soru small { font-size: 14px; color: var(--soluk); }
 .sn-secenek .ipa { font-size: 26px; }
+
+/* Telaffuz değerlendirme */
+#telaffuzEkrani { position: fixed; inset: 0; z-index: 25; background: linear-gradient(170deg, #fbf5f0 0%, var(--zemin) 45%, var(--zemin2) 100%); display: flex; flex-direction: column; }
+.tl-ic { flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; }
+.tl-ic .de-ust > span { flex: 1; text-align: center; }
+.tl-tekrar { border: 1px solid var(--kenar); background: var(--kart); border-radius: 999px; padding: 7px 12px; font-weight: 900; font-size: 13px; color: var(--mor-koyu); cursor: pointer; }
+.tl-govde { flex: 1; overflow-y: auto; padding: 6px 16px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-direction: column; gap: 14px; }
+.tl-kart { background: var(--kart); border: 2px solid var(--kenar); border-radius: var(--r-buyuk); padding: 16px 12px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+#tlKelime { font-size: min(40px, 10vw); font-weight: 900; letter-spacing: 2px; overflow-wrap: anywhere; }
+#tlAnlam { font-size: 18px; font-weight: 900; color: var(--turuncu); }
+#tlIpa { font-size: 19px; font-weight: 700; color: var(--mor); }
+.tl-dugmeler { display: flex; justify-content: center; align-items: center; gap: 22px; }
+.tl-dinle { width: 72px; height: 72px; border-radius: 50%; border: none; background: linear-gradient(#e8def3, #cdbbea); box-shadow: 0 4px 0 #b49edb; font-size: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: var(--mor-koyu); }
+.tl-dinle small { font-size: 11px; font-weight: 900; }
+.tl-mik { width: 104px; height: 104px; border-radius: 50%; border: none; background: linear-gradient(#8b6fe0, var(--mor-koyu)); box-shadow: 0 5px 0 #4a36a0; font-size: 44px; cursor: pointer; }
+.tl-mik:disabled { filter: grayscale(1); opacity: .5; }
+.tl-mik.dinliyor { animation: tlNabiz 1s ease-in-out infinite; background: linear-gradient(#ff9a9e, #e46f73); box-shadow: 0 5px 0 #b84c51; }
+@keyframes tlNabiz { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+#tlDurum { text-align: center; font-size: 14.5px; font-weight: 700; color: var(--yazi); line-height: 1.5; }
+#tlDurum:empty { display: none; }
+.tl-ust { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tl-ust span { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; font-weight: 900; }
+.tl-ust b { font-size: 30px; font-weight: 900; }
+.tl-ust.iyi span { background: var(--yesil); } .tl-ust.iyi b { color: var(--yesil-koyu); }
+.tl-ust.orta span { background: var(--altin); } .tl-ust.orta b { color: #b07a10; }
+.tl-ust.kotu span { background: var(--mavi-koyu); } .tl-ust.kotu b { color: var(--mavi-koyu); }
+.tl-puan { text-align: center; font-size: 24px; font-weight: 900; color: var(--soluk); }
+.tl-puan b { font-size: 52px; color: var(--yesil-koyu); }
+.tl-alt { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.tl-alt span { background: var(--mor-zemin); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 800; color: var(--soluk); }
+.tl-alt b { color: var(--mor-koyu); }
+.tl-baslik { font-weight: 900; font-size: 15px; margin-top: 6px; }
+.tl-satir { display: grid; grid-template-columns: 70px 1fr 48px; gap: 10px; align-items: center; margin: 6px 0; font-weight: 800; }
+.tl-satir .ipa { font-size: 16px; }
+.tl-satir b { text-align: right; }
+.tl-fonemler { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-fonemler span { border-radius: 10px; padding: 5px 8px; font-size: 12.5px; font-weight: 800; display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.tl-fonemler i { font-style: normal; font-size: 16px; }
+.tl-fonemler .iyi { background: var(--yesil-acik); color: var(--yesil-koyu); }
+.tl-fonemler .orta { background: #fff3d6; color: #a06b00; }
+.tl-fonemler .kotu { background: #fde3e4; color: #b8434a; }
+.tl-ipucu { margin: 0; padding-left: 18px; }
+.tl-ipucu li { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 4px; }
+.tl-tanima { text-align: center; font-size: 20px; font-weight: 900; padding: 12px; border-radius: 16px; }
+.tl-tanima.iyi { background: var(--yesil-acik); color: var(--yesil-koyu); }
+.tl-tanima.kotu { background: #fde3e4; color: #b8434a; }

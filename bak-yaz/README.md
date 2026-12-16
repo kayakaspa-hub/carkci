@@ -49,6 +49,15 @@ Kelime veri yapısı (`js/heceler.js`, alan karşılıkları):
 | difficulty_level | `seviye` (1-5), `zorluk` (puan) |
 | pronunciation_audio_us/uk | telefonun seslendirmesi (en-US / en-GB); kayıt dosyası yok |
 
+### Telaffuz değerlendirme (Aşama 6)
+
+Pratik sekmesindeki "Telaffuz değerlendirme" kartından ya da kelime analizindeki 6. adımdan ("Kendin oku") açılır.
+- **Kurulu olduğunda** (Microsoft Azure Speech, Pronunciation Assessment): kelime mikrofona söylenir; genel puan (0-100), doğruluk/akıcılık/tamlık,
+  hece analizi, ses (fonem) analizi ve zorlanılan sesler için "nasıl düzeltirsin" ipuçları gösterilir. Puanlar İlerleme ekranına işlenir.
+- **Kurulu değilken:** ekran bunu açıkça yazar ve puan üretmez; yalnızca telefonun ses tanımasının kelimeyi anlayıp anlamadığı gösterilir (puan değildir).
+- Kurulum: `sunucu/azure-token/README.md` (Azure Speech kaynağı + Cloudflare Worker). Azure anahtarı yalnızca Worker'da durur; uygulamaya sadece
+  Worker adresi yazılır (`js/ayar.js` > `tokenAdresi`). Azure tarayıcı SDK'sı yalnızca değerlendirme başlatılınca yüklenir.
+
 ### Tek tek seslerin ses dosyaları
 
 Telefonun seslendirmesi /æ/ gibi tek bir sesi okuyamaz. Bu sesler `ses/us/<ses>.mp3` ve `ses/uk/<ses>.mp3` dosyalarından çalınır.
@@ -124,6 +133,9 @@ Oyunda olmayan deneme kelimeleri (CAT, DOG, SHIP, PHONE, TEACH, NIGHT, BOOK) `to
 | `js/heceler.js` | Her kelimenin IPA'sı, vurgusu, zorluk puanı, heceleri ve açıklamaları (üretilir, elle düzenlenmez) |
 | `tools/harf.py` | Harf harf modu: harfleri kelimenin sözlük telaffuzundaki seslerle eşleştirir |
 | `tools/deneme.txt` | Yalnızca `?ders=` ile açılan deneme kelimeleri |
+| `js/ayar.js` | Dış servis adresleri (gizli anahtar yok) |
+| `js/telaffuz.js` | Telaffuz değerlendirme ekranı (Azure Speech ya da ses tanıma kontrolü) |
+| `../sunucu/azure-token/` | Azure Speech belirteç sunucusu (Cloudflare Worker) ve kurulum adımları |
 | `tools/analiz.py` | İngiliz IPA, yazım kalıpları, okunmayan harfler, düzensiz okuma |
 | `tools/britfone/` | Britfone İngiliz telaffuz sözlüğünden seçim (MIT lisansı) |
 | `tools/cumleler.txt`, `tools/duzensiz-elle.txt` | Örnek cümleler, elle yazılmış düzensiz okuma notları |
