@@ -1,4 +1,4 @@
-// İngilizce Telaffuz — ders motoru. Şimdilik Seviye 1 (İngilizce alfabesi): 5 harf dersi + 1 tekrar/sınav dersi.
+// İngilizce Telaffuz — ders motoru. Seviye 1 (alfabe), Seviye 2 (harflerin sesleri), Seviye 3 (sesleri birleştirme).
 // Akış: giriş → her harf için harf ekranı → mini sınav (yanlışlar sonda bir kez daha sorulur) → sonuç.
 // Dersi geçmek için mini sınavda ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
 // Dışarıya açılan: Dersler.liste(), Dersler.durum(id), Dersler.siradaki(), Dersler.ac(id, kapaninca)
@@ -17,7 +17,14 @@
   };
 
   // ---------- Ders listesi ve kilit durumu ----------
-  const liste = () => A.dersler.map((d, i) => ({ ...d, seviye: 1, no: i + 1, toplam: A.dersler.length }));
+  const M = window.MUFREDAT || { seviyeler: [], sesler: {} };
+  const SEVIYE_ETIKET = { 1: 'Alfabe', 2: 'Harf sesleri', 3: 'Birleştirme' };
+  const liste = () => {
+    const l = A.dersler.map((d, i) => ({ ...d, seviye: 1, seviyeAd: 'İngilizce alfabesi', no: i + 1, toplam: A.dersler.length }));
+    M.seviyeler.forEach((sv) => sv.dersler.forEach((d, i) => l.push({ ...d, seviye: sv.no, seviyeAd: sv.ad, no: i + 1, toplam: sv.dersler.length })));
+    return l;
+  };
+  const seviyeDersleri = (no) => liste().filter((d) => d.seviye === no);
   function durum(id) {
     const l = liste();
     const i = l.findIndex((d) => d.id === id);
@@ -46,12 +53,15 @@
     if (!d || durum(id) === 'kilitli') return false;
     ders = d; kapaninca = kapanincaFn || null;
     adimlar = [{ tur: 'giris' }];
-    if (d.tekrar) adimlar.push({ tur: 'tablo' });
-    else d.harfler.forEach((L) => adimlar.push({ tur: 'harf', L }));
+    if (d.seviye === 1) {
+      if (d.tekrar) adimlar.push({ tur: 'tablo' });
+      else d.harfler.forEach((L) => adimlar.push({ tur: 'harf', L }));
+    } else if (d.tekrar) adimlar.push({ tur: d.seviye === 2 ? 'tablo2' : 'tablo3' });
+    else d.adimlar.forEach((a) => adimlar.push(a));
     adimlar.push({ tur: 'sinav' }, { tur: 'sonuc' });
     adim = 0;
-    e.baslik.textContent = 'Seviye 1 · Ders ' + d.no + ' / ' + d.toplam;
-    e.etiket.textContent = 'Alfabe';
+    e.baslik.textContent = 'Seviye ' + d.seviye + ' · Ders ' + d.no + ' / ' + d.toplam;
+    e.etiket.textContent = SEVIYE_ETIKET[d.seviye] || '';
     e.perde.hidden = false;
     window.Katman.ac(kapatIc);
     goster();
@@ -59,7 +69,7 @@
   }
   function kapatIc() {
     if (e.perde.hidden) return;
-    Ses.kes(); clearTimeout(soyleZaman);
+    Ses.kes(); clearTimeout(soyleZaman); sira++;
     e.perde.hidden = true;
     if (kapaninca) { const f = kapaninca; kapaninca = null; f(); }
   }
@@ -77,7 +87,7 @@
   }
 
   function goster() {
-    Ses.kes(); clearTimeout(soyleZaman);
+    Ses.kes(); clearTimeout(soyleZaman); sira++;
     const a = adimlar[adim];
     e.govde.scrollTop = 0;
     e.perde.scrollTop = 0;
@@ -85,12 +95,25 @@
     e.onceki.hidden = adim === 0 || a.tur === 'sonuc' || a.tur === 'sinav';
     e.ileri.hidden = a.tur === 'sinav' || a.tur === 'sonuc';
     e.ileri.textContent = adimlar[adim + 1] && adimlar[adim + 1].tur === 'sinav' ? 'Mini sınava geç ➜' : 'Devam ➜';
-    ({ giris: girisCiz, harf: harfCiz, tablo: tabloCiz, sinav: sinavBasla, sonuc: sonucCiz })[a.tur](a);
+    ({ giris: girisCiz, harf: harfCiz, tablo: tabloCiz, ses: sesCiz, birlestir: birlestirCiz, tablo2: tablo2Ciz, tablo3: tablo3Ciz,
+      sinav: sinavBasla, sonuc: sonucCiz })[a.tur](a);
   }
 
   // ---------- Giriş ----------
   function girisCiz() {
     const d = ders;
+    if (d.seviye > 1) {
+      const kayitYok = !Ses.dosyaSayisi();
+      e.govde.innerHTML = `
+        <div class="dg-ust">${d.tekrar ? '🔁' : d.seviye === 2 ? '👄' : '🔗'}</div>
+        <h2 class="dg-baslik">${kacis(d.ad)}</h2>
+        <p class="dg-yazi">${kacis(d.giris)}</p>
+        ${d.seviye === 2 && !d.tekrar ? '<div class="dg-not">Her ekranda bir harfin kelime içindeki <b>sesini</b> öğreneceksin: IPA gösterimi, Türkçe yaklaşık karşılığı, ağzın nasıl hareket ettiği ve örnek kelimeler.</div>' : ''}
+        ${d.seviye === 3 && !d.tekrar ? '<div class="dg-not">Her kelimede önce sesleri tek tek gör ve dinle, sonra "Birleştir" ile sesleri yan yana getirip kelimeyi oku.</div>' : ''}
+        ${kayitYok ? '<div class="dg-not kucuk">🔇 Tek tek seslerin ses kayıtları henüz eklenmedi; sesler şimdilik yazılı gösteriliyor. Örnek kelimelerin tamamını dinleyebilirsin.</div>' : ''}
+        <div class="dg-not">Sonunda kısa bir sınav var. Sonraki dersin açılması için en az %${BARAJ} doğru gerekir.</div>`;
+      return;
+    }
     e.govde.innerHTML = d.tekrar ? `
       <div class="dg-ust">🔁</div>
       <h2 class="dg-baslik">${kacis(d.ad)}</h2>
@@ -200,6 +223,244 @@
     };
   }
 
+  // ---------- Seviye 2-3 yardımcıları ----------
+  let sira = 0; // ekran değişince süren ses dizileri durur
+  const ipaAksan = (x) => (aksan() === 'uk' ? x.ipa_uk : x.ipa_us);
+  // Tek bir sesin kaydını çalar; kayıt yoksa false döner (bitti yine çağrılır)
+  function sesiCal(kimlik, bitti) {
+    if (kimlik && Ses.sesCal(kimlik, aksan(), bitti)) return true;
+    if (bitti) setTimeout(bitti, 700);
+    return false;
+  }
+  const kayitYokNotu = () => (Ses.dosyaSayisi() ? '' : '<div class="dg-not kucuk">🔇 Tek tek seslerin kaydı henüz eklenmedi; sesler yazılı gösteriliyor. Kelimenin tamamını dinleyebilirsin.</div>');
+  const birimCipleri = (b) => '<span class="birimler">' + b.map(([g, k, ip]) => `<span class="${k ? '' : 'sessiz'}">${g}<i class="ipa">${ip || '∅'}</i></span>`).join('') + '</span>';
+  function aksanBagla(yeniden) {
+    e.govde.querySelectorAll('[data-aksan]').forEach((b) => { b.onclick = () => { IL.veri.ayar.aksan = b.dataset.aksan; IL.kaydet(); yeniden(); }; });
+  }
+
+  // ---------- Seviye 2: ses ekranı ----------
+  function sesCiz(a) {
+    const ipa = ipaAksan(a);
+    const kayit = Ses.sesVar(a.ses, aksan());
+    const harfAdi = a.harf.length === 1 && A.harfler[a.harf] ? (aksan() === 'uk' ? A.harfler[a.harf].ad_uk : A.harfler[a.harf].ad_us) : '';
+    e.govde.innerHTML = `
+      ${a.etiket ? '<div class="ss-etiket"><span class="etiket mor">' + kacis(a.etiket) + '</span></div>' : ''}
+      <div class="ss-ust"><span class="ss-harf">${a.harf}</span><span class="ss-ok">→</span><span class="ss-ipa ipa">${ipa}</span></div>
+      <div class="ss-tr">Yaklaşık: <b>${kacis(a.tr)}</b></div>
+      <button class="btn ${kayit ? 'ana' : 'acik'} tam" id="ssDinle" ${kayit ? '' : 'disabled'}>${kayit ? '🔊 Sesi dinle' : '🔇 Ses kaydı hazırlanıyor'}</button>
+      ${aksanSecici()}
+      <div class="dg-not">👄 <b>Nasıl söylenir?</b> ${kacis(a.ipucu)}</div>
+      ${harfAdi ? `<div class="dg-not kucuk">🔤 ${a.harf} harfinin <b>adı</b> ${harfAdi}; bu kelimelerdeki <b>sesi</b> ${ipa}.${harfAdi.replace(/[ː]/g, '') === ipa.replace(/[ː]/g, '') ? ' Burada ses, harfin adıyla aynı.' : ' İkisi farklı.'}</div>` : ''}
+      <div class="hf-bolum">
+        <div class="hf-bolum-baslik">Örnek kelimeler</div>
+        <div class="hd-ornekler">${a.ornekler.map((o) => `
+          <button class="hd-ornek" data-w="${o.w}"><b>${isaretle(o)}</b> <span class="ipa">${o.ipa}</span> 🔊<small>${kacis(o.a)}</small>${birimCipleri(o.b)}</button>`).join('')}</div>
+        <div class="hd-not">Turuncu harf(ler) bu sesi veriyor. Türkçe karşılıklar yaklaşıktır.</div>
+      </div>
+      ${kayit ? '' : kayitYokNotu()}`;
+    $('ssDinle').onclick = () => sesiCal(a.ses);
+    e.govde.querySelectorAll('.hd-ornek').forEach((x) => { x.onclick = () => konus(x.dataset.w.toLowerCase(), 0.85); });
+    aksanBagla(() => sesCiz(a));
+    const no = sira;
+    setTimeout(() => { if (no === sira) { if (!sesiCal(a.ses)) konus(a.ornekler[0].w.toLowerCase(), 0.85); } }, 400);
+  }
+
+  // ---------- Seviye 3: birleştirme ekranı ----------
+  function birlestirCiz(a) {
+    const sesli = a.birimler.filter((b) => b.ses);
+    e.govde.innerHTML = `
+      <div class="bl-baslik">Sesleri birleştir</div>
+      <div class="bl-kartlar" id="blKartlar">${a.birimler.map((b, i) => `
+        <button class="bl-kart${b.ses ? '' : ' sessiz'}" data-i="${i}"><b>${b.g}</b><span class="ipa">${b.ipa || 'okunmaz'}</span></button>`).join('')}</div>
+      <div class="bl-formul ipa">${sesli.map((b) => '<span class="nw">' + b.ipa + '</span>').join(' <i>+</i> ')} <i>→</i> <b id="blSonuc">?</b></div>
+      <div class="bl-detay" id="blDetay">Önce "Sesleri tek tek" ile her sesi gör, sonra "Birleştir".</div>
+      <div class="hf-dugmeler iki">
+        <button class="btn turuncu" id="blTek">▶ Sesleri tek tek</button>
+        <button class="btn yesil" id="blBirlestir">🔗 Birleştir</button>
+      </div>
+      <div class="hf-dugmeler iki" id="blSonra" hidden>
+        <button class="btn ana" id="blNormal">🔊 Normal</button>
+        <button class="btn mavi" id="blYavas">🐢 Yavaş</button>
+      </div>
+      ${kayitYokNotu()}`;
+    const kartlar = [...e.govde.querySelectorAll('.bl-kart')];
+    const detay = (b) => { $('blDetay').innerHTML = b.ses ? `<b>${b.g}</b> → <span class="ipa">${b.ipa}</span> · ${kacis(b.tr)}` : `<b>${b.g}</b> bu kelimede okunmaz.`; };
+    kartlar.forEach((k) => { k.onclick = () => { const b = a.birimler[+k.dataset.i]; kartlar.forEach((x) => x.classList.toggle('simdi', x === k)); detay(b); sesiCal(b.ses); }; });
+    $('blTek').onclick = () => {
+      const no = ++sira;
+      document.getElementById('blKartlar').classList.remove('yakin');
+      let i = 0;
+      const adimAt = () => {
+        if (no !== sira) return;
+        if (i >= a.birimler.length) { kartlar.forEach((x) => x.classList.remove('simdi')); $('blDetay').textContent = 'Şimdi "Birleştir" ile sesleri yan yana getir.'; return; }
+        const b = a.birimler[i];
+        kartlar.forEach((x, j) => { x.classList.toggle('simdi', j === i); if (j < i) x.classList.add('gecti'); });
+        detay(b);
+        i++;
+        if (b.ses) sesiCal(b.ses, () => setTimeout(adimAt, 350)); else setTimeout(adimAt, 700);
+      };
+      adimAt();
+    };
+    $('blBirlestir').onclick = () => {
+      const no = ++sira;
+      Ses.kes();
+      let i = 0;
+      const adimAt = () => {
+        if (no !== sira) return;
+        if (i < a.birimler.length) {
+          kartlar[i].classList.add('birlesti');
+          $('blDetay').innerHTML = '<b>' + kacis(a.birimler.slice(0, i + 1).map((b) => b.g).join('')) + '</b>';
+          i++;
+          setTimeout(adimAt, 450);
+        } else {
+          document.getElementById('blKartlar').classList.add('yakin');
+          $('blSonuc').textContent = a.w;
+          $('blDetay').innerHTML = `<b>${a.w}</b> <span class="ipa">${a.ipa}</span> = <b style="color:var(--turuncu)">${kacis(a.a)}</b>`;
+          $('blSonra').hidden = false;
+          setTimeout(() => { if (no === sira) konus(a.w.toLowerCase(), 0.55, () => setTimeout(() => { if (no === sira) konus(a.w.toLowerCase(), 0.9); }, 500)); }, 300);
+        }
+      };
+      adimAt();
+    };
+    $('blNormal').onclick = () => konus(a.w.toLowerCase(), 0.9);
+    $('blYavas').onclick = () => konus(a.w.toLowerCase(), 0.55);
+  }
+
+  // ---------- Tekrar ekranları ----------
+  const seviyeAdimlari = (no, tur) => seviyeDersleri(no).filter((d) => !d.tekrar).flatMap((d) => d.adimlar.filter((a) => a.tur === tur));
+  function tablo2Ciz() {
+    const adimlar2 = seviyeAdimlari(2, 'ses');
+    e.govde.innerHTML = `
+      <h2 class="dg-baslik">Harf sesleri</h2>
+      <p class="dg-yazi">Bir karta dokun: sesi ve örnek kelimeyi gör, dinle.</p>
+      ${aksanSecici()}
+      <div class="ses-tablo">${adimlar2.map((a, i) => `<button data-i="${i}"><b>${a.harf}</b><span class="ipa">${ipaAksan(a)}</span><small>${kacis(a.etiket || a.ornekler[0].w)}</small></button>`).join('')}</div>
+      <div class="bl-detay" id="t2Detay">Bir karta dokun.</div>
+      ${kayitYokNotu()}`;
+    e.govde.querySelectorAll('.ses-tablo button').forEach((b) => {
+      b.onclick = () => {
+        const a = adimlar2[+b.dataset.i];
+        e.govde.querySelectorAll('.ses-tablo button').forEach((x) => x.classList.toggle('secili', x === b));
+        const o = a.ornekler[0];
+        $('t2Detay').innerHTML = `<b>${a.harf}</b> → <span class="ipa">${ipaAksan(a)}</span> · ${kacis(a.tr)}<br>Örnek: <b>${isaretle(o)}</b> (${kacis(o.a)})`;
+        if (!sesiCal(a.ses)) konus(o.w.toLowerCase(), 0.85);
+      };
+    });
+    aksanBagla(tablo2Ciz);
+  }
+  function tablo3Ciz() {
+    const kelimeler = seviyeAdimlari(3, 'birlestir');
+    e.govde.innerHTML = `
+      <h2 class="dg-baslik">Okuduğun kelimeler</h2>
+      <p class="dg-yazi">Bir kelimeye dokun: sesleri ve birleşmiş hâlini gör, dinle.</p>
+      <div class="ses-tablo kelime">${kelimeler.map((a, i) => `<button data-i="${i}"><b>${a.w}</b><small>${kacis(a.a)}</small></button>`).join('')}</div>
+      <div class="bl-detay" id="t3Detay">Bir kelimeye dokun.</div>`;
+    e.govde.querySelectorAll('.ses-tablo button').forEach((b) => {
+      b.onclick = () => {
+        const a = kelimeler[+b.dataset.i];
+        e.govde.querySelectorAll('.ses-tablo button').forEach((x) => x.classList.toggle('secili', x === b));
+        $('t3Detay').innerHTML = `<span class="ipa">${a.birimler.filter((x) => x.ses).map((x) => x.ipa).join(' + ')}</span> → <b>${a.w}</b> = ${kacis(a.a)}`;
+        konus(a.w.toLowerCase(), 0.8);
+      };
+    });
+  }
+
+  // ---------- Seviye 2-3 sınav soruları ----------
+  // Doğru cevap + farklı yanlışlardan 4 şık
+  function siklar(dogru, adaylar, bicim = (x) => x) {
+    const yanlis = [...new Set(karistir(adaylar).filter((x) => x !== dogru))].slice(0, 3);
+    return karistir([dogru, ...yanlis]).map((x) => ({ m: bicim(x), d: x === dogru }));
+  }
+  const ipaBicim = (x) => '<span class="ipa">' + x + '</span>';
+  const SORU2 = {
+    // Örnek kelimede turuncu harf hangi sesi veriyor?
+    ses(a, havuz) {
+      const o = karistir(a.ornekler)[0];
+      const adaylar = havuz.map(ipaAksan);
+      if (a.harf.length === 1 && A.harfler[a.harf]) adaylar.push(A.harfler[a.harf].ad_us);
+      return { tur: 'ses', L: a.harf, soru: `<b>${isaretle(o)}</b> kelimesinde turuncu harf hangi sesi veriyor?`, dinle: () => konus(o.w.toLowerCase(), 0.85),
+        secenekler: siklar(ipaAksan(a), adaylar, ipaBicim), aciklama: `${o.w}: ${a.harf} → ${ipaAksan(a)} (${a.tr}).` };
+    },
+    // Bu ses hangi kelimede var?
+    kelime(a, havuz) {
+      const o = karistir(a.ornekler)[0];
+      const yabanci = havuz.flatMap((x) => x.ornekler).filter((x) => !x.b.some((b) => b[1] === a.ses)).map((x) => x.w);
+      if (yabanci.length < 3) return null;
+      return { tur: 'ses', L: a.harf, soru: `<span class="ipa">${ipaAksan(a)}</span> (${kacis(a.tr)}) sesi hangi kelimede var?`,
+        secenekler: siklar(o.w, yabanci), aciklama: `${o.w} kelimesinde ${a.harf} → ${ipaAksan(a)}.` };
+    },
+    // Dinlediğin kelimeyi seç
+    dinle(a, havuz) {
+      const o = karistir(a.ornekler)[0];
+      return { tur: 'dinleme', L: a.harf, soru: 'Dinlediğin kelime hangisi?', dinle: () => konus(o.w.toLowerCase(), 0.85),
+        secenekler: siklar(o.w, havuz.flatMap((x) => x.ornekler.map((y) => y.w))), aciklama: `${o.w} = ${o.a}` };
+    },
+    // Kelime hangi sesle başlıyor?
+    bas(a, havuz) {
+      const o = karistir(a.ornekler)[0];
+      const ilk = o.b.find((b) => b[1]);
+      return { tur: 'ses', L: a.harf, soru: `<b>${kacis(o.w)}</b> hangi sesle başlıyor?`, dinle: () => konus(o.w.toLowerCase(), 0.85),
+        secenekler: siklar(ilk[2], havuz.flatMap((x) => x.ornekler.flatMap((y) => y.b.filter((b) => b[1]).map((b) => b[2]))), ipaBicim),
+        aciklama: `${o.w} ilk sesi: ${ilk[0]} → ${ilk[2]}.` };
+    },
+    // Kısa mı, uzun mu, zayıf mı?
+    tur(a) {
+      const m = /kısa|uzun|vurgusuz/.exec(a.etiket || '');
+      if (!m) return null;
+      const dogru = { kısa: 'kısa ses', uzun: 'uzun ses (harfin adı gibi)', vurgusuz: 'zayıf ses /ə/' }[m[0]];
+      const o = karistir(a.ornekler)[0];
+      return { tur: 'okuma', L: a.harf, soru: `<b>${isaretle(o)}</b> kelimesindeki turuncu ${a.harf} nasıl okunur?`, dinle: () => konus(o.w.toLowerCase(), 0.85),
+        secenekler: ['kısa ses', 'uzun ses (harfin adı gibi)', 'zayıf ses /ə/'].map((x) => ({ m: x, d: x === dogru })),
+        aciklama: `${o.w}: ${a.harf} → ${ipaAksan(a)}, ${dogru}.` };
+    },
+  };
+  const SORU3 = {
+    // Sesler birleşince hangi kelime olur?
+    formul(a, havuz) {
+      return { tur: 'okuma', L: a.w, soru: `<span class="ipa">${a.birimler.filter((b) => b.ses).map((b) => b.ipa).join(' + ')}</span><br>Bu sesler birleşince hangi kelime olur?`,
+        secenekler: siklar(a.w, havuz.map((x) => x.w)), aciklama: `${a.w} = ${a.a}` };
+    },
+    dinle(a, havuz) {
+      return { tur: 'dinleme', L: a.w, soru: 'Dinlediğin kelime hangisi?', dinle: () => konus(a.w.toLowerCase(), 0.85),
+        secenekler: siklar(a.w, havuz.map((x) => x.w)), aciklama: `${a.w} = ${a.a}` };
+    },
+    // Eksik sesli harfi bul
+    eksik(a) {
+      const i = a.birimler.findIndex((b) => /^[AEIOU]$/.test(b.g));
+      if (i < 0) return null;
+      const once = a.birimler.slice(0, i).map((b) => b.g).join(''), sonra = a.birimler.slice(i + 1).map((b) => b.g).join('');
+      return { tur: 'harf', L: a.w, soru: `Eksik harfi bul: <b class="eksik">${once}_${sonra}</b><br><small>${kacis(a.a)} · <span class="ipa">${a.ipa}</span></small>`,
+        dinle: () => konus(a.w.toLowerCase(), 0.85), secenekler: siklar(a.birimler[i].g, ['A', 'E', 'I', 'O', 'U']), aciklama: `${a.w}: ${a.birimler[i].g} → ${a.birimler[i].ipa}` };
+    },
+    // Kelime hangi sesle bitiyor?
+    son(a, havuz) {
+      const s = [...a.birimler].reverse().find((b) => b.ses);
+      return { tur: 'ses', L: a.w, soru: `<b>${a.w}</b> hangi sesle bitiyor?`, dinle: () => konus(a.w.toLowerCase(), 0.85),
+        secenekler: siklar(s.ipa, havuz.flatMap((x) => x.birimler.filter((b) => b.ses).map((b) => b.ipa)), ipaBicim), aciklama: `${a.w} son sesi: ${s.g} → ${s.ipa}.` };
+    },
+  };
+  function sinavHazirla23() {
+    const d = ders;
+    const tur = d.seviye === 2 ? 'ses' : 'birlestir';
+    const tum = seviyeAdimlari(d.seviye, tur);
+    const ders_ = d.tekrar ? tum : d.adimlar.filter((a) => a.tur === tur);
+    const havuz = d.tekrar ? tum : [...ders_, ...karistir(tum.filter((x) => !ders_.includes(x))).slice(0, 4)];
+    const G = d.seviye === 2 ? SORU2 : SORU3;
+    const turler = Object.keys(G);
+    const hedef = d.tekrar ? 12 : Math.min(10, ders_.length * 2);
+    const out = [];
+    let deneme = 0;
+    let liste_ = karistir(ders_);
+    while (out.length < hedef && deneme < 200) {
+      const a = liste_[deneme % liste_.length];
+      const t = turler[Math.floor(Math.random() * turler.length)];
+      const q = G[t](a, havuz);
+      deneme++;
+      if (q && q.secenekler.length >= 2) out.push(q);
+    }
+    return karistir(out);
+  }
+
   // ---------- Mini sınav ----------
   const SORU = {
     // Dinlediğin harfi seç
@@ -255,7 +516,7 @@
   }
 
   function sinavBasla() {
-    sorular = sinavHazirla();
+    sorular = ders.seviye === 1 ? sinavHazirla() : sinavHazirla23();
     soruNo = 0; ilkSonuc = []; tekrarKuyrugu = [];
     soruCiz();
   }
@@ -285,7 +546,7 @@
         if (!o.d) b.classList.add('yanlis');
         if (!tekrarda) {
           ilkSonuc.push(o.d);
-          IL.soruSonucu(s.tur, o.d, s.L);
+          IL.soruSonucu(s.tur, o.d, ders.seviye === 1 ? s.L : null);
           if (!o.d) tekrarKuyrugu.push(s);
         }
         if (o.d) Ses.efekt.dogru(); else Ses.efekt.yanlis();
@@ -310,13 +571,15 @@
     e.govde.innerHTML = `
       <div class="dg-ust">${gecti ? '🎉' : '💪'}</div>
       <h2 class="dg-baslik">${gecti ? 'Ders tamamlandı!' : 'Biraz daha çalışalım'}</h2>
+      <div class="dg-yazi" style="color:var(--soluk)">${kacis(ders.ad)}</div>
       <div class="sn-skor">%${yuzde}</div>
       <p class="dg-yazi">${dogru} / ${ilkSonuc.length} soruyu ilk denemede doğru cevapladın. ${gecti ? '' : 'Dersi geçmek için en az %' + BARAJ + ' gerekiyor.'}</p>
-      ${hatalar.length ? '<div class="dg-not">Tekrar etmen gereken harfler: <b>' + hatalar.join(', ') + '</b>. Bunlar alfabe tekrar dersinde öne alınacak.</div>' : ''}
+      ${hatalar.length ? '<div class="dg-not">Tekrar etmen gerekenler: <b>' + hatalar.map(kacis).join(', ') + '</b>.' + (ders.seviye === 1 ? ' Bunlar alfabe tekrar dersinde öne alınacak.' : '') + '</div>' : ''}
       <div class="sn-dugmeler">
         ${gecti && sonraki && sonraki.id !== ders.id ? `<button class="btn ana tam" id="snSonraki">▶ Sıradaki ders: ${kacis(sonraki.ad)}</button>` : ''}
-        ${gecti && !sonraki ? '<div class="dg-not">Seviye 1 tamamlandı. Seviye 2 (harflerin sesleri) sonraki aşamada eklenecek.</div>' : ''}
-        ${!gecti ? '<button class="btn turuncu tam" id="snHarfler">📖 Harflere tekrar bak</button><button class="btn ana tam" id="snYeniden">🔁 Sınavı tekrar çöz</button>' : ''}
+        ${gecti && sonraki && sonraki.seviye !== ders.seviye ? `<div class="dg-not">🎓 Seviye ${ders.seviye} tamamlandı! Sıradaki: Seviye ${sonraki.seviye} · ${kacis(sonraki.seviyeAd)}.</div>` : ''}
+        ${gecti && !sonraki ? '<div class="dg-not">Hazır olan bütün dersleri bitirdin. Sonraki seviyeler hazırlanıyor.</div>' : ''}
+        ${!gecti ? '<button class="btn turuncu tam" id="snHarfler">📖 Dersi tekrar gözden geçir</button><button class="btn ana tam" id="snYeniden">🔁 Sınavı tekrar çöz</button>' : ''}
         <button class="btn acik tam" id="snDersler">Derslere dön</button>
       </div>`;
     const b = (id, f) => { const x = $(id); if (x) x.onclick = f; };
@@ -326,5 +589,7 @@
     b('snDersler', () => { kapatIc(); window.Katman.kapandi(() => { if (window.Uygulama) window.Uygulama.git('dersler'); }); });
   }
 
-  window.Dersler = { liste, durum, siradaki, ac, baraj: BARAJ };
+  window.Dersler = { liste, durum, siradaki, ac, seviyeDersleri, baraj: BARAJ,
+    // Otomatik test için: bir dersin sınav sorularını üretir (ekranı değiştirmez)
+    _sinav(id) { const eski = ders; ders = liste().find((x) => x.id === id); const q = ders.seviye === 1 ? sinavHazirla() : sinavHazirla23(); ders = eski; return q; } };
 })();

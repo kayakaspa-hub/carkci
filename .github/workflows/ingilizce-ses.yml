@@ -1,0 +1,44 @@
+name: İngilizce Telaffuz ses dosyaları
+
+# Tek tek İngilizce seslerin mp3 dosyalarını Google Cloud Text-to-Speech ile üretir ve depoya ekler.
+# Gerekli: depo sırrı GOOGLE_TTS_API_KEY (Settings > Secrets and variables > Actions).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'bak-yaz/tools/ses-listesi.json'
+      - 'bak-yaz/tools/ses-uret.py'
+
+permissions:
+  contents: write
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anahtar var mı?
+        id: kontrol
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: |
+          if [ -z "$GOOGLE_TTS_API_KEY" ]; then
+            echo "GOOGLE_TTS_API_KEY sırrı yok; ses üretimi atlandı." >> "$GITHUB_STEP_SUMMARY"
+            echo "var=hayir" >> "$GITHUB_OUTPUT"
+          else
+            echo "var=evet" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sesleri üret
+        if: steps.kontrol.outputs.var == 'evet'
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: python3 bak-yaz/tools/ses-uret.py
+      - name: Depoya ekle
+        if: steps.kontrol.outputs.var == 'evet'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add bak-yaz/ses bak-yaz/js/ses-dosyalari.js
+          git diff --cached --quiet || git commit -m "İngilizce Telaffuz: ses dosyaları üretildi"
+          git push

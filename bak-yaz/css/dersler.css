@@ -90,3 +90,52 @@
 .sn-sonuc small { display: block; color: var(--yazi); font-weight: 700; font-size: 14px; margin-top: 4px; }
 .sn-skor { text-align: center; font-size: 56px; font-weight: 900; color: var(--mor-koyu); }
 .sn-dugmeler { display: flex; flex-direction: column; gap: 10px; }
+
+/* Seviye 2: ses ekranı */
+.ss-etiket { text-align: center; }
+.ss-ust { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 4px; }
+.ss-harf { font-size: clamp(72px, 24vw, 104px); font-weight: 900; color: var(--mor-koyu); line-height: 1; }
+.ss-ok { font-size: 34px; color: #c7b8e2; font-weight: 900; }
+.ss-ipa { font-size: clamp(52px, 17vw, 76px); font-weight: 800; color: var(--turuncu); line-height: 1; }
+.ss-tr { text-align: center; font-size: 16px; font-weight: 700; color: var(--yazi); }
+.birimler { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.birimler span { background: var(--mor-zemin); border-radius: 8px; padding: 2px 7px; font-weight: 900; font-size: 14px; color: var(--yazi); }
+.birimler span i { font-style: normal; color: var(--mor); font-weight: 700; margin-left: 4px; font-size: 12.5px; }
+.birimler span.sessiz { color: #b0a8bd; text-decoration: line-through; }
+
+/* Seviye 3: birleştirme */
+.bl-baslik { text-align: center; font-weight: 900; color: var(--soluk); font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
+.bl-kartlar { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; transition: gap .45s ease; margin-top: 6px; }
+.bl-kart { min-width: 66px; border: 2px solid var(--kenar); background: var(--kart); border-radius: 18px; padding: 12px 8px 10px; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; cursor: pointer; color: var(--yazi); box-shadow: 0 4px 0 var(--kenar); transition: all .45s ease; }
+.bl-kart b { font-size: 40px; font-weight: 900; line-height: 1; }
+.bl-kart .ipa { font-size: 17px; font-weight: 800; color: var(--mor-koyu); }
+.bl-kart.sessiz { border-style: dashed; box-shadow: none; }
+.bl-kart.sessiz b { color: #b0a8bd; text-decoration: line-through; }
+.bl-kart.gecti { background: var(--mor-zemin); }
+.bl-kart.simdi { background: var(--turuncu-acik); border-color: var(--turuncu); transform: translateY(-6px) scale(1.06); box-shadow: 0 8px 0 #f0c49b; }
+.bl-kart.birlesti { background: var(--yesil-acik); border-color: #a9d89a; box-shadow: 0 4px 0 #a9d89a; }
+.bl-kartlar.yakin { gap: 0; }
+.bl-kartlar.yakin .bl-kart { border-radius: 6px; margin: 0 -1px; }
+.bl-kartlar.yakin .bl-kart:first-child { border-radius: 18px 6px 6px 18px; }
+.bl-kartlar.yakin .bl-kart:last-child { border-radius: 6px 18px 18px 6px; }
+.bl-formul { text-align: center; font-size: 20px; font-weight: 800; color: var(--mor-koyu); line-height: 1.5; }
+.bl-formul i { font-style: normal; color: #c7b8e2; margin: 0 3px; }
+.bl-formul b { color: var(--yesil-koyu); font-family: "Nunito", system-ui, sans-serif; letter-spacing: 2px; }
+.bl-formul .nw { white-space: nowrap; }
+.bl-detay { background: var(--kart); border: 1px solid var(--cizgi); border-radius: var(--r-kucuk); padding: 12px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.5; min-height: 48px; }
+.bl-detay b { font-size: 18px; letter-spacing: 1px; }
+.hf-dugmeler.iki { grid-template-columns: 1fr 1fr; }
+
+/* Tekrar tabloları */
+.ses-tablo { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.ses-tablo button { border: 2px solid var(--kenar); background: var(--kart); border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column;
+  align-items: center; gap: 1px; cursor: pointer; color: var(--yazi); }
+.ses-tablo b { font-size: 22px; font-weight: 900; }
+.ses-tablo .ipa { font-size: 16px; font-weight: 800; color: var(--turuncu); }
+.ses-tablo small { font-size: 11px; font-weight: 800; color: var(--soluk); text-align: center; line-height: 1.2; }
+.ses-tablo.kelime b { font-size: 18px; letter-spacing: 1px; }
+.ses-tablo button.secili { border-color: var(--turuncu); background: var(--turuncu-acik); }
+.sn-soru .eksik { font-size: 34px; letter-spacing: 6px; color: var(--mor-koyu); }
+.sn-soru small { font-size: 14px; color: var(--soluk); }
+.sn-secenek .ipa { font-size: 26px; }

@@ -69,34 +69,39 @@
       const dl = D.liste();
       const biten = dl.filter((d) => D.durum(d.id) === 'tamam').length;
       const sd = D.siradaki();
-      const sdHarf = sd ? (sd.tekrar ? 'A–Z' : sd.harfler[0] + ' ' + sd.harfler[0].toLowerCase()) : '';
-      const sdIpa = sd && !sd.tekrar ? window.ALFABE.harfler[sd.harfler[0]].ad_us : '';
+      let sdHarf = '', sdIpa = '';
+      if (sd && sd.seviye === 1) { sdHarf = sd.tekrar ? 'A–Z' : sd.harfler[0] + ' ' + sd.harfler[0].toLowerCase(); sdIpa = sd.tekrar ? '' : window.ALFABE.harfler[sd.harfler[0]].ad_us; }
+      else if (sd && !sd.tekrar && sd.adimlar[0].tur === 'ses') { sdHarf = sd.adimlar[0].harf; sdIpa = sd.adimlar[0].ipa_us; }
+      else if (sd && !sd.tekrar) { sdHarf = sd.adimlar[0].w; sdIpa = sd.adimlar[0].ipa; }
+      else if (sd) sdHarf = '🔁';
+      const svBiten = sd ? D.seviyeDersleri(sd.seviye).filter((d) => D.durum(d.id) === 'tamam').length : 0;
+      const svToplam = sd ? D.seviyeDersleri(sd.seviye).length : 0;
       return `
         <div><div class="ust-selam">Merhaba 👋</div>
           <h1 class="ust-baslik">${oz.incelenen ? 'İngilizce öğrenmeye devam et!' : 'İngilizce okumaya başla!'}</h1></div>
         <div class="kartK">
           <div style="display:flex;justify-content:space-between;font-weight:900"><span>Öğrenme ilerlemen</span><span>%${yuzde(biten, dl.length)}</span></div>
           <div class="cubuk" style="margin:10px 0 8px"><span style="width:${yuzde(biten, dl.length)}%"></span></div>
-          <div class="not" style="text-align:center">Seviye 1: İngilizce alfabesi · ${biten} / ${dl.length} ders<br>${oz.ogrenilen} / ${oz.toplam} kelime öğrenildi</div>
+          <div class="not" style="text-align:center">${sd ? `Seviye ${sd.seviye}: ${kacis(sd.seviyeAd)} · ${svBiten} / ${svToplam} ders` : 'Hazır derslerin hepsi bitti'} · toplam ${biten} / ${dl.length} ders<br>${oz.ogrenilen} / ${oz.toplam} kelime öğrenildi</div>
         </div>
         ${sd ? `
         <div class="kartK vurgulu">
           <span class="etiket yesil">★ Sıradaki ders</span>
           <div style="display:flex;gap:12px;align-items:center;margin:12px 0 14px">
             <div style="flex:1;min-width:0">
-              <div class="not" style="font-weight:900">Seviye 1 · Ders ${sd.no} / ${sd.toplam}</div>
+              <div class="not" style="font-weight:900">Seviye ${sd.seviye} · Ders ${sd.no} / ${sd.toplam}</div>
               <div style="font-size:21px;font-weight:900;line-height:1.2">${kacis(sd.ad)}</div>
-              <div class="not">${sd.tekrar ? '26 harfi tekrar et ve alfabe sınavını çöz.' : 'Harflerin adını ve kelime içindeki seslerini öğren.'}</div>
+              <div class="not">${sd.tekrar ? 'Seviyeyi tekrar et ve seviye sınavını çöz.' : sd.seviye === 1 ? 'Harflerin adını ve kelime içindeki seslerini öğren.' : kacis(sd.giris)}</div>
             </div>
             <div style="flex:0 0 auto;min-width:92px;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:10px 12px;text-align:center;box-shadow:var(--golge)">
-              <div style="font-size:36px;font-weight:900;color:var(--mor-koyu);line-height:1">${sdHarf}</div>
+              <div style="font-size:${sdHarf.length > 4 ? 24 : 36}px;font-weight:900;color:var(--mor-koyu);line-height:1.1">${sdHarf}</div>
               ${sdIpa ? `<div class="ipa" style="font-weight:800;color:var(--mor-koyu)">${sdIpa}</div>` : ''}
             </div>
           </div>
           <button class="btn ana tam" data-dersac="${sd.id}">▶ Derse başla</button>
         </div>` : `
-        <div class="kartK vurgulu"><span class="etiket yesil">✓ Seviye 1 tamamlandı</span>
-          <p class="ekran-alt" style="margin-top:8px">Alfabeyi bitirdin. Seviye 2 (harflerin sesleri) sonraki aşamada eklenecek; o zamana kadar kelime çalışmalarına devam edebilirsin.</p></div>`}
+        <div class="kartK vurgulu"><span class="etiket yesil">✓ Hazır derslerin hepsi tamamlandı</span>
+          <p class="ekran-alt" style="margin-top:8px">Sonraki seviyeler hazırlanıyor; o zamana kadar kelime çalışmalarına ve tekrarlara devam edebilirsin.</p></div>`}
         ${s ? `
         <div class="kartK">
           <span class="etiket mor">📖 Sıradaki kelime</span>
@@ -123,29 +128,36 @@
     dersler() {
       const D = window.Dersler;
       const dl = D.liste();
-      const biten = dl.filter((d) => D.durum(d.id) === 'tamam').length;
+      const seviyeler = [...new Set(dl.map((d) => d.seviye))];
       const ikon = { tamam: '✅', acik: '▶', kilitli: '🔒' };
-      return `
-        <h1 class="ekran-baslik">Dersler</h1>
-        <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. Dersler sırayla açılır; bir dersi geçmek için mini sınavda en az %${D.baraj} doğru gerekir.</p>
-        <div class="kartK vurgulu">
+      const kart = (no) => {
+        const sd = dl.filter((d) => d.seviye === no);
+        const biten = sd.filter((d) => D.durum(d.id) === 'tamam').length;
+        const acik = sd.some((d) => D.durum(d.id) !== 'kilitli');
+        return `
+        <div class="kartK${acik ? ' vurgulu' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <b style="font-size:17px">Seviye 1 · İngilizce alfabesi</b><span class="etiket mor">${biten} / ${dl.length}</span>
+            <b style="font-size:17px">Seviye ${no} · ${kacis(sd[0].seviyeAd)}</b><span class="etiket mor">${biten} / ${sd.length}</span>
           </div>
-          <div class="cubuk" style="margin:10px 0 12px"><span style="width:${yuzde(biten, dl.length)}%"></span></div>
+          <div class="cubuk" style="margin:10px 0 12px"><span style="width:${yuzde(biten, sd.length)}%"></span></div>
           <div class="liste">
-            ${dl.map((d) => { const du = D.durum(d.id); const k = IL.veri.dersler[d.id]; return `
+            ${sd.map((d) => { const du = D.durum(d.id); const k = IL.veri.dersler[d.id]; return `
               <button class="satirK${du === 'kilitli' ? ' kilitli' : ''}" ${du === 'kilitli' ? 'disabled' : `data-dersac="${d.id}"`}>
                 <span class="no">${d.no}</span>
                 <span class="ana-yazi"><b style="font-size:16px;letter-spacing:0">${kacis(d.ad)}</b>
                   <small>${du === 'tamam' ? 'Tamamlandı · en iyi %' + k.enIyi : du === 'acik' ? (k ? 'Son deneme %' + k.son + ' · tekrar dene' : 'Başlamaya hazır') : 'Önceki dersi bitirince açılır'}</small></span>
                 <span class="durum">${ikon[du]}</span></button>`; }).join('')}
           </div>
-        </div>
+        </div>`;
+      };
+      return `
+        <h1 class="ekran-baslik">Dersler</h1>
+        <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. Dersler sırayla açılır; bir dersi geçmek için mini sınavda en az %${D.baraj} doğru gerekir.</p>
+        ${seviyeler.map(kart).join('')}
         <div class="bolum-baslik">Sonraki seviyeler</div>
         <div class="liste">
-          ${MUFREDAT.slice(1).map(([ad, acik], i) => `
-            <div class="satirK kilitli"><span class="no">${i + 2}</span>
+          ${MUFREDAT.map(([ad, acik], i) => [ad, acik, i + 1]).filter((x) => !seviyeler.includes(x[2])).map(([ad, acik, no]) => `
+            <div class="satirK kilitli"><span class="no">${no}</span>
               <span class="ana-yazi"><b style="font-size:16px;letter-spacing:0">${ad}</b><small>${acik}</small></span>
               <span class="etiket gri">Hazırlanıyor</span></div>`).join('')}
         </div>`;
@@ -201,7 +213,7 @@
         <div class="sayilar">
           <div class="sayi"><b>${oz.ogrenilen}</b><small>Öğrenilen kelime</small></div>
           <div class="sayi"><b>${oz.incelenen}</b><small>İncelenen kelime</small></div>
-          <div class="sayi"><b>${window.Dersler.liste().filter((d) => window.Dersler.durum(d.id) === 'tamam').length}<span style="font-size:16px;color:var(--soluk)"> / ${window.Dersler.liste().length}</span></b><small>Seviye 1 dersi</small></div>
+          <div class="sayi"><b>${window.Dersler.liste().filter((d) => window.Dersler.durum(d.id) === 'tamam').length}<span style="font-size:16px;color:var(--soluk)"> / ${window.Dersler.liste().length}</span></b><small>Tamamlanan ders</small></div>
           <div class="sayi"><b>${tekrar}</b><small>Tekrar bekleyen kelime</small></div>
           <div class="sayi"><b>${o.bolum}<span style="font-size:16px;color:var(--soluk)"> / ${o.bolumSayisi}</span></b><small>Bak &amp; Yaz bölümü</small></div>
         </div>

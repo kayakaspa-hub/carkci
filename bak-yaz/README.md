@@ -18,6 +18,19 @@ Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
   - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
   - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
   - Örnek kelimelerin hepsinde harfin gerçekten o sesi verdiği CMU sözlüğünden otomatik doğrulanır (`tools/alfabe-uret.py`).
+- **Seviye 2 (harflerin sesleri), 7 ders:** ünsüz sesleri (2 ders), birden çok sesi olan ünsüzler (C, G, S, X, QU), kısa sesliler, uzun sesliler, zayıf ses (schwa), tekrar + sınav.
+  Her ses ekranında: harf → IPA (Amerikan/İngiliz), Türkçe yaklaşık karşılık, "nasıl söylenir" ağız tarifi, harfin adıyla sesinin farkı, örnek kelimeler ve kelimenin bütün sesleri.
+- **Seviye 3 (sesleri birleştirme), 5 ders:** CVC kelimeler (CAT, BED, HOT…), dört sesli kelimeler (STOP, HAND…), tekrar + sınav.
+  Birleştirme ekranı: sesler tek tek (C → /k/, A → /æ/, T → /t/), sonra kartlar birleşir: /k/ + /æ/ + /t/ → CAT; kelime önce yavaş, sonra normal hızda okunur.
+- Seviye 2-3 sınav soruları: kelimede turuncu harfin sesi, bu ses hangi kelimede var, dinlediğin kelime, kelimenin ilk/son sesi, kısa-uzun-zayıf, sesler hangi kelimeyi oluşturur, eksik sesli harf.
+- Bütün örnekler CMU sözlüğünden doğrulanır (`tools/mufredat-uret.py`).
+
+### Tek tek seslerin ses dosyaları
+
+Telefonun seslendirmesi /æ/ gibi tek bir sesi okuyamaz. Bu sesler `ses/us/<ses>.mp3` ve `ses/uk/<ses>.mp3` dosyalarından çalınır.
+Dosyalar Google Cloud Text-to-Speech ile üretilir (yapay ses, insan kaydı değil): `.github/workflows/ingilizce-ses.yml` iş akışı
+`tools/ses-uret.py` betiğini çalıştırır. Gerekli: depo sırrı `GOOGLE_TTS_API_KEY`. Anahtar uygulamaya girmez.
+Dosyalar yokken uygulama tek tek sesleri çalmaz, "ses kaydı hazırlanıyor" yazar; kelimelerin tamamı telefonun sesiyle çalınır.
 - **Kelimeler:** 247 kelime; arama, harf sayısına göre filtre, tekrar/öğrenilen filtresi. Dokununca kelime ders sayfası açılır.
 - **Pratik:** sıradaki kelimeyle "Kendini dene", günlük tekrar (son denemesinde hata yapılan kelimeler), Bak & Yaz hafıza oyunu.
 - **İlerleme:** öğrenilen/incelenen kelime, tekrar bekleyen, beceri yüzdeleri (harf bilgisi, okuma, heceleme, dinleme, söyleme).
@@ -33,6 +46,9 @@ Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** 
 | `js/alfabe.js` | Seviye 1 verisi: harf adları, sesler, örnek kelimeler (üretilir: `python3 tools/alfabe-uret.py`) |
 | `js/dersler.js` | Ders motoru: ders ekranı, harf ekranı, mini sınav, kilit sistemi (`Dersler.ac(id)`) |
 | `css/dersler.css` | Ders ekranı stilleri |
+| `js/mufredat.js` | Seviye 2-3 verisi (üretilir: `python3 tools/mufredat-uret.py`) |
+| `js/ses-dosyalari.js` | Hangi seslerin ses dosyası var (iş akışı üretir) |
+| `tools/ses-listesi.json`, `tools/ses-uret.py` | Ses dosyası listesi ve Google Cloud TTS ile üretim |
 | `js/ders.js` | Kelime ders sayfası ve Kendini dene (`Ders.ac(KELIME)`) |
 | `js/oyun.js` | Bak & Yaz hafıza oyunu (`Oyun.ac()`) |
 | `js/uygulama.js` | Uygulama kabuğu: alt menü ve ekranlar |

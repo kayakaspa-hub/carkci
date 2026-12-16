@@ -87,11 +87,28 @@
   // Hemen çalar (öncekini keser). bitti: okuma bitince çağrılır
   function cal(metin, dil, hiz, aksan, bitti) {
     if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
-    kes();
+    window.Ses.kes();
     const u = soyle(metin, dil, hiz, aksan);
     if (bitti) u.onend = u.onerror = bitti;
     konusma.speak(u);
   }
 
-  window.Ses = { konusma, soyle, cal, kes, efekt, sesAc, ingilizSesVar };
+  // ---- Tek tek seslerin kayıtları (ses/us/AE.mp3 gibi) ----
+  // Telefonun seslendirmesi /æ/ gibi tek bir sesi okuyamadığı için bu sesler önceden üretilmiş dosyalardan çalınır.
+  const DOSYA = window.SES_DOSYALARI || { us: [], uk: [] };
+  let calan = null;
+  const sesVar = (kimlik, aksan) => (DOSYA[aksan] || []).includes(kimlik) || (DOSYA.us || []).includes(kimlik);
+  function sesCal(kimlik, aksan, bitti) {
+    const a = (DOSYA[aksan] || []).includes(kimlik) ? aksan : (DOSYA.us || []).includes(kimlik) ? 'us' : null;
+    if (!a) return false;
+    window.Ses.kes();
+    calan = new Audio('ses/' + a + '/' + kimlik + '.mp3');
+    if (bitti) { calan.onended = bitti; calan.onerror = bitti; }
+    calan.play().catch(() => { if (bitti) bitti(); });
+    return true;
+  }
+  const kesEski = kes;
+  const kesHepsi = () => { kesEski(); if (calan) { calan.pause(); calan.onended = null; calan = null; } };
+
+  window.Ses = { konusma, soyle, cal, kes: kesHepsi, efekt, sesAc, ingilizSesVar, sesVar, sesCal, dosyaSayisi: () => (DOSYA.us || []).length };
 })();
