@@ -1,0 +1,30 @@
+# Düzensiz okunan kelimeler için elle yazılmış açıklamalar (otomatik notların önüne eklenir). Biçim: KELIME|not
+KNOWLEDGE|KNOW tek başına /noʊ/ okunur ama KNOWLEDGE'da /nɑ/ olur; ezberlenmesi gereken bir istisna.
+KNOWLEDGEABLE|KNOWLEDGE'daki gibi KNOW burada /nɑ/ okunur.
+ACKNOWLEDGE|KNOWLEDGE'daki gibi KNOW burada /nɑ/ okunur.
+LANGUAGE|U burada /w/ sesi verir: "leng-guiç". -AGE sonu çoğu kelimede /ɪdʒ/ okunur.
+BEAUTIFUL|EAU üç harf birlikte /ju/ okunur (Fransızcadan gelen yazım).
+CHOCOLATE|Yazıda üç hece görünür ama konuşmada çoğu zaman iki hece söylenir: "çak-lıt".
+FEBRUARY|İlk R çoğu konuşmacı tarafından söylenmez: "feb-yu-e-ri".
+LIEUTENANT|Amerikan İngilizcesinde "lu-te-nınt", İngiliz İngilizcesinde "lef-te-nınt" okunur.
+CONSCIENCE|SC burada /ʃ/ okunur; yazılışından tahmin edilemez.
+CONSCIENTIOUS|SC ve TI burada /ʃ/ okunur.
+PSYCHOLOGY|Baştaki P okunmaz; Y /aɪ/ okunur.
+PSYCHOLOGIST|Baştaki P okunmaz; Y /aɪ/ okunur.
+PSYCHOLOGICAL|Baştaki P okunmaz; Y /aɪ/ okunur.
+HANDKERCHIEF|D okunmaz ve N, ardından gelen K yüzünden /ŋ/ olur: "heng-kır-çif".
+COURAGE|OU burada /ɝ/ okunur; HOUSE'daki gibi /aʊ/ değil.
+ENTREPRENEUR|Fransızcadan gelir; EUR sonu /ɝ/ okunur.
+CONNOISSEUR|Fransızcadan gelir.
+RENDEZVOUS|Fransızcadan gelir; Z ve S okunmaz.
+QUESTIONNAIRE|AIRE sonu Fransızcadan gelir ve /ɛr/ okunur.
+BOURGEOISIE|Fransızcadan gelir.
+ONOMATOPOEIA|Yunancadan gelir; OE birlikte /i/ okunur.
+CHRYSANTHEMUM|Yunancadan gelir; CH /k/, Y /ɪ/ okunur.
+ARCHIPELAGO|CH burada /k/ okunur (Yunanca kökenli).
+ARCHITECTURE|CH burada /k/ okunur (Yunanca kökenli).
+SCHOLARSHIP|CH burada /k/ okunur (Yunanca kökenli).
+TECHNOLOGY|CH burada /k/ okunur (Yunanca kökenli).
+MELANCHOLY|CH burada /k/ okunur (Yunanca kökenli).
+PHENOMENON|Yunancadan gelir; PH /f/ okunur.
+SILHOUETTE|Fransızcadan gelir; H okunmaz.

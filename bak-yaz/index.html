@@ -95,10 +95,25 @@
 <!-- Kelime ders sayfası (harf harf · hece hece · bütün kelime · Kendini dene) -->
 <div id="hecePerde">
   <div class="heceIc">
-    <button id="heceKapat">← Oyuna dön</button>
-    <div class="heceBaslik">Kelimeyi öğren</div>
+    <button id="heceKapat">← Geri</button>
+    <div class="heceBaslik">Kelime analizi</div>
     <div class="heceKart"><div id="heceKelime"></div><div id="heceAnlam"></div>
-      <div id="heceIpa"></div><div id="heceVurgu"></div></div>
+      <div class="aksanSatir">
+        <button class="aksanIpa" data-ipa="us"><span class="bayrak">🇺🇸 Amerikan</span><span class="ipa" id="ipaUs"></span><span>🔊</span></button>
+        <button class="aksanIpa" data-ipa="uk"><span class="bayrak">🇬🇧 İngiliz</span><span class="ipa" id="ipaUk"></span><span>🔊</span></button>
+      </div>
+      <div id="heceBilgi"></div></div>
+    <div class="ogrenmeSira" id="ogrenmeSira">
+      <div class="osBaslik">Öğrenme sırası</div>
+      <div class="osAdimlar">
+        <button data-os="1"><b>1</b>Bütün kelimeyi dinle</button>
+        <button data-os="2"><b>2</b>Heceleri dinle</button>
+        <button data-os="3"><b>3</b>Harflerin seslerini incele</button>
+        <button data-os="4"><b>4</b>Vurguyu öğren</button>
+        <button data-os="5"><b>5</b>Tekrar birleştir</button>
+        <button data-os="6"><b>6</b>Kendin oku</button>
+      </div>
+    </div>
     <div class="modlar" role="tablist">
       <button class="mod" data-mod="harf">🔤 Harf harf</button>
       <button class="mod" data-mod="hece">🧩 Hece hece</button>
@@ -145,9 +160,11 @@
       <div id="heceAciklama"></div>
     </div>
     </div>
+    <div class="analizKart" id="okunusNotlari"></div>
+    <div class="analizKart" id="ornekCumle"></div>
     <button class="dugme" id="denemeAc">✍️ Kendini dene</button>
     <div class="heceNot">Türkçe okunuşlar yaklaşıktır; İngilizce sesleri birebir karşılamaz. Doğru ses için IPA'ya ve İngilizce seslendirmeye güven.<br>
-      Bir heceye dokunursan sadece onu dinlersin. Telaffuz verisi: CMU Pronouncing Dictionary.</div>
+      Bir heceye dokunursan sadece onu dinlersin. Telaffuz verisi: CMU Pronouncing Dictionary (Amerikan), Britfone (İngiliz). Örnek cümleler uygulama için yazıldı.</div>
   </div>
 
   <div class="heceIc" id="deneme" hidden>

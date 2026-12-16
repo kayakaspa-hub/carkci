@@ -25,6 +25,30 @@ Alt menü: **Ana Sayfa · Dersler · Kelimeler · Pratik · İlerleme**
 - Seviye 2-3 sınav soruları: kelimede turuncu harfin sesi, bu ses hangi kelimede var, dinlediğin kelime, kelimenin ilk/son sesi, kısa-uzun-zayıf, sesler hangi kelimeyi oluşturur, eksik sesli harf.
 - Bütün örnekler CMU sözlüğünden doğrulanır (`tools/mufredat-uret.py`).
 
+### Kelime analizi (Aşama 5)
+
+Kelimeler sekmesinden ya da sıradaki kelimeden açılan sayfa:
+- Kelime, Türkçe anlam, **Amerikan IPA** (CMU) ve **İngiliz IPA** (Britfone; sözlükte olmayan 37 kelimede "sözlükte yok" yazar). IPA'ya dokununca o aksanla dinlenir.
+- Hece sayısı, vurgulu hece, zorluk seviyesi (1-5).
+- **Öğrenme sırası:** 1) bütün kelimeyi dinle, 2) heceleri dinle, 3) harflerin seslerini incele, 4) vurguyu öğren, 5) tekrar birleştir, 6) kendin oku (Kendini dene, mikrofon).
+- Harf harf · Hece hece · Bütün kelime modları.
+- **Okunuş notları:** okunmayan harfler, yazım kalıpları (SH, -TION, sessiz E…), düzensiz okuma açıklamaları (otomatik + `tools/duzensiz-elle.txt`).
+- **Örnek cümle** ve Türkçe çevirisi; normal ve yavaş dinleme (`tools/cumleler.txt`).
+
+Kelime veri yapısı (`js/heceler.js`, alan karşılıkları):
+
+| İstenen alan | Veride |
+| --- | --- |
+| word / meaning_tr | anahtar / `js/kelimeler.js` (deneme kelimelerinde `anlam`) |
+| ipa_us / ipa_uk | `ipa` (CMU) / `ipa_uk` (Britfone, yoksa `null`) |
+| syllables / stress_position | `h` (heceler) / `vurgu` |
+| phoneme_mapping | `hf` (harf grubu → IPA) |
+| spelling_patterns / silent_letters | `kaliplar` / `sessiz` |
+| irregularity_notes | `duzensiz` |
+| example_sentence | `cumle` {en, tr} |
+| difficulty_level | `seviye` (1-5), `zorluk` (puan) |
+| pronunciation_audio_us/uk | telefonun seslendirmesi (en-US / en-GB); kayıt dosyası yok |
+
 ### Tek tek seslerin ses dosyaları
 
 Telefonun seslendirmesi /æ/ gibi tek bir sesi okuyamaz. Bu sesler `ses/us/<ses>.mp3` ve `ses/uk/<ses>.mp3` dosyalarından çalınır.
@@ -100,6 +124,9 @@ Oyunda olmayan deneme kelimeleri (CAT, DOG, SHIP, PHONE, TEACH, NIGHT, BOOK) `to
 | `js/heceler.js` | Her kelimenin IPA'sı, vurgusu, zorluk puanı, heceleri ve açıklamaları (üretilir, elle düzenlenmez) |
 | `tools/harf.py` | Harf harf modu: harfleri kelimenin sözlük telaffuzundaki seslerle eşleştirir |
 | `tools/deneme.txt` | Yalnızca `?ders=` ile açılan deneme kelimeleri |
+| `tools/analiz.py` | İngiliz IPA, yazım kalıpları, okunmayan harfler, düzensiz okuma |
+| `tools/britfone/` | Britfone İngiliz telaffuz sözlüğünden seçim (MIT lisansı) |
+| `tools/cumleler.txt`, `tools/duzensiz-elle.txt` | Örnek cümleler, elle yazılmış düzensiz okuma notları |
 | `tools/sozluk.py` | CMU Pronouncing Dictionary'den hece, IPA, vurgu ve Türkçe yaklaşık okunuş üretir |
 | `tools/heceler.txt` | Her kelimenin İngilizce hecelere bölünüşü (`GAR\|DEN`) |
 | `tools/hece-elle.txt` | Kurala uymayan heceler için elle yazılmış açıklamalar |

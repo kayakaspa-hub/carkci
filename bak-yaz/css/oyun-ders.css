@@ -318,3 +318,38 @@ button:focus { outline: none; }
 /* Oyun açılış/duraklatma penceresinde "Pratiğe dön" */
 #oyundanCik { margin-top: 10px; width: 100%; padding: 13px; font-size: 16px; background: linear-gradient(#d9d2e3, #c4bad3); box-shadow: 0 4px 0 #a99dbb; }
 #seviyeSekme { cursor: pointer; }
+
+/* Kelime analizi: aksanlı IPA, bilgi, öğrenme sırası, okunuş notları, örnek cümle */
+.aksanSatir { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.aksanIpa { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--kenar); background: #fbf8fd; border-radius: 14px;
+  padding: 8px 12px; min-width: 128px; cursor: pointer; color: var(--yazi); font: inherit; }
+.aksanIpa .bayrak { font-size: 12px; font-weight: 800; color: var(--soluk); }
+.aksanIpa .ipa { font-size: 17px; font-weight: 800; color: var(--mor); }
+.aksanIpa .ipa.yok { font-size: 12px; color: #b0a8bd; font-weight: 700; }
+.aksanIpa.secili { border-color: var(--mor); background: var(--mor-acik); }
+#heceBilgi { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+#heceBilgi span { background: var(--mor-zemin); color: var(--mor-koyu); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 800; }
+.ogrenmeSira { background: rgba(255,251,247,.85); border-radius: 20px; padding: 12px; box-shadow: inset 0 0 0 1px #f0e6ee; }
+.osBaslik { font-weight: 900; font-size: 14px; color: var(--soluk); text-align: center; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .4px; }
+.osAdimlar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.osAdimlar button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--cizgi); background: #fffdfb; border-radius: 12px;
+  padding: 8px 10px; font: inherit; font-size: 13px; font-weight: 800; color: var(--yazi); cursor: pointer; line-height: 1.2; }
+.osAdimlar b { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--mor-acik); color: var(--mor-koyu); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.osAdimlar button.yapildi { background: #eef8ea; border-color: #bfe3b2; }
+.osAdimlar button.yapildi b { background: var(--yesil); color: #fff; }
+.analizKart { background: rgba(255,251,247,.9); border-radius: 20px; padding: 14px; box-shadow: inset 0 0 0 1px #f0e6ee; }
+.analizKart:empty { display: none; }
+.analizKart h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; }
+.analizKart .akAlt { font-size: 13px; font-weight: 900; color: var(--soluk); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .3px; }
+.analizKart ul { margin: 0; padding-left: 18px; }
+.analizKart li { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.kalipCip { display: inline-block; background: var(--mor-zemin); color: var(--mor-koyu); border-radius: 10px; padding: 4px 9px; margin: 2px 4px 2px 0; font-size: 13px; font-weight: 800; }
+.sessizCip { display: inline-block; background: #f4f2f6; color: #8d86a0; border-radius: 10px; padding: 4px 9px; margin: 2px 4px 2px 0; font-size: 13px; font-weight: 800; }
+.sessizCip s { text-decoration-thickness: 2px; }
+.cumleEn { font-size: 18px; font-weight: 800; line-height: 1.45; }
+.cumleEn em { font-style: normal; color: var(--turuncu); }
+.cumleTr { font-size: 14.5px; font-weight: 700; color: var(--soluk); margin-top: 4px; }
+.cumleDugmeler { display: flex; gap: 8px; margin-top: 10px; }
+.cumleDugmeler button { flex: 1; border: none; border-radius: 14px; padding: 10px; font: inherit; font-weight: 900; font-size: 14px; color: #fff; cursor: pointer; }
+.cumleDugmeler .n { background: linear-gradient(#dcc2f0, #c3a4e2); box-shadow: 0 3px 0 #a888cb; }
+.cumleDugmeler .y { background: linear-gradient(#b9d2f5, #8fb3ec); box-shadow: 0 3px 0 #6f93cf; }

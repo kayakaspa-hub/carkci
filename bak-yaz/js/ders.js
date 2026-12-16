@@ -12,7 +12,7 @@
   // ---------- Heceleme sayfası (ders) ----------
   const hp = {
     perde: $('hecePerde'), ders: document.querySelector('#hecePerde .heceIc'), kelime: $('heceKelime'), anlam: $('heceAnlam'),
-    ipa: $('heceIpa'), vurgu: $('heceVurgu'), kartlar: $('heceKartlar'), birles: $('heceBirles'), aciklama: $('heceAciklama'),
+    ipaUs: $('ipaUs'), ipaUk: $('ipaUk'), bilgi: $('heceBilgi'), notlar: $('okunusNotlari'), cumle: $('ornekCumle'), sira: $('ogrenmeSira'), kartlar: $('heceKartlar'), birles: $('heceBirles'), aciklama: $('heceAciklama'),
     dinle: $('heceDinle'), tum: $('heceTum'), yavas: $('heceYavas'), kapat: $('heceKapat'), adim: $('heceAdim'), denemeAc: $('denemeAc'),
   };
   let heceSira = 0; // her okuma için numara: eski okuma yarıda kesilince durur
@@ -24,14 +24,72 @@
   // İngilizce heceyi işaretli yazar: birlikte tek ses veren harfler mor, okunmayanlar üstü çizili
   const isaretli = (parcalar) => parcalar.map(([m, t]) => t === 'g' ? '<span class="hg">' + m + '</span>' : t === 's' ? '<span class="hs">' + m + '</span>' : m).join('');
 
+  // ---------- Kelime analizi: aksanlı IPA, bilgi, okunuş notları, örnek cümle, öğrenme sırası ----------
+  function analizCiz(v) {
+    hp.ipaUs.textContent = v ? v.ipa : '';
+    const uk = v && v.ipa_uk;
+    hp.ipaUk.textContent = uk || 'sözlükte yok';
+    hp.ipaUk.classList.toggle('yok', !uk);
+    document.querySelectorAll('.aksanIpa').forEach((b) => b.classList.toggle('secili', b.dataset.ipa === aksan()));
+    const hs = heceler().length;
+    const bilgiler = [hs + ' hece'];
+    if (v && hs > 1) bilgiler.push('Vurgu: ' + (v.vurgu + 1) + '. hece (' + enHeceler()[v.vurgu] + ')');
+    if (v && v.seviye) bilgiler.push('Zorluk ' + v.seviye + ' / 5');
+    hp.bilgi.innerHTML = bilgiler.map((x) => '<span>' + kacis(x) + '</span>').join('');
+    // Okunuş notları
+    if (v) {
+      const sessiz = v.sessiz || [], kalip = v.kaliplar || [], duz = v.duzensiz || [];
+      hp.notlar.innerHTML = '<h3>Okunuş notları</h3>' +
+        '<div class="akAlt">Okunmayan harfler</div>' + (sessiz.length
+          ? sessiz.map(([g, k]) => '<span class="sessizCip">' + kacis(kelime.slice(0, k)) + '<s>' + g + '</s>' + kacis(kelime.slice(k + g.length)) + '</span>').join('')
+          : '<span class="not">Yok — bütün harfler okunuyor.</span>') +
+        (kalip.length ? '<div class="akAlt">Yazım kalıpları</div>' + kalip.map((x) => '<span class="kalipCip">' + kacis(x) + '</span>').join('') : '') +
+        '<div class="akAlt">Düzensiz okuma</div>' + (duz.length ? '<ul>' + duz.map((x) => '<li>' + kacis(x) + '</li>').join('') + '</ul>'
+          : '<span class="not">Bu kelime yazıldığı kurallara uygun okunuyor.</span>') +
+        (v.ipa_uk ? '' : '<div class="not" style="margin-top:8px">İngiliz IPA\'sı bu kelime için kaynak sözlükte (Britfone) bulunmuyor.</div>');
+      const c = v.cumle;
+      if (c) {
+        const i = c.en.toLowerCase().indexOf(kelime.toLowerCase());
+        const en = i < 0 ? kacis(c.en) : kacis(c.en.slice(0, i)) + '<em>' + kacis(c.en.slice(i, i + kelime.length)) + '</em>' + kacis(c.en.slice(i + kelime.length));
+        hp.cumle.innerHTML = '<h3>Örnek cümle</h3><div class="cumleEn">' + en + '</div><div class="cumleTr">' + kacis(c.tr) + '</div>' +
+          '<div class="cumleDugmeler"><button class="n" id="cumleNormal">🔊 Dinle</button><button class="y" id="cumleYavas">🐢 Yavaş</button></div>';
+        const cal = (hiz) => { if (!konusma) return; heceSira++; konusma.cancel(); konusma.speak(soyle(c.en, 'en', hiz, aksan())); };
+        $('cumleNormal').onclick = () => cal(0.9);
+        $('cumleYavas').onclick = () => cal(0.6);
+      } else hp.cumle.innerHTML = '';
+    } else { hp.notlar.innerHTML = ''; hp.cumle.innerHTML = ''; }
+    hp.sira.querySelectorAll('[data-os]').forEach((b) => b.classList.remove('yapildi'));
+  }
+  document.querySelectorAll('.aksanIpa').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('.aksanIpa').forEach((x) => x.classList.toggle('secili', x === b));
+      window.Ilerleme.veri.ayar.aksan = b.dataset.ipa; window.Ilerleme.kaydet();
+      kelimeSoyle(0.85, null, b.dataset.ipa);
+    };
+  });
+  // Öğrenme sırası: 1 dinle, 2 heceler, 3 harf sesleri, 4 vurgu, 5 birleştir, 6 kendin oku
+  function siraAdimi(n) {
+    const yap = {
+      1: () => { modSec('tum'); kelimeSoyle(0.9); },
+      2: () => { modSec('hece'); heceOku(1); },
+      3: () => { modSec('harf'); harfSec(0); },
+      4: () => { modSec('tum'); kelimeSoyle(0.6); },
+      5: () => { modSec('harf'); harfBirlestir(); },
+      6: () => { denemeBasla(); },
+    }[n];
+    hp.sira.querySelector('[data-os="' + n + '"]').classList.add('yapildi');
+    yap();
+    if (n !== 6) { const hedef = n === 2 ? hp.kartlar : n === 3 || n === 5 ? md.harfKartlar : md.tumHeceler; setTimeout(() => hedef.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }
+  }
+  hp.sira.querySelectorAll('[data-os]').forEach((b) => { b.onclick = () => siraAdimi(+b.dataset.os); });
+
   function heceAc(e) {
     if (e) e.stopPropagation();
     sesiKes();
     const v = veri();
     hp.kelime.textContent = kelime;
     hp.anlam.textContent = anlam;
-    hp.ipa.textContent = v ? v.ipa : '';
-    hp.vurgu.textContent = v && heceler().length > 1 ? 'Vurgu ' + (v.vurgu + 1) + '. hecede: ' + enHeceler()[v.vurgu] : '';
+    analizCiz(v);
     hp.kartlar.classList.remove('birlesik');
     hp.kartlar.innerHTML = '';
     heceler().forEach((h, i) => {
@@ -92,11 +150,12 @@
     konusma.speak(u);
   }
 
-  function kelimeSoyle(hiz, bitti) {
+  const aksan = () => window.Ilerleme.veri.ayar.aksan;
+  function kelimeSoyle(hiz, bitti, aksanSec) {
     if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
     heceSira++;
     konusma.cancel();
-    const u = soyle(kelime.toLowerCase(), 'en', hiz);
+    const u = soyle(kelime.toLowerCase(), 'en', hiz, aksanSec || aksan());
     if (bitti) u.onend = u.onerror = bitti;
     konusma.speak(u);
   }
@@ -121,8 +180,8 @@
         setTimeout(() => {
           if (no !== heceSira) return;
           // Yavaş modda İngilizce kelime iki kez: önce yavaş, sonra normal hızda
-          const u = soyle(kelime.toLowerCase(), 'en', hiz < 1 ? 0.6 : 0.9);
-          if (hiz < 1) u.onend = () => setTimeout(() => { if (no === heceSira) konusma.speak(soyle(kelime.toLowerCase(), 'en', 0.95)); }, 600);
+          const u = soyle(kelime.toLowerCase(), 'en', hiz < 1 ? 0.6 : 0.9, aksan());
+          if (hiz < 1) u.onend = () => setTimeout(() => { if (no === heceSira) konusma.speak(soyle(kelime.toLowerCase(), 'en', 0.95, aksan())); }, 600);
           konusma.speak(u);
         }, 500);
       }

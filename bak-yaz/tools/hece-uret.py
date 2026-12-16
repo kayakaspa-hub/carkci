@@ -231,7 +231,14 @@ bloklar = re.findall(r'  \[\n(.*?)\n  \],', js, re.S)
 bolumler = [re.findall(r'\["([A-Z]+)", "([^"]*)", "([^"]*)"\]', b) for b in bloklar]
 assert len(bolumler) == 30 and all(len(b) == 8 for b in bolumler)
 
-import harf
+import harf, analiz as AN
+
+# Elle yazılmış düzensiz okuma notları: KELIME|not
+DUZENSIZ_ELLE = {}
+for satir in open(os.path.join(KOK, 'tools/duzensiz-elle.txt'), encoding='utf-8').read().split('\n'):
+    if satir.strip() and not satir.startswith('#'):
+        w_, n_ = satir.split('|', 1)
+        DUZENSIZ_ELLE.setdefault(w_.strip(), []).append(n_.strip())
 
 # Deneme kelimeleri (oyunda yok; ?ders=KELIME ile açılır)
 deneme = []
@@ -267,15 +274,29 @@ for kelime, anlam, _ in kelimeler + deneme:
     assert hf, kelime
     cikti[kelime] = {'ipa': '/' + '.'.join(sz['ipa']) + '/', 'vurgu': sz['vurgu'], 'kaynak': sz['kaynak'],
                      'zorluk': zorluk, 'h': satirlar, 'hf': hf}
+    kaliplar, sessiz, duzensiz = AN.analiz(kelime, hf)
+    cikti[kelime].update({
+        'ipa_uk': AN.uk_ipa(kelime), 'kaynak_uk': 'Britfone' if AN.uk_ipa(kelime) else None,
+        'cumle': AN.CUMLE[kelime], 'kaliplar': kaliplar, 'sessiz': sessiz,
+        'duzensiz': DUZENSIZ_ELLE.get(kelime, []) + duzensiz,
+    })
     if (kelime, anlam, '') in deneme:
         cikti[kelime]['anlam'] = anlam
+
     yeni_okunus[kelime] = '-'.join(tr_list)
+
+# Zorluk seviyesi 1-5: zorluk puanının sırasına göre beş eşit dilim
+sirali = sorted(cikti, key=lambda w: (cikti[w]['zorluk'], len(w)))
+for i, w in enumerate(sirali):
+    cikti[w]['seviye'] = 1 + i * 5 // len(sirali)
 
 with open(os.path.join(KOK, 'js/heceler.js'), 'w', encoding='utf-8') as f:
     f.write('// tools/hece-uret.py tarafından üretildi; elle düzenleme için tools/hece-elle.txt kullan.\n')
     f.write('// Telaffuz kaynağı: CMU Pronouncing Dictionary (sözlükte olmayanlar için Cambridge Dictionary).\n')
     f.write('// Her kelime: { ipa, vurgu (hece no, 0dan), kaynak, zorluk, h: [[parçalar, Türkçe yaklaşık, IPA, notlar], ...],\n')
     f.write('//   hf: [[harf(ler), IPA, Türkçe yaklaşık açıklama, vurgulu 0/1], ...] (harf harf modu; okunmayanlarda IPA boş),\n')
+    f.write('//   ipa_uk: İngiliz IPA (Britfone; sözlükte yoksa null), cumle: {en, tr} örnek cümle, kaliplar: yazım kalıpları,\n')
+    f.write('//   sessiz: [[okunmayan harf(ler), konum]], duzensiz: düzensiz okuma notları, seviye: zorluk 1-5,\n')
     f.write('//   anlam: yalnızca oyunda olmayan deneme kelimelerinde }\n')
     f.write('// Parça tipi: n normal, g birlikte tek ses, s okunmaz\n')
     f.write('window.HECELER = ' + json.dumps(cikti, ensure_ascii=False, separators=(',', ':')) + ';\n')

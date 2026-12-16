@@ -1,0 +1,248 @@
+# Örnek cümleler: KELIME|İngilizce cümle|Türkçe çevirisi  (Claude tarafından yazıldı; sade, günlük cümleler)
+CAT|The cat is sleeping on the sofa.|Kedi kanepede uyuyor.
+DOG|My dog likes to run in the park.|Köpeğim parkta koşmayı sever.
+SHIP|The ship is leaving the port.|Gemi limandan ayrılıyor.
+PHONE|Can I use your phone?|Telefonunu kullanabilir miyim?
+TEACH|She wants to teach English.|İngilizce öğretmek istiyor.
+NIGHT|We looked at the stars last night.|Dün gece yıldızlara baktık.
+BOOK|I am reading a good book.|İyi bir kitap okuyorum.
+GARDEN|There are many flowers in our garden.|Bahçemizde çok çiçek var.
+WINTER|It snows a lot in winter.|Kışın çok kar yağar.
+PLANET|Earth is our planet.|Dünya bizim gezegenimiz.
+SILVER|She has a silver ring.|Gümüş bir yüzüğü var.
+FRIEND|He is my best friend.|O benim en iyi arkadaşım.
+ORANGE|I drink orange juice every morning.|Her sabah portakal suyu içerim.
+BRIDGE|We walked across the bridge.|Köprünün üzerinden yürüdük.
+CASTLE|The king lived in a big castle.|Kral büyük bir kalede yaşardı.
+LIBRARY|I study at the library.|Kütüphanede ders çalışırım.
+FREEDOM|Everyone wants freedom.|Herkes özgürlük ister.
+MYSTERY|The missing key is a mystery.|Kayıp anahtar bir gizem.
+JOURNEY|The journey took ten hours.|Yolculuk on saat sürdü.
+BALANCE|It is hard to keep your balance on ice.|Buzda dengeni korumak zordur.
+WEATHER|The weather is nice today.|Bugün hava güzel.
+COURAGE|It takes courage to speak in public.|Topluluk önünde konuşmak cesaret ister.
+KITCHEN|Mom is cooking in the kitchen.|Annem mutfakta yemek yapıyor.
+HOSPITAL|He works at a hospital.|Bir hastanede çalışıyor.
+CALENDAR|I wrote the date on my calendar.|Tarihi takvimime yazdım.
+ELEPHANT|An elephant has big ears.|Filin büyük kulakları vardır.
+MOUNTAIN|We climbed the mountain.|Dağa tırmandık.
+SQUIRREL|A squirrel is eating a nut.|Bir sincap fındık yiyor.
+FEBRUARY|My birthday is in February.|Doğum günüm şubatta.
+TREASURE|The pirates found the treasure.|Korsanlar hazineyi buldu.
+LANGUAGE|English is an international language.|İngilizce uluslararası bir dildir.
+RECOMMEND|Can you recommend a good movie?|İyi bir film tavsiye edebilir misin?
+BEAUTIFUL|What a beautiful day!|Ne güzel bir gün!
+ADVENTURE|Our trip was a great adventure.|Gezimiz harika bir maceraydı.
+NECESSARY|Water is necessary for life.|Su yaşam için gereklidir.
+EMBARRASS|Please don't embarrass me.|Lütfen beni utandırma.
+OBFUSCATE|Don't obfuscate the truth.|Gerçeği karartma.
+CHOCOLATE|Children love chocolate.|Çocuklar çikolatayı sever.
+KNOWLEDGE|Knowledge is power.|Bilgi güçtür.
+PERMISSION|You need permission to enter.|Girmek için izin gerekiyor.
+TRANSLATION|This translation is very good.|Bu çeviri çok iyi.
+PERFORMANCE|The singer gave a great performance.|Şarkıcı harika bir performans sergiledi.
+ANNIVERSARY|Today is our wedding anniversary.|Bugün evlilik yıl dönümümüz.
+DEMONSTRATE|Let me demonstrate how it works.|Nasıl çalıştığını göstereyim.
+CONTROVERSIAL|It was a controversial decision.|Tartışmalı bir karardı.
+BREATHTAKING|The view from the top is breathtaking.|Tepeden manzara nefes kesici.
+UNDERESTIMATE|Never underestimate your opponent.|Rakibini asla hafife alma.
+TOURNAMENT|Our team won the tournament.|Takımımız turnuvayı kazandı.
+MAGNIFICENT|The palace is magnificent.|Saray görkemli.
+VOCABULARY|Reading improves your vocabulary.|Okumak kelime dağarcığını geliştirir.
+ACCESSIBLE|The building is accessible to everyone.|Bina herkes için erişilebilir.
+TECHNOLOGY|Technology changes our lives.|Teknoloji hayatımızı değiştiriyor.
+OBSERVATORY|We saw the moon from the observatory.|Ay'ı gözlemevinden gördük.
+CONTRIBUTION|Thank you for your contribution.|Katkın için teşekkürler.
+ACHIEVEMENT|Finishing the race was a big achievement.|Yarışı bitirmek büyük bir başarıydı.
+HISTORICAL|We visited a historical city.|Tarihî bir şehri ziyaret ettik.
+INDEPENDENT|She is a very independent person.|Çok bağımsız bir insan.
+ACCELERATE|The car began to accelerate.|Araba hızlanmaya başladı.
+CONSEQUENCE|Every action has a consequence.|Her davranışın bir sonucu vardır.
+ADVERTISEMENT|I saw an advertisement on TV.|Televizyonda bir reklam gördüm.
+LIGHTHOUSE|The lighthouse guides the ships.|Deniz feneri gemilere yol gösterir.
+PSYCHOLOGIST|She talked to a psychologist.|Bir psikologla konuştu.
+UNFORTUNATELY|Unfortunately, the shop was closed.|Maalesef dükkân kapalıydı.
+HORIZONTAL|Draw a horizontal line.|Yatay bir çizgi çiz.
+PROFESSIONAL|He is a professional photographer.|Profesyonel bir fotoğrafçı.
+CIRCUMSTANCE|Under no circumstance should you give up.|Hiçbir koşulda pes etmemelisin.
+ENTREPRENEUR|My uncle is a young entrepreneur.|Amcam genç bir girişimci.
+HIPPOPOTAMUS|A hippopotamus spends the day in water.|Suaygırı günü suda geçirir.
+ARCHITECTURE|I love old architecture.|Eski mimariyi çok severim.
+COMMUNICATION|Good communication is important.|İyi iletişim önemlidir.
+MEDITERRANEAN|We swam in the Mediterranean Sea.|Akdeniz'de yüzdük.
+GRASSHOPPER|A grasshopper can jump very high.|Çekirge çok yükseğe zıplayabilir.
+CONCENTRATE|I can't concentrate with this noise.|Bu gürültüde odaklanamıyorum.
+PARTICULARLY|I particularly like this song.|Bu şarkıyı özellikle seviyorum.
+MAINTENANCE|The elevator is closed for maintenance.|Asansör bakım için kapalı.
+INTERRUPTION|Sorry for the interruption.|Böldüğüm için özür dilerim.
+DISAPPOINTED|I was disappointed with the result.|Sonuçtan hayal kırıklığına uğradım.
+INTELLIGENCE|Dolphins have high intelligence.|Yunusların zekâsı yüksektir.
+QUALIFICATION|What qualification do you need for this job?|Bu iş için hangi yeterlilik gerekiyor?
+DEVELOPMENT|The development of the city is fast.|Şehrin gelişimi hızlı.
+UNDERGROUND|The train goes underground.|Tren yeraltından gider.
+INSTRUCTION|Read the instruction carefully.|Talimatı dikkatlice oku.
+GRANDFATHER|My grandfather tells good stories.|Büyükbabam güzel hikâyeler anlatır.
+PREPARATION|Preparation is the key to success.|Hazırlık başarının anahtarıdır.
+SIMULTANEOUS|There were two simultaneous meetings.|Eş zamanlı iki toplantı vardı.
+APPRECIATE|I really appreciate your help.|Yardımını gerçekten takdir ediyorum.
+PSYCHOLOGICAL|Sleep has a psychological effect.|Uykunun psikolojik bir etkisi vardır.
+INHABITANT|The village has two hundred inhabitants.|Köyün iki yüz sakini var.
+FREQUENTLY|I frequently go to the gym.|Sık sık spor salonuna giderim.
+PLAYGROUND|The children are at the playground.|Çocuklar oyun alanında.
+SPONTANEOUS|It was a spontaneous trip.|Kendiliğinden gelişen bir geziydi.
+CHALLENGING|This puzzle is challenging.|Bu bulmaca zorlayıcı.
+POSSIBILITY|There is a possibility of rain.|Yağmur olasılığı var.
+RELATIONSHIP|They have a good relationship.|İyi bir ilişkileri var.
+DISCRIMINATE|We must not discriminate against anyone.|Kimseye ayrımcılık yapmamalıyız.
+ENVIRONMENT|We must protect the environment.|Çevreyi korumalıyız.
+RESOLUTION|My New Year's resolution is to read more.|Yeni yıl kararım daha çok okumak.
+OCCUPATION|What is your occupation?|Mesleğin nedir?
+FURTHERMORE|Furthermore, the hotel was clean.|Ayrıca otel temizdi.
+BIODIVERSITY|Rainforests have rich biodiversity.|Yağmur ormanlarının biyoçeşitliliği zengindir.
+SOPHISTICATED|This is a sophisticated machine.|Bu gelişmiş bir makine.
+CONSTELLATION|Can you find this constellation in the sky?|Bu takımyıldızı gökyüzünde bulabilir misin?
+DETERMINATION|She won with hard work and determination.|Sıkı çalışma ve kararlılıkla kazandı.
+UNIVERSITY|My sister studies at the university.|Kız kardeşim üniversitede okuyor.
+EXTINGUISH|The firefighters will extinguish the fire.|İtfaiyeciler yangını söndürecek.
+LEADERSHIP|He showed good leadership.|İyi bir liderlik gösterdi.
+PHOTOGRAPH|This is an old family photograph.|Bu eski bir aile fotoğrafı.
+IMPORTANCE|Never forget the importance of sleep.|Uykunun önemini asla unutma.
+MOUNTAINEER|The mountaineer reached the top.|Dağcı zirveye ulaştı.
+EDUCATIONAL|This is an educational game.|Bu eğitici bir oyun.
+ABBREVIATION|"TV" is an abbreviation for television.|"TV", television kelimesinin kısaltmasıdır.
+SIGNIFICANT|There is a significant difference.|Önemli bir fark var.
+CONFERENCE|She is speaking at a conference.|Bir konferansta konuşuyor.
+DECORATION|We put up the decorations for the party.|Parti için süsleri astık.
+INTRODUCTION|Read the introduction first.|Önce girişi oku.
+SATISFACTION|Customer satisfaction is important.|Müşteri memnuniyeti önemlidir.
+ENTHUSIASM|He started the job with enthusiasm.|İşe hevesle başladı.
+CHAMPIONSHIP|They won the championship last year.|Geçen yıl şampiyonluğu kazandılar.
+KNOWLEDGEABLE|Our guide was very knowledgeable.|Rehberimiz çok bilgiliydi.
+TRANSPARENT|Glass is transparent.|Cam şeffaftır.
+DOWNSTAIRS|The kitchen is downstairs.|Mutfak alt katta.
+VULNERABLE|Babies are vulnerable to cold.|Bebekler soğuğa karşı savunmasızdır.
+ENTERTAINMENT|Music is my favorite entertainment.|Müzik en sevdiğim eğlence.
+PASSIONATE|She is passionate about art.|Sanata tutkuyla bağlı.
+DEFINITELY|I will definitely come.|Kesinlikle geleceğim.
+ACCOMMODATE|The hotel can accommodate fifty guests.|Otel elli misafir alabilir.
+ACCOMMODATION|We found cheap accommodation.|Ucuz bir konaklama bulduk.
+SUNGLASSES|Don't forget your sunglasses.|Güneş gözlüğünü unutma.
+POPULATION|The population of the city is growing.|Şehrin nüfusu artıyor.
+RECOGNITION|She received recognition for her work.|Çalışmalarıyla tanındı.
+AGRICULTURE|Agriculture is important for this region.|Tarım bu bölge için önemli.
+CONVERSATION|We had a long conversation.|Uzun bir sohbet ettik.
+ASSIGNMENT|I finished my assignment.|Ödevimi bitirdim.
+CHARITABLE|He gives money to charitable groups.|Hayır kurumlarına para veriyor.
+EMBARRASSMENT|His face turned red with embarrassment.|Utançtan yüzü kızardı.
+RAINFOREST|Many animals live in the rainforest.|Yağmur ormanında birçok hayvan yaşar.
+WHATSOEVER|I have no idea whatsoever.|Hiçbir fikrim yok.
+GENEROSITY|Thank you for your generosity.|Cömertliğin için teşekkürler.
+MOTORCYCLE|He rides a motorcycle to work.|İşe motosikletle gidiyor.
+CATERPILLAR|A caterpillar becomes a butterfly.|Tırtıl kelebeğe dönüşür.
+UNFORGETTABLE|It was an unforgettable night.|Unutulmaz bir geceydi.
+EXAGGERATE|Don't exaggerate the problem.|Sorunu abartma.
+NEIGHBOURHOOD|Our neighbourhood is quiet.|Mahallemiz sakin.
+SCHOLARSHIP|She won a scholarship.|Burs kazandı.
+CATASTROPHE|The flood was a catastrophe.|Sel bir felaketti.
+WHEELCHAIR|He moves around in a wheelchair.|Tekerlekli sandalyeyle dolaşıyor.
+ENCYCLOPEDIA|I looked it up in the encyclopedia.|Ansiklopediye baktım.
+INTERNATIONAL|This is an international airport.|Bu uluslararası bir havalimanı.
+ANNOUNCEMENT|Listen to the announcement.|Duyuruyu dinle.
+DELIBERATELY|He broke it deliberately.|Onu bilerek kırdı.
+OCCASIONALLY|I occasionally eat fast food.|Ara sıra hazır yemek yerim.
+TRUSTWORTHY|She is a trustworthy friend.|Güvenilir bir arkadaş.
+COMPLICATED|This question is complicated.|Bu soru karmaşık.
+TELEVISION|We watched television after dinner.|Akşam yemeğinden sonra televizyon izledik.
+EXCITEMENT|The children shouted with excitement.|Çocuklar heyecanla bağırdı.
+UBIQUITOUS|Smartphones are ubiquitous today.|Akıllı telefonlar bugün her yerde.
+PHOTOGRAPHY|Photography is my hobby.|Fotoğrafçılık benim hobim.
+GEOGRAPHICAL|Turkey has an important geographical position.|Türkiye'nin önemli bir coğrafi konumu var.
+EXTRAORDINARY|She has an extraordinary voice.|Olağanüstü bir sesi var.
+SUPERMARKET|I buy bread at the supermarket.|Ekmeği süpermarketten alırım.
+MELANCHOLY|The song has a melancholy tune.|Şarkının hüzünlü bir ezgisi var.
+ATMOSPHERE|The restaurant has a nice atmosphere.|Restoranın güzel bir havası var.
+SANDCASTLE|The kids built a sandcastle on the beach.|Çocuklar sahilde kumdan kale yaptı.
+POMEGRANATE|A pomegranate has many seeds.|Narın çok tanesi vardır.
+APPLICATION|I sent my job application.|İş başvurumu gönderdim.
+ACCIDENTALLY|I accidentally deleted the file.|Dosyayı kazara sildim.
+SPECIFICALLY|I came here specifically to see you.|Buraya özellikle seni görmeye geldim.
+SCIENTIFIC|This is a scientific study.|Bu bilimsel bir çalışma.
+DESCRIPTION|Give me a short description.|Bana kısa bir açıklama ver.
+STRAWBERRY|I like strawberry ice cream.|Çilekli dondurmayı severim.
+NEVERTHELESS|It was cold; nevertheless, we went out.|Hava soğuktu; yine de dışarı çıktık.
+EXHIBITION|We went to an art exhibition.|Bir sanat sergisine gittik.
+PSYCHOLOGY|She studies psychology.|Psikoloji okuyor.
+UNBELIEVABLE|The story is unbelievable.|Hikâye inanılmaz.
+QUESTIONABLE|His answer was questionable.|Cevabı şüpheliydi.
+WATERMELON|Watermelon is a summer fruit.|Karpuz bir yaz meyvesidir.
+PROGRAMMER|My brother is a programmer.|Erkek kardeşim programcı.
+SPECTACULAR|The fireworks were spectacular.|Havai fişekler muhteşemdi.
+PRESCRIPTION|The doctor wrote a prescription.|Doktor bir reçete yazdı.
+CRAFTSMANSHIP|This table shows fine craftsmanship.|Bu masa ince bir ustalık gösteriyor.
+REPUTATION|The school has a good reputation.|Okulun iyi bir itibarı var.
+INEVITABLE|Change is inevitable.|Değişim kaçınılmazdır.
+COLLABORATION|The project was a collaboration.|Proje bir iş birliğiydi.
+INGREDIENT|Sugar is the main ingredient.|Şeker ana malzemedir.
+INDUSTRIAL|This is an industrial area.|Burası bir sanayi bölgesi.
+SUBSTANTIAL|They made a substantial change.|Kayda değer bir değişiklik yaptılar.
+INCREDIBLE|The view was incredible.|Manzara inanılmazdı.
+STATIONERY|I bought pens from the stationery shop.|Kırtasiyeden kalem aldım.
+SYMMETRICAL|A butterfly's wings are symmetrical.|Kelebeğin kanatları simetriktir.
+PROCRASTINATE|Don't procrastinate; do it now.|İşi erteleme; şimdi yap.
+AUTHENTICITY|Experts checked the painting's authenticity.|Uzmanlar tablonun özgünlüğünü kontrol etti.
+EXPERIMENT|We did an experiment in class.|Sınıfta bir deney yaptık.
+THUNDERSTORM|We stayed inside during the thunderstorm.|Fırtına boyunca içeride kaldık.
+MOTIVATION|Music gives me motivation.|Müzik bana motivasyon veriyor.
+RESPONSIBLE|Who is responsible for this?|Bundan kim sorumlu?
+ATTRACTIVE|The offer is very attractive.|Teklif çok çekici.
+INTERESTING|This book is very interesting.|Bu kitap çok ilginç.
+CONGRATULATE|I want to congratulate you.|Seni tebrik etmek istiyorum.
+PRONUNCIATION|Your pronunciation is getting better.|Telaffuzun gittikçe iyileşiyor.
+OUTSTANDING|She is an outstanding student.|Olağanüstü bir öğrenci.
+ESTABLISHMENT|This establishment opened in 1950.|Bu işletme 1950'de açıldı.
+ASTONISHING|The results were astonishing.|Sonuçlar hayret vericiydi.
+PERSEVERANCE|Perseverance leads to success.|Azim başarıya götürür.
+UNCOMFORTABLE|This chair is uncomfortable.|Bu sandalye rahatsız.
+INVESTIGATION|The police started an investigation.|Polis bir soruşturma başlattı.
+KALEIDOSCOPE|The child looked through the kaleidoscope.|Çocuk kaleydoskoptan baktı.
+ONOMATOPOEIA|"Buzz" is an example of onomatopoeia.|"Buzz" bir yansıma örneğidir.
+NUTRITIOUS|Vegetables are nutritious.|Sebzeler besleyicidir.
+CONSTRUCTION|The road is under construction.|Yol yapım aşamasında.
+DEPENDABLE|My old car is dependable.|Eski arabam güvenilir.
+PREDICTABLE|The ending of the film was predictable.|Filmin sonu tahmin edilebilirdi.
+COMPETITION|She won the singing competition.|Şarkı yarışmasını kazandı.
+LABORATORY|The scientists work in a laboratory.|Bilim insanları laboratuvarda çalışır.
+REVOLUTIONARY|It was a revolutionary idea.|Devrimci bir fikirdi.
+QUESTIONNAIRE|Please fill in this questionnaire.|Lütfen bu anketi doldurun.
+COMMITMENT|Learning a language takes commitment.|Dil öğrenmek bağlılık ister.
+DISCIPLINE|Sport teaches discipline.|Spor disiplin öğretir.
+INSPIRATION|Nature is my inspiration.|Doğa benim ilham kaynağım.
+THANKSGIVING|They eat turkey on Thanksgiving.|Şükran Günü'nde hindi yerler.
+UNNECESSARY|Don't buy unnecessary things.|Gereksiz şeyler alma.
+ENGINEERING|He studies engineering.|Mühendislik okuyor.
+IRRESISTIBLE|The cake looks irresistible.|Pasta karşı konulmaz görünüyor.
+AUTOBIOGRAPHY|He wrote his autobiography.|Otobiyografisini yazdı.
+DEPARTMENT|She works in the sales department.|Satış departmanında çalışıyor.
+FRIENDSHIP|Our friendship is very old.|Arkadaşlığımız çok eski.
+CONSCIENCE|My conscience is clear.|Vicdanım rahat.
+GENERATION|Each generation has its own music.|Her neslin kendi müziği var.
+REFRIGERATOR|Put the milk in the refrigerator.|Sütü buzdolabına koy.
+CONSCIENTIOUS|He is a conscientious worker.|Titiz bir çalışan.
+PEACEFULLY|The baby is sleeping peacefully.|Bebek huzurla uyuyor.
+ENCOURAGEMENT|Thank you for your encouragement.|Beni cesaretlendirdiğin için teşekkürler.
+COMPARISON|This is a fair comparison.|Bu adil bir karşılaştırma.
+LIEUTENANT|The lieutenant gave an order.|Teğmen bir emir verdi.
+MISUNDERSTAND|Please don't misunderstand me.|Lütfen beni yanlış anlama.
+HEADQUARTERS|The company's headquarters is in London.|Şirketin genel merkezi Londra'da.
+QUARANTINE|The animals were kept in quarantine.|Hayvanlar karantinada tutuldu.
+ILLUSTRATION|The book has a nice illustration on each page.|Kitabın her sayfasında güzel bir resim var.
+ORGANIZATION|She works for a big organization.|Büyük bir kuruluşta çalışıyor.
+ACKNOWLEDGE|He acknowledged his mistake.|Hatasını kabul etti.
+CONFIDENCE|She speaks with confidence.|Özgüvenle konuşuyor.
+VEGETARIAN|My sister is a vegetarian.|Kız kardeşim vejetaryen.
+PHENOMENON|A rainbow is a natural phenomenon.|Gökkuşağı doğal bir olgudur.
+EXPERIENCE|Travel is a great experience.|Seyahat harika bir deneyimdir.
+ARCHIPELAGO|The archipelago has hundreds of islands.|Takımadada yüzlerce ada var.
+PHILOSOPHER|Socrates was a Greek philosopher.|Sokrates bir Yunan filozofuydu.
+CHRYSANTHEMUM|A chrysanthemum blooms in autumn.|Kasımpatı sonbaharda açar.
+HANDKERCHIEF|He gave me a clean handkerchief.|Bana temiz bir mendil verdi.
