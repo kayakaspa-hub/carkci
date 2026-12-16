@@ -14,12 +14,18 @@
     ayar: { efekt: true, aksan: 'us' },
   });
   let veri;
-  try { veri = Object.assign(bos(), JSON.parse(localStorage.getItem(ANAHTAR)) || {}); } catch (e) { veri = bos(); }
+  // Kayıt bozuksa ya da bir alanı eksik/yanlış türdeyse o alanı boş başlat (uygulama asla kayıt yüzünden açılmaz hâle gelmesin)
+  const nesne = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  try {
+    const okunan = JSON.parse(localStorage.getItem(ANAHTAR));
+    veri = bos();
+    if (nesne(okunan)) Object.keys(okunan).forEach((k) => { if (k === 'v' || nesne(okunan[k])) veri[k] = okunan[k]; });
+  } catch (e) { veri = bos(); }
   veri.telaffuz = veri.telaffuz || {};
   // Aralıklı tekrar (Leitner kutuları): tam doğru → bir üst kutu, hata → ilk kutu ve hemen tekrar.
   const GUN = 86400000;
   const ARALIK = [0, 1, 3, 7, 14, 30]; // gün
-  if (!veri.srs) {
+  if (!nesne(veri.srs) || !Object.keys(veri.srs).length && Object.keys(veri.deneme).length) {
     veri.srs = {};
     Object.entries(veri.deneme).forEach(([w, d]) => {
       veri.srs[w] = d.son === d.toplam ? { kutu: 1, sonraki: (d.tarih || Date.now()) + GUN } : { kutu: 0, sonraki: d.tarih || Date.now() };

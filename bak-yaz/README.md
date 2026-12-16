@@ -108,6 +108,14 @@ Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** 
 - Her bölümün içi kolaydan zora sıralı: hece sayısı, birlikte ses veren harfler ve okunmayan harflerden bir zorluk puanı hesaplanır.
 - Telaffuz verisi CMU Pronouncing Dictionary'den gelir (sözlükte olmayan SANDCASTLE ve ONOMATOPOEIA için Cambridge Dictionary).
 
+## Test ve yayın kontrolü
+
+- `python3 tools/test-tarama.py 360` — 58 dersin bütün adımlarını ve sınavlarını, 262 kelimenin analiz sayfasını 360 px genişlikte açar; taşan öğe, sayfa hatası ya da geçilemeyen ders varsa hata verir.
+- **Önbellek:** `index.html` içindeki CSS/JS bağlantıları dosya içeriğine göre `?v=…` etiketi taşır. Bir css/ ya da js/ dosyası değişince `python3 tools/surum.py` çalıştır; telefon yeni sürümü eski dosyalarla karıştırmaz. Ses üretim iş akışı bunu kendisi yapar.
+- Kayıt bozulursa (yarım yazılmış ya da eksik alanlı kayıt) uygulama açılmaya devam eder; yalnızca bozuk alan sıfırlanır.
+- Ses (seslendirme) ya da ses tanıma olmayan cihazda uygulama çalışır; mikrofon düğmesi kapanır ve nedeni yazılır.
+- Uzun kelimeler (13 harfe kadar) 320 px ekranda bile tek satıra sığacak şekilde küçültülür.
+
 ## Kurallar
 
 - Kartta İngilizce bir kelime **3 saniye** görünür; bu sırada ses yoktur, yalnızca halka ve sayaç geri sayar. Hazırsan karta dokunup erken kapatabilirsin.

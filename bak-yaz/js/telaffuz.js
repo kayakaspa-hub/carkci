@@ -46,6 +46,7 @@
     kelime = w; secenek = sec;
     const b = window.Ders.bilgiler(w);
     e.kelime.textContent = w;
+    window.Ortak.sigdir(e.kelime, 40);
     e.anlam.textContent = b ? b.anlam : '';
     ipaYaz();
     e.sonraki.hidden = !sec.sonraki;

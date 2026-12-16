@@ -405,7 +405,7 @@
         : '<div class="dg-not hc-tamam">✔️ <b>Bu kelime öğrendiğin kurallarla okunabilir.</b></div>'}
       ${v.kaliplar.length ? `<div class="hc-kaliplar">${v.kaliplar.map((k) => `<span class="cip">${kacis(k)}</span>`).join('')}</div>` : ''}`;
     e.govde.innerHTML = `
-      <div class="hc-kelime${a.w.length > 10 ? ' uzun' : ''}">${kacis(a.w)}</div>
+      <div class="hc-kelime" style="font-size:min(46px, ${(66 / (a.w.length * 0.74)).toFixed(2)}vw)">${kacis(a.w)}</div>
       <div class="hc-alt">${coz ? '' : `<span class="ipa">${v.ipa}</span> · `}${kacis(b ? b.anlam : '')}</div>
       ${coz ? `<div class="dg-not" id="hcIpucu">🤔 Önce kendin okumayı dene: sesli sesleri say, heceleri ayır, tanıdığın harf kalıplarını bul. Sesli oku, sonra çözümü aç.</div>
         <button class="btn turuncu tam" id="hcAc">👀 Çözümü göster</button>` : ''}
@@ -449,7 +449,7 @@
   function aksanCiz(a) {
     const ukVar = Ses.ingilizSesVar();
     e.govde.innerHTML = `
-      <div class="hc-kelime">${kacis(a.w)}</div>
+      <div class="hc-kelime" style="font-size:min(46px, ${(66 / (a.w.length * 0.74)).toFixed(2)}vw)">${kacis(a.w)}</div>
       <div class="hc-alt">${kacis(a.a)}</div>
       <div class="ak-ikili">
         ${['us', 'uk'].map((k) => `<div class="ak-kart ${k}">
@@ -809,6 +809,12 @@
     soruCiz();
   }
 
+  // Uzun seçenekler (uzun kelime, cümle) küçük ekranda taşmasın
+  function secenekBoyu(sec) {
+    const n = Math.max(...sec.map((o) => o.m.replace(/<[^>]+>/g, '').length));
+    return n > 18 ? 'tek' : n > 8 ? 'uzun' : '';
+  }
+
   function soruCiz() {
     const tekrarda = soruNo >= sorular.length;
     const s = tekrarda ? tekrarKuyrugu[soruNo - sorular.length] : sorular[soruNo];
@@ -821,7 +827,7 @@
       <div class="sn-soru">${s.soru}</div>
       ${s.goster ? '<div class="sn-goster">' + kacis(s.goster) + '</div>' : ''}
       ${s.dinle ? '<button class="hf-dinle buyuk" id="snDinle" aria-label="Dinle">🔊</button>' : ''}
-      <div class="sn-secenekler">${s.secenekler.map((o, i) => `<button class="sn-secenek" data-i="${i}">${o.m}</button>`).join('')}</div>
+      <div class="sn-secenekler ${secenekBoyu(s.secenekler)}">${s.secenekler.map((o, i) => `<button class="sn-secenek" data-i="${i}">${o.m}</button>`).join('')}</div>
       <div class="sn-sonuc" id="snSonuc"></div>
       <button class="btn ana tam" id="snIleri" hidden>Devam ➜</button>`;
     if (s.dinle) { $('snDinle').onclick = s.dinle; setTimeout(() => { if (!cevaplandi && !e.perde.hidden) s.dinle(); }, 350); }
@@ -866,7 +872,7 @@
       <div class="sn-dugmeler">
         ${gecti && sonraki && sonraki.id !== ders.id ? `<button class="btn ana tam" id="snSonraki">▶ Sıradaki ders: ${kacis(sonraki.ad)}</button>` : ''}
         ${gecti && sonraki && sonraki.seviye !== ders.seviye ? `<div class="dg-not">🎓 Seviye ${ders.seviye} tamamlandı! Sıradaki: Seviye ${sonraki.seviye} · ${kacis(sonraki.seviyeAd)}.</div>` : ''}
-        ${gecti && !sonraki ? '<div class="dg-not">Hazır olan bütün dersleri bitirdin. Sonraki seviyeler hazırlanıyor.</div>' : ''}
+        ${gecti && !sonraki ? '<div class="dg-not">🏆 Tebrikler! 12 seviyenin hepsini bitirdin. Artık yeni kelimeleri kendi başına okuyabilirsin. Kelimeler ve günlük tekrarla devam et.</div>' : ''}
         ${!gecti ? '<button class="btn turuncu tam" id="snHarfler">📖 Dersi tekrar gözden geçir</button><button class="btn ana tam" id="snYeniden">🔁 Sınavı tekrar çöz</button>' : ''}
         <button class="btn acik tam" id="snDersler">Derslere dön</button>
       </div>`;
@@ -879,5 +885,6 @@
 
   window.Dersler = { liste, durum, siradaki, ac, seviyeDersleri, baraj: BARAJ,
     // Otomatik test için: bir dersin sınav sorularını üretir (ekranı değiştirmez)
+    _cevap() { const s = soruNo >= sorular.length ? tekrarKuyrugu[soruNo - sorular.length] : sorular[soruNo]; return s ? s.secenekler.findIndex((o) => o.d) : -1; },
     _sinav(id) { const eski = ders; ders = liste().find((x) => x.id === id); const q = ders.seviye === 1 ? sinavHazirla() : sinavHazirla23(); ders = eski; return q; } };
 })();

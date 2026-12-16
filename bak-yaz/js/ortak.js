@@ -30,7 +30,9 @@
     if (kapat) kapat();
   });
 
-  window.Ortak = { $, kacis, karistir, bilgi };
+  // Uzun kelimeyi tek satıra sığdıracak yazı boyutu (büyük harf, kalın yazı için yaklaşık genişlik)
+  const sigdir = (el, enBuyuk) => { const n = Math.max(1, el.textContent.length); el.style.fontSize = `min(${enBuyuk}px, ${(66 / (n * 0.74)).toFixed(2)}vw)`; };
+  window.Ortak = { $, kacis, karistir, bilgi, sigdir };
   window.Katman = Katman;
 
   // ---- Efekt sesleri (tuş, doğru, yanlış...) ----

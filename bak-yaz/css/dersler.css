@@ -79,8 +79,11 @@
 .sn-ust { display: flex; justify-content: space-between; font-weight: 900; color: var(--soluk); font-size: 14px; }
 .sn-soru { text-align: center; font-size: 19px; font-weight: 800; line-height: 1.4; margin-top: 6px; }
 .sn-goster { text-align: center; font-size: 96px; font-weight: 900; color: var(--mor-koyu); line-height: 1; }
-.sn-secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.sn-secenek { border: 2px solid var(--kenar); background: var(--kart); border-radius: 16px; padding: 16px 8px; font-size: 24px; font-weight: 900; color: var(--yazi);
+.sn-secenekler { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sn-secenekler.uzun .sn-secenek { font-size: clamp(15px, 4.6vw, 20px); letter-spacing: 0; }
+.sn-secenekler.tek { grid-template-columns: minmax(0, 1fr); }
+.sn-secenekler.tek .sn-secenek { font-size: 17px; letter-spacing: 0; padding: 13px 10px; }
+.sn-secenek { overflow-wrap: anywhere; min-width: 0; border: 2px solid var(--kenar); background: var(--kart); border-radius: 16px; padding: 16px 8px; font-size: 24px; font-weight: 900; color: var(--yazi);
   cursor: pointer; box-shadow: 0 4px 0 var(--kenar); }
 .sn-secenek.dogru { background: var(--yesil); border-color: #63ad52; color: #fff; box-shadow: 0 4px 0 #5a9c4a; }
 .sn-secenek.yanlis { background: #fde3e4; border-color: var(--kirmizi); color: #c9545a; }

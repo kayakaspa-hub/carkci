@@ -88,6 +88,7 @@
     sesiKes();
     const v = veri();
     hp.kelime.textContent = kelime;
+    window.Ortak.sigdir(hp.kelime, 44);
     hp.anlam.textContent = anlam;
     analizCiz(v);
     hp.kartlar.classList.remove('birlesik');
