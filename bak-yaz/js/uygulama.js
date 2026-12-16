@@ -164,7 +164,7 @@
       };
       return `
         <h1 class="ekran-baslik">Dersler</h1>
-        <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. Dersler sırayla açılır; bir dersi geçmek için mini sınavda en az %${D.baraj} doğru gerekir.</p>
+        <p class="ekran-alt">İngilizceyi hiç bilmeden başlayıp kelimeleri kendi başına okuyabilmen için 12 seviyelik yol. ${D.kilitli ? 'Dersler sırayla açılır; bir dersi geçmek' : 'İstediğin dersi açabilirsin; önerilen sıra yukarıdan aşağıya. Bir dersi tamamlamak'} için mini sınavda en az %${D.baraj} doğru gerekir.</p>
         ${seviyeler.map(kart).join('')}
         ${seviyeler.length < MUFREDAT.length ? `<div class="bolum-baslik">Sonraki seviyeler</div>
         <div class="liste">

@@ -108,6 +108,11 @@ Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** 
 - Her bölümün içi kolaydan zora sıralı: hece sayısı, birlikte ses veren harfler ve okunmayan harflerden bir zorluk puanı hesaplanır.
 - Telaffuz verisi CMU Pronouncing Dictionary'den gelir (sözlükte olmayan SANDCASTLE ve ONOMATOPOEIA için Cambridge Dictionary).
 
+## Ders kilidi
+
+Şu an **bütün dersler açık** (`js/dersler.js` içinde `const KILITLI = false;`). Mini sınav ve %80 sınırı yine çalışır; geçilen dersler ✅ olur.
+**Play Store'a çıkmadan önce `KILITLI = true` yap:** dersler yeniden sırayla açılır, bir dersin açılması için önceki dersin sınavında en az %80 gerekir.
+
 ## Test ve yayın kontrolü
 
 - `python3 tools/test-tarama.py 360` — 58 dersin bütün adımlarını ve sınavlarını, 262 kelimenin analiz sayfasını 360 px genişlikte açar; taşan öğe, sayfa hatası ya da geçilemeyen ders varsa hata verir.

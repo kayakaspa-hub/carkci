@@ -10,6 +10,9 @@
   const A = window.ALFABE;
   const HARFLER = Object.keys(A.harfler);
   const BARAJ = 80;
+  // Ders kilidi. false: bütün dersler açık (geliştirme/deneme dönemi). Play Store'a çıkmadan önce true yap:
+  // o zaman dersler sırayla açılır, bir dersin açılması için öncekinin mini sınavında en az %BARAJ gerekir.
+  const KILITLI = false;
 
   const e = {
     perde: $('dersEkrani'), geri: $('dersGeri'), baslik: $('dersBaslik'), etiket: $('dersEtiket'), govde: $('dersGovde'),
@@ -29,7 +32,7 @@
     const l = liste();
     const i = l.findIndex((d) => d.id === id);
     if (IL.dersTamam(id)) return 'tamam';
-    if (i === 0 || IL.dersTamam(l[i - 1].id)) return 'acik';
+    if (!KILITLI || i === 0 || IL.dersTamam(l[i - 1].id)) return 'acik';
     return 'kilitli';
   }
   const siradaki = () => liste().find((d) => durum(d.id) === 'acik') || null;
@@ -883,7 +886,7 @@
     b('snDersler', () => { kapatIc(); window.Katman.kapandi(() => { if (window.Uygulama) window.Uygulama.git('dersler'); }); });
   }
 
-  window.Dersler = { liste, durum, siradaki, ac, seviyeDersleri, baraj: BARAJ,
+  window.Dersler = { liste, durum, siradaki, ac, seviyeDersleri, baraj: BARAJ, kilitli: KILITLI,
     // Otomatik test için: bir dersin sınav sorularını üretir (ekranı değiştirmez)
     _cevap() { const s = soruNo >= sorular.length ? tekrarKuyrugu[soruNo - sorular.length] : sorular[soruNo]; return s ? s.secenekler.findIndex((o) => o.d) : -1; },
     _sinav(id) { const eski = ders; ders = liste().find((x) => x.id === id); const q = ders.seviye === 1 ? sinavHazirla() : sinavHazirla23(); ders = eski; return q; } };
