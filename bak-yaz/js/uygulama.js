@@ -67,8 +67,8 @@
         <div class="harf-tablo">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
       <p class="not">Kutuda yukarıdan aşağıya: harf ikilisi, Türkçe yaklaşık okunuşu, örnek kelime ve örnek kelimenin Türkçe okunuşu.
         Turuncu kısımlar aynı sestir. Asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.<br>
-        <b>ė</b> = "i" ile "e" arası kısa ses (SHIP: şėp) · <b>th</b> = Türkçede olmayan peltek TH sesi
-        Üstü çizili harf okunmaz. TH, EA, OO ve OW'un iki farklı sesi olduğu için iki ayrı kutuda.</p>`,
+        <b>ė</b> = "i" ile "e" arası kısa ses (SHIP: şėp) · <b>th</b> = Türkçede olmayan peltek TH sesi.<br>
+        Üstü çizili harf okunmaz. Birden fazla sesi olan ikililer (TH, EA, OO, OW, OU, EY, EI) her ses için ayrı kutuda.</p>`,
     alfabe: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>

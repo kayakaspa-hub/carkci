@@ -11,6 +11,9 @@ L = [
  ('Çift harfler', [('LL','l','BALL','l'),('SS','s','KISS','s'),('FF','f','OFF','f'),('ZZ','z','BUZZ','z'),('TT','t','BUTTER','t'),('PP','p','HAPPY','p')]),
  ('Sesli ikilileri', [('AI','ey','RAIN','eɪ'),('AY','ey','DAY','eɪ'),('EE','i','SEE','i'),('EA','i','EAT','i'),('EA','e','BREAD','ɛ'),('OA','ou','BOAT','oʊ'),('OO','u','MOON','u'),('OO','kısa u','BOOK','ʊ'),('OW','au','COW','aʊ'),('OW','ou','SNOW','oʊ'),('OU','au','HOUSE','aʊ'),('OI','oy','COIN','ɔɪ'),('OY','oy','BOY','ɔɪ'),('AW','o','SAW','ɔ'),('AU','o','PAUSE','ɔ'),('EW','u','NEW','u'),('IE','ay','PIE','aɪ'),('UE','u','BLUE','u')]),
  ("R'li sesler", [('ER','ır','HER','ɝ'),('IR','ır','BIRD','ɝ'),('UR','ır','TURN','ɝ')]),
+ ('Daha az görülen ünsüz ikilileri', [('SC','s','SCIENCE','s'),('GU','g','LEAGUE','ɡ'),('GH','g','GHOST','ɡ'),('RH','r','RHYTHM','r'),('PS','s','PSYCHOLOGY','s')]),
+ ('Daha az görülen çift harfler', [('BB','b','RABBIT','b'),('DD','d','LADDER','d'),('GG','g','EGG','ɡ'),('MM','m','SUMMER','m'),('NN','n','DINNER','n'),('RR','r','CARRY','r'),('CC','k','SOCCER','k')]),
+ ('Daha az görülen sesli ikilileri', [('EY','i','KEY','i'),('EY','ey','THEY','eɪ'),('EI','i','RECEIVE','i'),('EI','ey','VEIN','eɪ'),('IE','i','FIELD','i'),('EA','ey','GREAT','eɪ'),('UI','u','FRUIT','u'),('OE','ou','TOE','oʊ'),('UY','ay','BUY','aɪ'),('OU','u','YOU','u'),('OU','a','TOUCH','ʌ'),('OO','a','BLOOD','ʌ')]),
 ]
 # Kelimenin Türkçe yaklaşık okunuşu: ikililerin okunuşuyla AYNI harflerle yazılır (bir ses her yerde aynı yazılır).
 # /ɪ/ -> ė, /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
@@ -76,8 +79,10 @@ for ad, l in L:
         for g, fl in h:
             if not fl and len(g) == 1 and i <= konum < i + 2: sessiz = konum - i
             konum += len(g)
-        if sessiz < 0 and d == 'GN':
-            sessiz = 0  # hizalama GN'yi tek birim (/n/) sayar; okunmayan harf G
+        # Hizalama bu ikilileri tek birim sayar; okunmayan harf elle belirtilir
+        ELLE = {('GN', 'SIGN'): 0, ('SC', 'SCIENCE'): 1, ('GH', 'GHOST'): 1, ('RH', 'RHYTHM'): 1, ('PS', 'PSYCHOLOGY'): 0}
+        if sessiz < 0 and (d, w) in ELLE:
+            sessiz = ELLE[(d, w)]
         if ad.startswith('Biri okunmayan') and sessiz < 0:
             sys.exit(d + ': okunmayan harf bulunamadı')
         k.append({'d': d, 'tr': tr, 'w': w, 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz, 'wtr': wtr, 'wk': wk, 'wn': wn})
