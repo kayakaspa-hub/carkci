@@ -67,20 +67,33 @@
       kelimeSoyle(0.85, null, b.dataset.ipa);
     };
   });
-  // Öğrenme sırası: 1 dinle, 2 heceler, 3 harf sesleri, 4 vurgu, 5 birleştir, 6 kendin oku
+  // Öğrenme sırası (kelime ve anlamı en üstte): 1 bütün kelimeyi dinle, 2 harf grupları ve sesleri, 3 hecelere ayır,
+  // 4 vurgulu hece, 5 heceleri ayrı ayrı dinle, 6 heceleri birleştir, 7 kelimeyi kendin oku
   function siraAdimi(n) {
     const yap = {
       1: () => { modSec('tum'); kelimeSoyle(0.9); },
-      2: () => { modSec('hece'); heceOku(1); },
-      3: () => { modSec('harf'); harfSec(0); },
-      4: () => { modSec('tum'); kelimeSoyle(0.6); },
-      5: () => { modSec('harf'); harfBirlestir(); },
-      6: () => { window.Telaffuz.ac(kelime); },
+      2: () => { modSec('harf'); harfSec(0); },
+      3: () => { modSec('hece'); },
+      4: () => { modSec('hece'); const v = veri(); if (v && heceler().length > 1) heceIsaretle(v.vurgu); },
+      5: () => { modSec('hece'); heceOku(1, true); },
+      6: () => { modSec('hece'); heceIsaretle('hepsi'); kelimeSoyle(0.8); },
+      7: () => { window.Telaffuz.ac(kelime); },
     }[n];
     hp.sira.querySelector('[data-os="' + n + '"]').classList.add('yapildi');
     yap();
-    if (n !== 6) { const hedef = n === 2 ? hp.kartlar : n === 3 || n === 5 ? md.harfKartlar : md.tumHeceler; setTimeout(() => hedef.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }
+    if (n !== 7) { const hedef = n === 1 ? md.tumHeceler : n === 2 ? md.harfKartlar : hp.kartlar; setTimeout(() => hedef.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }
   }
+
+  // Hece sesi: İngilizce hece kaydı (IPA'dan üretilmiş, Amerikan) varsa o çalınır; yoksa Türkçe yaklaşık okunuş
+  // yardımcı olarak okunur (ekranda bu açıkça yazılır).
+  function heceSesi(i, hiz, bitti) {
+    const v = veri();
+    if (v && window.Ses.parcaCal(v.h[i][2], bitti)) return;
+    const u = soyle(heceler()[i], 'tr', 0.8 * (hiz || 1));
+    if (bitti) u.onend = u.onerror = bitti;
+    if (konusma) konusma.speak(u); else if (bitti) bitti();
+  }
+  const heceKaydiVar = () => { const v = veri(); return !!v && v.h.every((x) => window.Ses.parcaVar(x[2])); };
   hp.sira.querySelectorAll('[data-os]').forEach((b) => { b.onclick = () => siraAdimi(+b.dataset.os); });
 
   function heceAc(e) {
@@ -110,9 +123,10 @@
       '<div class="acBas">' + isaretli(parca) + '<span class="ok">→</span><span class="tr">' + tr + '</span><span class="aipa">' + ipa + '</span></div>' +
       '<ul>' + notlar.map((n) => '<li>' + kacis(n) + '</li>').join('') + '</ul></div></div>').join('');
     hp.aciklama.parentElement.style.display = v ? '' : 'none';
-    hp.adim.textContent = heceler().length > 1
-      ? 'Kelimede ' + heceler().length + ' hece var. Önce her heceyi ayrı ayrı dinle ve söyle, sonra hepsini birleştirip tek seferde oku.'
-      : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.';
+    hp.adim.textContent = (heceler().length > 1
+      ? 'Kelimede ' + heceler().length + ' hece var. Bir heceye dokun ya da önce her heceyi ayrı ayrı dinle ve söyle, sonra hepsini birleştirip tek seferde oku.'
+      : 'Bu kelime tek hecede okunur. Dinle ve aynen tekrarla.') +
+      (heceKaydiVar() ? ' Hece sesleri İngilizce kayıttan (Amerikan) çalınır.' : ' Hecelerin İngilizce ses kaydı henüz hazır değil; hece düğmeleri şimdilik Türkçe yaklaşık okunuşu okur. Doğru telaffuz için IPA\'ya ve bütün kelimenin İngilizce sesine güven.');
     hp.ders.hidden = false;
     dn.kutu.hidden = true;
     harfKur();
@@ -146,23 +160,17 @@
     heceSira++;
     konusma.cancel();
     heceIsaretle(i);
-    const u = soyle(heceler()[i], 'tr', 0.8);
-    u.onend = () => heceIsaretle(-1);
-    konusma.speak(u);
+    heceSesi(i, 1, () => heceIsaretle(-1));
   }
 
   const aksan = () => window.Ilerleme.veri.ayar.aksan;
   function kelimeSoyle(hiz, bitti, aksanSec) {
-    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
     heceSira++;
-    konusma.cancel();
-    const u = soyle(kelime.toLowerCase(), 'en', hiz, aksanSec || aksan());
-    if (bitti) u.onend = u.onerror = bitti;
-    konusma.speak(u);
+    window.Ses.kelime(kelime, aksanSec || aksan(), hiz, bitti);
   }
 
   // Heceleri sırayla (Türkçe yaklaşık sesle) oku, kartları birleştir, sonra kelimenin tamamını İngilizce oku
-  function heceOku(hiz) {
+  function heceOku(hiz, kelimesiz) {
     if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
     const no = ++heceSira;
     konusma.cancel();
@@ -172,10 +180,9 @@
       if (no !== heceSira) return;
       if (i < liste.length) {
         heceIsaretle(i);
-        const u = soyle(liste[i], 'tr', 0.8 * hiz);
-        i++;
-        u.onend = u.onerror = () => setTimeout(adim, 450 / hiz);
-        konusma.speak(u);
+        heceSesi(i++, hiz, () => setTimeout(adim, 450 / hiz));
+      } else if (kelimesiz) {
+        heceIsaretle(-1);
       } else {
         heceIsaretle('hepsi');
         setTimeout(() => {
@@ -258,8 +265,13 @@
       else if (HARF_ADI[g]) html += '<div class="dn">Dikkat: ' + g + ' harfinin adı "' + HARF_ADI[g] + '", ama bu kelimedeki sesi ' + ipa + '.</div>';
       if (vurgu) html += '<div class="dn">Bu ses vurgulu hecede; biraz daha güçlü söylenir.</div>';
     }
-    html += '<div class="dn">Türkçe karşılıklar yaklaşıktır.</div>';
+    if (ipa) {
+      const kayit = window.Ses.parcaVar(ipa);
+      html += '<div class="dn">' + (kayit ? '🔊 Bu harf grubunun sesi İngilizce kayıttan (Amerikan) çalındı. Karta tekrar dokunarak yeniden dinle.' : '🔇 Bu sesin İngilizce kaydı henüz hazır değil; sesi IPA gösteriminden ve bütün kelimenin sesinden izle.') + '</div>';
+    }
+    html += '<div class="dn">Türkçe karşılıklar yalnızca yardımcıdır; asıl telaffuz IPA ve İngilizce sestir.</div>';
     md.harfDetay.innerHTML = html;
+    if (ipa && window.Ses.parcaCal(ipa)) return;
     sesler.tus();
   }
 

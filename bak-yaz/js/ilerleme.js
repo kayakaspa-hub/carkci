@@ -3,7 +3,7 @@
   'use strict';
   const ANAHTAR = 'ingtel-v1';
   const bos = () => ({
-    v: 1,
+    v: 2,
     incelenen: {},   // KELIME: ilk inceleme zamanı (ders sayfası açıldı)
     deneme: {},      // KELIME: { son, enIyi, toplam, sayi, tarih }  (Kendini dene sonuçları)
     beceri: {},      // tur: { d: doğru, t: toplam }  (hece, dinleme, harf, okuma, soyleme)
@@ -32,6 +32,22 @@
     });
   }
   veri.ayar = Object.assign(bos().ayar, veri.ayar);
+  // 5 bölümlük düzene geçiş (v2): alfabe artık her harf için ayrı ders (h-A … h-Z).
+  // Eski "Harfler A–E" gibi bir grup dersini geçen kullanıcı o gruptaki harf derslerini geçmiş sayılır.
+  // Eski kayıt silinmez; geçişten önceki hâli bir kez yedeklenir (ingtel-v1-yedek-bolum).
+  if ((veri.v || 1) < 2) {
+    try {
+      const ham = localStorage.getItem(ANAHTAR);
+      if (ham && !localStorage.getItem(ANAHTAR + '-yedek-bolum')) localStorage.setItem(ANAHTAR + '-yedek-bolum', ham);
+    } catch (e) {}
+    ((window.ALFABE && window.ALFABE.dersler) || []).forEach((d) => {
+      const k = veri.dersler[d.id];
+      if (d.tekrar || !k || !d.harfler) return;
+      d.harfler.forEach((L) => { if (!veri.dersler['h-' + L]) veri.dersler['h-' + L] = { ...k, tasindi: d.id }; });
+    });
+    veri.v = 2;
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(veri)); } catch (e) {}
+  }
   // Eski Bak & Yaz kaydındaki ses ayarını taşı
   try { const eski = JSON.parse(localStorage.getItem('bakyaz-v2')); if (eski && eski.ses === false && !localStorage.getItem(ANAHTAR)) veri.ayar.efekt = false; } catch (e) {}
 

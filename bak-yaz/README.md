@@ -12,8 +12,16 @@ Sunucu, hesap ve API anahtarı yoktur; ilerleme yalnızca telefonda (localStorag
 
 Alt menü: **Ana Sayfa · Kelimeler · Pratik · İlerleme**
 
-- **Ana Sayfa:** genel ilerleme, "Devam et" (kaldığın ders), bekleyen tekrar varsa günlük tekrar şeridi ve **12 konu alt alta**. Konuya dokununca açılır, içinde dersler sırayla listelenir (✅ biten, ▶ sıradaki). Kaldığın konu açık gelir. Eski `#dersler` bağlantısı Ana Sayfa'daki konulara gider.
-- **Konular (müfredat):** 12 seviye. **Seviye 1 (İngilizce alfabesi) hazır:** 5 harf dersi (A-E, F-J, K-O, P-T, U-Z) ve alfabe tekrarı + sınav. Seviye 2-12 de hazır (aşağıda).
+- **Ana Sayfa:** ince bir "Devam et" satırı ve **5 ana eğitim bölümü** alt alta. Bölüme dokununca açılır; içinde üniteler ve sıralı dersler (✅ biten, ▶ sıradaki). Alfabe bölümünde 26 harf ızgara olarak gösterilir. Kaldığın bölüm açık gelir. İstatistik yok (İlerleme sekmesinde).
+- **5 bölüm** (`js/bolumler.js`, dersler `js/alfabe.js` ve `js/mufredat.js`'ten):
+  1. **İngilizce Alfabesi** — 26 harf, her biri ayrı ders (`h-A` … `h-Z`): büyük/küçük yazılış, İngilizce adı, IPA, kelimedeki sesleri ve örnekleri; alfabe tekrarı; harflerin kelime içindeki sesleri (eski Seviye 2).
+  2. **Birleşik Harfler** — SH, CH, PH, CK, TH (/θ/ ve /ð/ ayrı), NG, WH, QU; IGH, TCH, DGE, EIGH, OUGH (eski Seviye 5-6).
+  3. **Okunmayan Harfler** — KN, WR, MB, H, S, T, L (eski Seviye 8).
+  4. **Hece ve Ses Kalıpları** — sesleri birleştirerek okuma (/k/+/æ/+/t/ = CAT), kısa-uzun sesliler ve Silent E, **kelime aileleri** (ACK, ING, OCK, ELL, AKE, IGHT, EAT, OOK; aynı yazım-farklı ses: AVE, OST, INT, OVE), heceleme ve vurgu.
+  5. **Kelime Analizi** — bir kelimeyi analiz etmek (LANGUAGE…), zor kelimeler, bağımsız okuma, Amerikan-İngiliz farkları, cümle okuma; ayrıca 262 kelimelik analiz ekranına bağlantı.
+- **Her ders:** Öğren → Dinle → Anla → **Uygula** → Test et (üstte aşama göstergesi). Uygula adımında her öğe için Dinle, 🎙️ Kaydet ve "Kendini dinle" var; kayıt yalnızca o ekranda bellekte tutulur, gönderilmez, puanlanmaz.
+- **Aksan:** ilk açılışta Amerikan (General American) ya da İngiliz (Standard Southern British) seçilir; İlerleme sekmesinden değiştirilir. **Bir aksanın sesi yoksa yerine öbür aksanın sesi çalınmaz** (telefonun sesi de, ses dosyası da); kullanıcıya nedeni yazılır.
+- **İlerleme taşıma (v2):** eski "Harfler A–E" gibi grup dersini geçenler o harflerin derslerini geçmiş sayılır; diğer ders kimlikleri değişmedi. Geçişten önceki kayıt bir kez `ingtel-v1-yedek-bolum` anahtarına yedeklenir.
   - Harf ekranı: büyük-küçük harf, İngilizce harf adı (Amerikan/İngiliz IPA, Türkçe yaklaşık okunuş), harfin kelime içindeki farklı sesleri ve örnek kelimeler, dinle / yavaş / sen söyle, Amerikan-İngiliz ses seçimi (telefonda İngiliz sesi yoksa Amerikan sesiyle çalar).
   - Mini sınav: dinlediğin harfi seç, küçük harfin büyüğünü bul, harfin adını seç, kelimedeki sesi seç (harf adıyla karıştırmamak için). Yanlış sorular sınavın sonunda bir kez daha sorulur; hata yapılan harfler tekrar dersinde öne alınır.
   - Dersi geçmek için ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
@@ -112,6 +120,18 @@ Bir kelime "Kendini dene"de bütün adımlar doğru yapılınca **öğrenildi** 
 
 Şu an **bütün dersler açık** (`js/dersler.js` içinde `const KILITLI = false;`). Mini sınav ve %80 sınırı yine çalışır; geçilen dersler ✅ olur.
 **Play Store'a çıkmadan önce `KILITLI = true` yap:** dersler yeniden sırayla açılır, bir dersin açılması için önceki dersin sınavında en az %80 gerekir.
+
+## Ses dosyaları
+
+`tools/ses-uret.py` (GitHub Actions: `.github/workflows/ingilizce-ses.yml`, depo sırrı `GOOGLE_TTS_API_KEY`) Google Cloud Text-to-Speech Neural2 sesleriyle üretir:
+
+| Klasör | İçerik | Aksan |
+|---|---|---|
+| `ses/us`, `ses/uk` | Tek tek sesler (fonemler), SSML IPA | ayrı ayrı |
+| `ses/kelime/us`, `ses/kelime/uk` | Uygulamadaki ~477 kelime | ayrı ayrı |
+| `ses/parca` | Hece ve harf grubu sesleri (~468), SSML IPA; dosya adı = vurgu işaretleri atılmış IPA'nın UTF-8 onaltılık kodu | yalnızca Amerikan |
+
+Daha önce üretilen dosya yeniden üretilmez (`URET_HEPSI=1` ile hepsi yenilenir). Bunlar yapay seslerdir, insan kaydı değildir. Dosyası olmayan kelime telefonun o aksandaki sesiyle okunur; dosyası olmayan hece/harf grubu için İngilizce ses çalınmış gibi gösterilmez (hecede Türkçe yaklaşık okunuş, ekranda bunu söyleyen notla).
 
 ## Test ve yayın kontrolü
 

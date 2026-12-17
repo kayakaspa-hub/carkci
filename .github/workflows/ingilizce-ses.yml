@@ -9,6 +9,9 @@ on:
     paths:
       - 'bak-yaz/tools/ses-listesi.json'
       - 'bak-yaz/tools/ses-uret.py'
+      - 'bak-yaz/js/heceler.js'
+      - 'bak-yaz/js/mufredat.js'
+      - 'bak-yaz/js/alfabe.js'
 
 permissions:
   contents: write

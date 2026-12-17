@@ -257,3 +257,35 @@
 .cm-ornek.z { color: #8a82a0; }
 
 .hc-kelime.uzun { font-size: clamp(24px, 8vw, 34px); letter-spacing: 1px; }
+
+/* Öğrenme aşaması: Öğren → Dinle → Anla → Uygula → Test et */
+#dersAsama { padding: 2px 16px 4px; }
+.asama { display: flex; gap: 4px; }
+.asama span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; color: #a59fb8; background: #f1ecf6; border-radius: 8px; padding: 4px 2px; white-space: nowrap; }
+.asama span.gecti { color: var(--yesil-koyu); background: var(--yesil-acik); }
+.asama span.simdi { color: #fff; background: var(--mor-koyu); }
+
+/* Kelime aileleri */
+.ai-ust { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin-top: 6px; }
+.ai-kalip { font-size: clamp(40px, 13vw, 56px); font-weight: 900; color: var(--turuncu); letter-spacing: 2px; }
+.ai-ipa { font-size: 26px; font-weight: 800; color: var(--mor-koyu); }
+.ai-liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ai-liste.istisna { grid-template-columns: minmax(0, 1fr); }
+.ai-k { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--kart); border: 2px solid var(--kenar); border-radius: 16px; padding: 10px 6px; cursor: pointer; color: var(--yazi); }
+.ai-k b { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+.ai-k b em { font-style: normal; color: var(--turuncu); }
+.ai-k .ipa { font-size: 16px; font-weight: 800; color: var(--mor-koyu); }
+.ai-k small { font-size: 13px; font-weight: 700; color: var(--soluk); text-align: center; }
+.ai-liste.istisna .ai-k { border-color: #ffd2ad; background: #fff7f0; }
+.ai-bas { font-weight: 900; font-size: 15px; color: #b65a0e; }
+
+/* Uygula */
+.uy-liste { display: flex; flex-direction: column; gap: 10px; }
+.uy-oge { background: var(--kart); border: 2px solid var(--kenar); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.uy-metin { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.uy-metin b { font-size: 26px; font-weight: 900; letter-spacing: 1px; overflow-wrap: anywhere; }
+.uy-metin b.uzun { font-size: 18px; letter-spacing: 0; }
+.uy-metin .ipa { font-size: 18px; font-weight: 800; color: var(--mor-koyu); }
+.uy-dugmeler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.uy-dugmeler .btn { padding: 10px 4px; font-size: 13.5px; }
+.uy-dugmeler .btn.kayitta { background: #d9534f; box-shadow: 0 4px 0 #a33a37; }

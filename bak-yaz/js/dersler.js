@@ -1,4 +1,5 @@
-// İngilizce Telaffuz — ders motoru. Seviye 1 (alfabe), Seviye 2 (harflerin sesleri), Seviye 3 (sesleri birleştirme).
+// İngilizce Telaffuz — ders motoru. Dersler js/bolumler.js'teki 5 bölüme göre sıralanır (alfabe, birleşik harfler,
+// okunmayan harfler, hece ve ses kalıpları, kelime analizi). Her ders: Öğren → Dinle → Anla → Uygula → Test et.
 // Akış: giriş → her harf için harf ekranı → mini sınav (yanlışlar sonda bir kez daha sorulur) → sonuç.
 // Dersi geçmek için mini sınavda ilk denemede en az %80 doğru gerekir; geçilmeden sonraki ders açılmaz.
 // Dışarıya açılan: Dersler.liste(), Dersler.durum(id), Dersler.siradaki(), Dersler.ac(id, kapaninca)
@@ -18,13 +19,32 @@
     perde: $('dersEkrani'), geri: $('dersGeri'), baslik: $('dersBaslik'), etiket: $('dersEtiket'), govde: $('dersGovde'),
     noktalar: $('dersNoktalar'), onceki: $('dersOnceki'), ileri: $('dersIleri'),
   };
+  // Öğrenme aşaması göstergesi ders gövdesinin hemen üstünde durur (sınav soruları gövdeyi yeniden çizse de kaybolmaz)
+  e.asama = document.createElement('div');
+  e.asama.id = 'dersAsama';
+  e.govde.parentNode.insertBefore(e.asama, e.govde);
 
   // ---------- Ders listesi ve kilit durumu ----------
   const M = window.MUFREDAT || { seviyeler: [], sesler: {} };
-  const SEVIYE_ETIKET = { 1: 'Alfabe', 2: 'Harf sesleri', 3: 'Birleştirme', 4: 'Sesli kalıpları', 5: 'Harf çiftleri', 6: 'Karmaşık', 7: 'Heceleme', 8: 'Okunmayan', 9: 'Zor kelimeler', 10: 'ABD / İngiltere', 11: 'Cümle', 12: 'Bağımsız okuma' };
+  // Ders listesi js/bolumler.js'teki 5 bölümlük düzene göre kurulur.
+  // "seviye" iç anahtardır (ders türünü ve tekrar havuzunu belirler); kullanıcıya bölüm ve ünite gösterilir.
+  const DUZEN = window.BOLUM_DUZENI || [];
+  let _liste = null;
   const liste = () => {
-    const l = A.dersler.map((d, i) => ({ ...d, seviye: 1, seviyeAd: 'İngilizce alfabesi', no: i + 1, toplam: A.dersler.length }));
-    M.seviyeler.forEach((sv) => sv.dersler.forEach((d, i) => l.push({ ...d, seviye: sv.no, seviyeAd: sv.ad, no: i + 1, toplam: sv.dersler.length })));
+    if (_liste) return _liste;
+    const l = [];
+    DUZEN.forEach((b) => {
+      const bd = [];
+      b.uniteler.forEach((u, ui) => {
+        let ds = [];
+        if (u.harfler) ds = HARFLER.map((L) => ({ id: 'h-' + L, ad: L + ' ' + L.toLowerCase() + ' harfi', harfler: [L], seviye: 1, seviyeAd: u.ad }));
+        else if (u.dersler) ds = u.dersler.map((id) => ({ ...A.dersler.find((d) => d.id === id), seviye: 1, seviyeAd: u.ad }));
+        else { const sv = M.seviyeler.find((x) => x.no === u.seviye); if (sv) ds = sv.dersler.map((d) => ({ ...d, seviye: sv.no, seviyeAd: u.ad })); }
+        ds.forEach((d) => bd.push({ ...d, bolum: b.no, bolumAd: b.ad, unite: ui }));
+      });
+      bd.forEach((d, i) => l.push({ ...d, no: i + 1, toplam: bd.length }));
+    });
+    _liste = l;
     return l;
   };
   const seviyeDersleri = (no) => liste().filter((d) => d.seviye === no);
@@ -39,10 +59,11 @@
 
   // ---------- Ses ----------
   const aksan = () => IL.veri.ayar.aksan;
-  let ukUyarildi = false;
+  // Tek kelimeyse kayıtlı ses dosyası (varsa) çalınır; değilse telefonun seçili aksandaki sesi okur.
+  // Seçili aksanın sesi yoksa başka aksanla okunmaz (Ses bunu kullanıcıya söyler).
   function konus(metin, hiz = 0.9, bitti) {
-    if (aksan() === 'uk' && !Ses.ingilizSesVar() && !ukUyarildi) { ukUyarildi = true; bilgi('Bu telefonda İngiliz İngilizcesi sesi yok; Amerikan sesiyle çalınıyor.'); }
-    Ses.cal(metin, 'en', hiz, aksan(), bitti);
+    if (/^[A-Za-z']+$/.test(metin)) Ses.kelime(metin, aksan(), hiz, bitti);
+    else Ses.cal(metin, 'en', hiz, aksan(), bitti);
   }
   // Harfin adını okutur. "A." gibi noktalı yazılınca sesler harfi adıyla okur.
   const harfAdiniSoyle = (L, hiz) => konus(L + '.', hiz);
@@ -61,10 +82,11 @@
       else d.harfler.forEach((L) => adimlar.push({ tur: 'harf', L }));
     } else if (d.tekrar) adimlar.push({ tur: d.seviye === 2 ? 'tablo2' : d.seviye === 3 ? 'tablo3' : 'tabloGenel' });
     else d.adimlar.forEach((a) => adimlar.push(a));
+    if (!d.tekrar && uygulamaOgeleri(d).length) adimlar.push({ tur: 'uygula' });
     adimlar.push({ tur: 'sinav' }, { tur: 'sonuc' });
     adim = 0;
-    e.baslik.textContent = 'Seviye ' + d.seviye + ' · Ders ' + d.no + ' / ' + d.toplam;
-    e.etiket.textContent = SEVIYE_ETIKET[d.seviye] || '';
+    e.baslik.textContent = 'Bölüm ' + d.bolum + ' · Ders ' + d.no + ' / ' + d.toplam;
+    e.etiket.textContent = d.seviyeAd || '';
     e.perde.hidden = false;
     window.Katman.ac(kapatIc);
     goster();
@@ -90,7 +112,7 @@
   }
 
   function goster() {
-    Ses.kes(); clearTimeout(soyleZaman); sira++;
+    Ses.kes(); clearTimeout(soyleZaman); sira++; kayitDurdur();
     const a = adimlar[adim];
     e.govde.scrollTop = 0;
     e.perde.scrollTop = 0;
@@ -99,8 +121,9 @@
     e.ileri.hidden = a.tur === 'sinav' || a.tur === 'sonuc';
     e.ileri.textContent = adimlar[adim + 1] && adimlar[adim + 1].tur === 'sinav' ? 'Mini sınava geç ➜' : 'Devam ➜';
     ({ giris: girisCiz, harf: harfCiz, tablo: tabloCiz, ses: sesCiz, birlestir: birlestirCiz, tablo2: tablo2Ciz, tablo3: tablo3Ciz,
-      cift: ciftCiz, heceleme: hecelemeCiz, zor: hecelemeCiz, coz: hecelemeCiz, aksan: aksanCiz, cumle: cumleCiz, tabloGenel: tabloGenelCiz,
+      aile: aileCiz, uygula: uygulaCiz, cift: ciftCiz, heceleme: hecelemeCiz, zor: hecelemeCiz, coz: hecelemeCiz, aksan: aksanCiz, cumle: cumleCiz, tabloGenel: tabloGenelCiz,
       sinav: sinavBasla, sonuc: sonucCiz })[a.tur](a);
+    e.asama.innerHTML = asamaGostergesi(a.tur);
   }
 
   // ---------- Giriş ----------
@@ -109,7 +132,7 @@
     if (d.seviye > 1) {
       const kayitYok = !Ses.dosyaSayisi();
       e.govde.innerHTML = `
-        <div class="dg-ust">${d.tekrar ? '🔁' : { 2: '👄', 3: '🔗', 4: '🔤', 5: '👯', 6: '🧩', 7: '✂️', 8: '🤫', 9: '🧗', 10: '🌍', 11: '💬', 12: '🦉' }[d.seviye] || '📘'}</div>
+        <div class="dg-ust">${d.tekrar ? '🔁' : { 2: '👄', 3: '🔗', 4: '🔤', 5: '👯', 6: '🧩', 7: '✂️', 8: '🤫', 9: '🧗', 10: '🌍', 11: '💬', 12: '🦉', 13: '👪', 14: '🔍' }[d.seviye] || '📘'}</div>
         <h2 class="dg-baslik">${kacis(d.ad)}</h2>
         <p class="dg-yazi">${kacis(d.giris)}</p>
         ${d.seviye === 2 && !d.tekrar ? '<div class="dg-not">Her ekranda bir harfin kelime içindeki <b>sesini</b> öğreneceksin: IPA gösterimi, Türkçe yaklaşık karşılığı, ağzın nasıl hareket ettiği ve örnek kelimeler.</div>' : ''}
@@ -122,10 +145,10 @@
       <div class="dg-ust">🔁</div>
       <h2 class="dg-baslik">${kacis(d.ad)}</h2>
       <p class="dg-yazi">26 harfin hepsini bir kez daha dinle, sonra alfabe sınavını çöz. Daha önce hata yaptığın harfler sınavda öne alınır.</p>
-      <div class="dg-not">Seviye 1'i bitirmek için sınavda en az %${BARAJ} doğru gerekir.</div>` : `
+      <div class="dg-not">Alfabe tekrarını bitirmek için sınavda en az %${BARAJ} doğru gerekir.</div>` : `
       <div class="dg-harfler">${d.harfler.map((L) => '<span>' + L + '<small>' + L.toLowerCase() + '</small></span>').join('')}</div>
       <h2 class="dg-baslik">${kacis(d.ad)}</h2>
-      <p class="dg-yazi">Bu derste ${d.harfler.length} harfin büyük ve küçük yazılışını, İngilizce adını ve kelimelerin içinde çıkardığı sesleri öğreneceksin.</p>
+      <p class="dg-yazi">Bu derste <b>${d.harfler.join(', ')}</b> harfinin büyük ve küçük yazılışını, İngilizce adını, IPA gösterimini ve kelimelerin içinde çıkardığı sesleri öğreneceksin.</p>
       <div class="dg-not"><b>En önemli kural:</b> Bir harfin <b>adı</b> ile kelimenin içindeki <b>sesi</b> farklıdır.
         Örneğin C harfinin adı "si" (/si/), ama CAT kelimesinde /k/ okunur.</div>
       <div class="dg-not">Sonunda kısa bir sınav var. Sonraki dersin açılması için en az %${BARAJ} doğru gerekir.</div>`;
@@ -448,7 +471,7 @@
 
   // ---------- Seviye 10: Amerikan / İngiliz ----------
   const AKSAN_AD = { us: '🇺🇸 Amerikan', uk: '🇬🇧 İngiliz' };
-  const aksanCal = (w, ak, hiz = 0.8, bitti) => Ses.cal(w.toLowerCase(), 'en', hiz, ak, bitti);
+  const aksanCal = (w, ak, hiz = 0.8, bitti) => Ses.kelime(w, ak, hiz, bitti);
   function aksanCiz(a) {
     const ukVar = Ses.ingilizSesVar();
     e.govde.innerHTML = `
@@ -462,7 +485,7 @@
       </div>
       <button class="btn turuncu tam" id="akIkisi">▶ Önce Amerikan, sonra İngiliz</button>
       <div class="dg-not">💡 ${kacis(a.kural)}</div>
-      ${ukVar ? '' : '<div class="dg-not kucuk">ℹ️ Bu telefonda İngiliz İngilizcesi sesi yüklü değil; İngiliz düğmesi Amerikan sesiyle çalar. Farkı IPA yazımından izle. Android\'de Ayarlar → Metin okuma çıkışı bölümünden "English (United Kingdom)" sesi yüklenebilir.</div>'}`;
+      ${ukVar || Ses.kelimeKaydiVar(a.w, 'uk') ? '' : '<div class="dg-not kucuk">ℹ️ Bu telefonda İngiliz İngilizcesi sesi yüklü değil, bu yüzden İngiliz düğmesi ses çalmaz (yerine Amerikan sesi çalınmaz). Farkı IPA yazımından izle. Android\'de Ayarlar → Metin okuma çıkışı bölümünden "English (United Kingdom)" sesi yüklenebilir.</div>'}`;
     e.govde.querySelectorAll('[data-ak]').forEach((b) => { b.onclick = () => aksanCal(a.w, b.dataset.ak); });
     $('akIkisi').onclick = () => { const no = ++sira; aksanCal(a.w, 'us', 0.8, () => setTimeout(() => { if (no === sira) aksanCal(a.w, 'uk'); }, 600)); };
     const no = sira;
@@ -502,6 +525,7 @@
       : a.tur === 'cift' ? `<b style="font-size:16px">${a.sol.w} / ${a.sag.w}</b><small>${kacis(a.odak)} kısa / uzun</small>`
       : a.tur === 'aksan' ? `<b style="font-size:16px">${a.w}</b><small>${a.us}<br>${a.uk}</small>`
       : a.tur === 'cumle' ? `<b style="font-size:13px;letter-spacing:0">${kacis(a.en)}</b>`
+      : a.tur === 'aile' ? `<b style="font-size:18px">-${a.kalip}</b><span class="ipa">${a.ipa}</span><small>${a.kelimeler[0].w}</small>`
       : `<b style="font-size:16px">${a.w}</b><small>${heceParcalari(a.w).length} hece</small>`;
     e.govde.innerHTML = `
       <h2 class="dg-baslik">${kacis(ders.seviyeAd)}</h2>
@@ -523,6 +547,9 @@
         } else if (a.tur === 'aksan') {
           d.innerHTML = `<b>${a.w}</b> (${kacis(a.a)}) · 🇺🇸 <span class="ipa">${a.us}</span> · 🇬🇧 <span class="ipa">${a.uk}</span><br>${kacis(a.kural)}`;
           const no = ++sira; aksanCal(a.w, 'us', 0.8, () => setTimeout(() => { if (no === sira) aksanCal(a.w, 'uk'); }, 500));
+        } else if (a.tur === 'aile') {
+          d.innerHTML = `<b>-${a.kalip}</b> <span class="ipa">${a.ipa}</span>: ${a.kelimeler.map((k) => k.w).join(', ')}${a.istisna.length ? '<br>⚠️ Farklı okunan: ' + a.istisna.map((k) => k.w + ' ' + k.ipa).join(', ') : ''}`;
+          konus(a.kelimeler[0].w, 0.85);
         } else if (a.tur === 'cumle') {
           d.innerHTML = `${a.k.map((k) => k.t === 'v' ? '<b>' + kacis(k.g.toUpperCase()) + '</b>' : kacis(k.g.toLowerCase()) + (k.zayif ? ' <span class="ipa">' + k.zayif + '</span>' : '')).join(' ')} ${TON[a.ton][0]}<br>${kacis(a.tr)}`;
           konus(a.en, 0.85);
@@ -656,6 +683,131 @@
     },
   };
 
+  // ---------- Kelime aileleri ----------
+  const aileVurgu = (w, kalip) => kacis(w.slice(0, w.length - kalip.length)) + '<em>' + kacis(kalip) + '</em>';
+  function aileCiz(a) {
+    e.govde.innerHTML = `
+      <div class="ai-ust"><span class="ai-kalip">-${kacis(a.kalip)}</span><span class="ipa ai-ipa">${a.ipa}</span></div>
+      ${a.not ? `<div class="dg-not">💡 ${kacis(a.not)}</div>` : ''}
+      <div class="ai-liste">${a.kelimeler.map((k, i) => `<button class="ai-k" data-i="${i}">
+        <b>${aileVurgu(k.w, a.kalip)}</b><span class="ipa">${k.ipa}</span><small>${kacis(k.a)}</small></button>`).join('')}</div>
+      ${a.istisna.length ? `<div class="ai-bas">⚠️ Aynı yazım, farklı ses</div>
+      <div class="ai-liste istisna">${a.istisna.map((k, i) => `<button class="ai-k" data-x="${i}">
+        <b>${aileVurgu(k.w, a.kalip)}</b><span class="ipa">${k.ipa}</span><small>${kacis(k.a)} · ${kacis(k.not)}</small></button>`).join('')}</div>` : ''}
+      <button class="btn turuncu tam" id="aiHepsi">▶ Aileyi sırayla dinle</button>`;
+    e.govde.querySelectorAll('.ai-k').forEach((b) => {
+      b.onclick = () => { const k = b.dataset.x != null ? a.istisna[+b.dataset.x] : a.kelimeler[+b.dataset.i]; konus(k.w, 0.85); };
+    });
+    $('aiHepsi').onclick = () => {
+      const no = ++sira;
+      const l = a.kelimeler.map((k) => k.w);
+      let i = 0;
+      const sonraki = () => { if (no !== sira || i >= l.length) return; konus(l[i++], 0.85, () => setTimeout(sonraki, 500)); };
+      sonraki();
+    };
+    const no = sira;
+    setTimeout(() => { if (no === sira) $('aiHepsi').onclick(); }, 400);
+  }
+  const SORU_AILE = {
+    hangi(a, havuz) {
+      const k = karistir(a.kelimeler)[0];
+      const diger = havuz.filter((x) => x !== a).flatMap((x) => x.kelimeler.map((y) => y.w)).filter((w) => !w.endsWith(a.kalip));
+      return { tur: 'okuma', L: a.kalip, soru: `Hangi kelime <b>-${a.kalip}</b> ailesinden (<span class="ipa">${a.ipa}</span>)?`, dinle: () => konus(k.w, 0.85),
+        secenekler: siklar(k.w, diger), aciklama: `${k.w}: ${k.ipa}, ${k.a}` };
+    },
+    ipa(a, havuz) {
+      const k = karistir(a.kelimeler)[0];
+      const diger = havuz.flatMap((x) => x.kelimeler.map((y) => y.w));
+      return { tur: 'ses', L: a.kalip, soru: `<span class="ipa">${k.ipa}</span> hangi kelimenin okunuşu?`, dinle: () => konus(k.w, 0.85),
+        secenekler: siklar(k.w, diger), aciklama: `${k.w} = ${k.a}` };
+    },
+    istisna(a) {
+      if (!a.istisna.length) return null;
+      const x = karistir(a.istisna)[0];
+      return { tur: 'okuma', L: a.kalip, soru: `Hangisi <b>-${a.kalip}</b> ailesinin çoğunluğu gibi (<span class="ipa">${a.ipa}</span>) okunmaz?`, dinle: () => konus(x.w, 0.85),
+        secenekler: karistir([{ m: x.w, d: true }, ...karistir(a.kelimeler).slice(0, 2).map((k) => ({ m: k.w, d: false }))]), aciklama: `${x.w}: ${x.ipa}. ${x.not}` };
+    },
+    dinle(a, havuz) {
+      const k = karistir(a.kelimeler)[0];
+      return { tur: 'dinleme', L: a.kalip, soru: 'Dinlediğin kelime hangisi?', dinle: () => konus(k.w, 0.85),
+        secenekler: siklar(k.w, havuz.flatMap((x) => x.kelimeler.map((y) => y.w))), aciklama: `${k.w}: ${k.ipa}` };
+    },
+  };
+
+  // ---------- Uygula: dinle, kendin söyle, kaydını dinle ----------
+  // Kayıt yalnızca bu ekranda bellekte tutulur; hiçbir yere gönderilmez, kaydedilmez. Puan verilmez.
+  function uygulamaOgeleri(d) {
+    if (d.seviye === 1 && d.harfler) {
+      const h = A.harfler[d.harfler[0]];
+      return [{ metin: d.harfler[0] + '.', goster: d.harfler[0] + ' (harfin adı)', ipa: aksan() === 'uk' ? h.ad_uk : h.ad_us },
+        ...h.sesler.flatMap((s) => s.ornekler.slice(0, 1)).slice(0, 3).map((o) => ({ metin: o.w, goster: o.w, ipa: o.ipa }))];
+    }
+    const out = [];
+    const ekle = (w, ipa) => { if (w && !out.some((x) => x.metin === w)) out.push({ metin: w, goster: w, ipa: ipa || (VERI_H[w] || {}).ipa || '' }); };
+    (d.adimlar || []).forEach((a) => {
+      if (a.tur === 'ses') a.ornekler.slice(0, 1).forEach((o) => ekle(o.w, o.ipa));
+      else if (a.tur === 'birlestir') ekle(a.w, a.ipa);
+      else if (a.tur === 'cift') { ekle(a.sol.w, a.sol.ipa); ekle(a.sag.w, a.sag.ipa); }
+      else if (a.tur === 'aile') a.kelimeler.slice(0, 1).forEach((k) => ekle(k.w, k.ipa));
+      else if (a.tur === 'aksan') ekle(a.w, a[aksan()]);
+      else if (a.tur === 'cumle') out.push({ metin: a.en, goster: a.en, ipa: '' });
+      else if (a.w) ekle(a.w);
+    });
+    return out.slice(0, 4);
+  }
+  const VERI_H = window.HECELER || {};
+  let kayitci = null, kayitParca = [], kayitSes = {};
+  function kayitDurdur() { try { if (kayitci && kayitci.state !== 'inactive') kayitci.stop(); } catch (x) {} }
+  function uygulaCiz() {
+    const ogeler = uygulamaOgeleri(ders);
+    const kayitOlur = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    kayitSes = {};
+    e.govde.innerHTML = `
+      <h2 class="dg-baslik">Şimdi sen söyle</h2>
+      <p class="dg-yazi">Önce dinle, sonra yüksek sesle kendin söyle. ${kayitOlur ? 'Sesini kaydedip doğrusuyla karşılaştırabilirsin.' : ''}</p>
+      <div class="uy-liste">${ogeler.map((o, i) => `
+        <div class="uy-oge">
+          <div class="uy-metin"><b${o.metin.length > 14 ? ' class="uzun"' : ''}>${kacis(o.goster)}</b>${o.ipa ? `<span class="ipa">${o.ipa}</span>` : ''}</div>
+          <div class="uy-dugmeler">
+            <button class="btn ana" data-dinle="${i}">🔊 Dinle</button>
+            ${kayitOlur ? `<button class="btn turuncu" data-kaydet="${i}">🎙️ Kaydet</button>
+            <button class="btn acik" data-kendin="${i}" disabled>▶ Kendini dinle</button>` : ''}
+          </div>
+        </div>`).join('')}</div>
+      <div class="dg-not kucuk">${kayitOlur ? '🔒 Kaydın yalnızca bu ekranda tutulur, hiçbir yere gönderilmez ve puanlanmaz. Puanlı telaffuz değerlendirmesi Pratik sekmesindedir.' : 'ℹ️ Bu cihaz ses kaydını desteklemiyor; dinleyip yüksek sesle tekrar etmen yeterli.'}</div>`;
+    e.govde.querySelectorAll('[data-dinle]').forEach((b) => { b.onclick = () => { const o = ogeler[+b.dataset.dinle]; konus(o.metin, 0.85); }; });
+    e.govde.querySelectorAll('[data-kendin]').forEach((b) => { b.onclick = () => { const u = kayitSes[b.dataset.kendin]; if (u) { Ses.kes(); new Audio(u).play().catch(() => {}); } }; });
+    e.govde.querySelectorAll('[data-kaydet]').forEach((b) => {
+      b.onclick = async () => {
+        const i = b.dataset.kaydet;
+        if (kayitci && kayitci.state === 'recording') { kayitDurdur(); return; }
+        Ses.kes();
+        let akis;
+        try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (x) { bilgi('Mikrofon izni verilmedi.'); return; }
+        kayitParca = [];
+        kayitci = new MediaRecorder(akis);
+        kayitci.ondataavailable = (ev) => { if (ev.data.size) kayitParca.push(ev.data); };
+        kayitci.onstop = () => {
+          akis.getTracks().forEach((t) => t.stop());
+          if (kayitSes[i]) URL.revokeObjectURL(kayitSes[i]);
+          kayitSes[i] = URL.createObjectURL(new Blob(kayitParca, { type: kayitci.mimeType || 'audio/webm' }));
+          b.textContent = '🎙️ Yeniden kaydet'; b.classList.remove('kayitta');
+          const k = e.govde.querySelector(`[data-kendin="${i}"]`); if (k) { k.disabled = false; k.onclick(); }
+        };
+        kayitci.start();
+        b.textContent = '⏹ Durdur'; b.classList.add('kayitta');
+        setTimeout(kayitDurdur, 6000); // en fazla 6 saniye
+      };
+    });
+  }
+
+  // ---------- Öğrenme aşaması göstergesi: Öğren → Dinle → Anla → Uygula → Test et ----------
+  const ASAMALAR = ['Öğren', 'Dinle', 'Anla', 'Uygula', 'Test et'];
+  function asamaGostergesi(tur) {
+    const simdi = tur === 'giris' ? [0] : tur === 'uygula' ? [3] : tur === 'sinav' || tur === 'sonuc' ? [4] : [1, 2];
+    return `<div class="asama" role="list" aria-label="Öğrenme aşaması">${ASAMALAR.map((x, i) => `<span class="${simdi.includes(i) ? 'simdi' : i < Math.min(...simdi) ? 'gecti' : ''}">${x}</span>`).join('')}</div>`;
+  }
+
   // ---------- Seviye 2-3 sınav soruları ----------
   // Doğru cevap + farklı yanlışlardan 4 şık
   function siklar(dogru, adaylar, bicim = (x) => x) {
@@ -735,7 +887,7 @@
     const tum = seviyeDersleri(d.seviye).filter((x) => !x.tekrar).flatMap((x) => x.adimlar);
     const dersin = d.tekrar ? tum : d.adimlar;
     const havuz = d.tekrar ? tum : [...dersin, ...karistir(tum.filter((x) => !dersin.includes(x))).slice(0, 4)];
-    const uretici = (a) => (a.tur === 'cift' ? SORU_CIFT : a.tur === 'heceleme' ? SORU_HECE : a.tur === 'zor' ? SORU_ZOR : a.tur === 'coz' ? SORU_COZ
+    const uretici = (a) => (a.tur === 'aile' ? SORU_AILE : a.tur === 'cift' ? SORU_CIFT : a.tur === 'heceleme' ? SORU_HECE : a.tur === 'zor' ? SORU_ZOR : a.tur === 'coz' ? SORU_COZ
       : a.tur === 'aksan' ? SORU_AKSAN : a.tur === 'cumle' ? SORU_CUMLE : a.tur === 'birlestir' ? SORU3
       : a.ses === 'SESSIZ' ? { ...SORU_SESSIZ, dinle: SORU2.dinle } : SORU2);
     const ayniTur = (a) => havuz.filter((x) => x.tur === a.tur);
@@ -800,8 +952,14 @@
       const secim = [...new Set([...hatali, ...karistir(HARFLER)])].slice(0, 12);
       liste = secim.map((L, i) => SORU[turler[i % 4]](L, HARFLER));
     } else {
-      // Her harften iki farklı soru türü
-      d.harfler.forEach((L) => karistir(turler).slice(0, 2).forEach((t) => liste.push(SORU[t](L, karistir(havuz).concat(d.harfler)))));
+      // Tek harfli derste o harften dört soru türünün hepsi + önceki iki harften birer tekrar sorusu;
+      // çok harfli derste her harften iki farklı soru türü
+      const tek = d.harfler.length === 1;
+      d.harfler.forEach((L) => (tek ? turler : karistir(turler).slice(0, 2)).forEach((t) => liste.push(SORU[t](L, karistir(havuz).concat(d.harfler)))));
+      if (tek) {
+        const i = HARFLER.indexOf(d.harfler[0]);
+        HARFLER.slice(Math.max(0, i - 2), i).forEach((L) => liste.push(SORU[karistir(turler)[0]](L, karistir(HARFLER).slice(0, 6).concat(L))));
+      }
     }
     return karistir(liste);
   }
@@ -874,8 +1032,8 @@
       ${hatalar.length ? '<div class="dg-not">Tekrar etmen gerekenler: <b>' + hatalar.map(kacis).join(', ') + '</b>.' + (ders.seviye === 1 ? ' Bunlar alfabe tekrar dersinde öne alınacak.' : '') + '</div>' : ''}
       <div class="sn-dugmeler">
         ${gecti && sonraki && sonraki.id !== ders.id ? `<button class="btn ana tam" id="snSonraki">▶ Sıradaki ders: ${kacis(sonraki.ad)}</button>` : ''}
-        ${gecti && sonraki && sonraki.seviye !== ders.seviye ? `<div class="dg-not">🎓 Seviye ${ders.seviye} tamamlandı! Sıradaki: Seviye ${sonraki.seviye} · ${kacis(sonraki.seviyeAd)}.</div>` : ''}
-        ${gecti && !sonraki ? '<div class="dg-not">🏆 Tebrikler! 12 seviyenin hepsini bitirdin. Artık yeni kelimeleri kendi başına okuyabilirsin. Kelimeler ve günlük tekrarla devam et.</div>' : ''}
+        ${gecti && sonraki && sonraki.bolum !== ders.bolum ? `<div class="dg-not">🎓 ${kacis(ders.bolumAd)} bölümü tamamlandı! Sıradaki: Bölüm ${sonraki.bolum} · ${kacis(sonraki.bolumAd)}.</div>` : ''}
+        ${gecti && !sonraki ? '<div class="dg-not">🏆 Tebrikler! 5 bölümün hepsini bitirdin. Artık yeni kelimeleri kendi başına okuyabilirsin. Kelimeler ve günlük tekrarla devam et.</div>' : ''}
         ${!gecti ? '<button class="btn turuncu tam" id="snHarfler">📖 Dersi tekrar gözden geçir</button><button class="btn ana tam" id="snYeniden">🔁 Sınavı tekrar çöz</button>' : ''}
         <button class="btn acik tam" id="snDersler">Derslere dön</button>
       </div>`;

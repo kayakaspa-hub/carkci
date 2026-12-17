@@ -449,6 +449,57 @@ S12 = [
     tekrar_dersi('s12d4', 'Son sınav', 'Yeni kelimeleri çözmeyi tekrar et ve son sınavı çöz.'),
 ]
 
+# ---------------- SEVİYE 13: kelime aileleri (yazım ve ses kalıpları) ----------------
+def _fon(w):
+    return [re.sub(r'\d', '', f) for f in sozluk.telaffuz(w)[0]]
+def _ipa(w):
+    return '/' + ''.join(sozluk.analiz(w)['ipa']) + '/'
+def aile_adimi(kalip, fonler, ipa, kelimeler, istisnalar=(), not_=''):
+    out = {'tur': 'aile', 'kalip': kalip, 'ipa': ipa, 'not': not_, 'kelimeler': [], 'istisna': []}
+    for w, a in kelimeler:
+        if not w.endswith(kalip) or _fon(w)[-len(fonler):] != fonler:
+            sys.exit(f'{w}: {kalip} ailesi {fonler} ile bitmiyor ({_fon(w)})')
+        out['kelimeler'].append({'w': w, 'a': a, 'ipa': _ipa(w)})
+    for w, a, ac in istisnalar:
+        if not w.endswith(kalip) or _fon(w)[-len(fonler):] == fonler:
+            sys.exit(f'{w}: {kalip} için istisna değil')
+        out['istisna'].append({'w': w, 'a': a, 'ipa': _ipa(w), 'not': ac})
+    return out
+import re
+S13 = [
+    ses_dersi('s13d1', 'Kısa sesli kelime aileleri', 'Sonu aynı yazılan kelimeler çoğu zaman aynı okunur. Bir aileyi öğrenince o ailedeki yeni kelimeleri de okuyabilirsin: BACK\'i okuyan PACK\'i de okur.', [
+        aile_adimi('ACK', ['AE', 'K'], '/æk/', [('BACK', 'arka'), ('PACK', 'paketlemek'), ('BLACK', 'siyah'), ('SNACK', 'atıştırmalık')], not_='CK tek bir /k/ sesidir; A kısa /æ/ okunur.'),
+        aile_adimi('ING', ['IH', 'NG'], '/ɪŋ/', [('SING', 'şarkı söylemek'), ('RING', 'yüzük'), ('KING', 'kral'), ('THING', 'şey')], not_='NG genizden tek ses /ŋ/; sondaki G ayrıca söylenmez.'),
+        aile_adimi('OCK', ['AA', 'K'], '/ɑk/', [('ROCK', 'kaya'), ('SOCK', 'çorap'), ('CLOCK', 'saat')], not_='Amerikan İngilizcesinde O burada ağzı açık bir /ɑ/ ("a") gibi okunur.'),
+        aile_adimi('ELL', ['EH', 'L'], '/ɛl/', [('BELL', 'zil'), ('TELL', 'anlatmak'), ('SHELL', 'kabuk')], not_='Çift L tek bir /l/ sesidir.'),
+    ]),
+    ses_dersi('s13d2', 'Uzun sesli kelime aileleri', 'Bu ailelerde sesli harf uzun okunur, yani kendi adı gibi duyulur. Ama aynı yazımın farklı okunduğu birkaç kelime de vardır.', [
+        aile_adimi('AKE', ['EY', 'K'], '/eɪk/', [('CAKE', 'kek'), ('MAKE', 'yapmak'), ('LAKE', 'göl'), ('SNAKE', 'yılan')], not_='Sondaki E okunmaz ama A\'yı uzatır (Silent E).'),
+        aile_adimi('IGHT', ['AY', 'T'], '/aɪt/', [('NIGHT', 'gece'), ('LIGHT', 'ışık'), ('RIGHT', 'doğru, sağ'), ('BRIGHT', 'parlak')], not_='GH okunmaz; I uzun /aɪ/ okunur.'),
+        aile_adimi('EAT', ['IY', 'T'], '/it/', [('MEAT', 'et'), ('SEAT', 'koltuk'), ('HEAT', 'ısı'), ('WHEAT', 'buğday')],
+                   [('GREAT', 'harika', 'EA burada /eɪ/ okunur.'), ('SWEAT', 'ter', 'EA burada kısa /ɛ/ okunur.')], 'EA çoğu zaman uzun /i/ okunur.'),
+        aile_adimi('OOK', ['UH', 'K'], '/ʊk/', [('BOOK', 'kitap'), ('LOOK', 'bakmak'), ('COOK', 'pişirmek'), ('HOOK', 'kanca')],
+                   [('SPOOK', 'hayalet', 'OO burada uzun /u/ okunur.')], 'OOK ailesinde OO çoğu zaman kısa /ʊ/ okunur.'),
+    ]),
+    ses_dersi('s13d3', 'Aynı yazım, farklı ses', 'İngilizcede aynı yazım kalıbı her kelimede aynı sesi vermez. Önce çoğunluğun okunuşunu öğren, sonra kurala uymayanları ayrıca tanı.', [
+        aile_adimi('AVE', ['EY', 'V'], '/eɪv/', [('SAVE', 'kurtarmak'), ('CAVE', 'mağara'), ('WAVE', 'dalga')],
+                   [('HAVE', 'sahip olmak', 'Çok sık kullanılan bu kelimede A kısa /æ/ okunur.')], 'Silent E kuralıyla A uzun /eɪ/ okunur.'),
+        aile_adimi('OST', ['OW', 'S', 'T'], '/oʊst/', [('MOST', 'en çok'), ('POST', 'posta')],
+                   [('LOST', 'kayıp', 'O burada /ɔ/ okunur.'), ('COST', 'maliyet', 'O burada /ɑ/ okunur.')], 'OST\'un iki okunuşu da yaygındır; kelimeyi tanımak gerekir.'),
+        aile_adimi('INT', ['IH', 'N', 'T'], '/ɪnt/', [('MINT', 'nane'), ('HINT', 'ipucu')],
+                   [('PINT', 'pint (ölçü birimi)', 'I burada uzun /aɪ/ okunur.')], 'INT ailesinde I kısa /ɪ/ okunur.'),
+        aile_adimi('OVE', ['AH', 'V'], '/ʌv/', [('LOVE', 'sevgi'), ('GLOVE', 'eldiven')],
+                   [('MOVE', 'hareket etmek', 'O burada /u/ okunur.'), ('STOVE', 'ocak', 'O burada /oʊ/ okunur (Silent E kuralı).')], 'OVE üç farklı okunabilir.'),
+    ]),
+    tekrar_dersi('s13d4', 'Kelime aileleri tekrarı ve sınav', 'Kelime ailelerini ve kurala uymayan kelimeleri tekrar et.'),
+]
+
+# ---------------- SEVİYE 14: kelime analizi ----------------
+S14 = [
+    ses_dersi('s14d1', 'Bir kelimeyi analiz etmek', 'Yeni bir kelimeyle karşılaşınca: anlamına bak, tamamını dinle, harf gruplarının seslerini bul, hecelere ayır, vurgulu heceyi bul, heceleri ayrı ayrı dinle, sonra birleştirip kelimeyi yeniden oku. Her kelimede "Kelime analizini aç" ile bu adımları tek tek uygula.',
+              [hece_adimi(w) for w in ['LANGUAGE', 'BEAUTIFUL', 'KNOWLEDGE', 'ELEPHANT']]),
+]
+
 seviyeler = [
     {'no': 2, 'ad': 'Harflerin sesleri', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': a} for i, ad, g, a in S2]
         + [{'id': 's2d7', 'ad': 'Seviye 2 tekrarı ve sınav', 'giris': 'Bütün harf seslerini bir kez daha gözden geçir, sonra Seviye 2 sınavını çöz.', 'tekrar': True, 'adimlar': []}]},
@@ -463,6 +514,8 @@ seviyeler = [
     {'no': 10, 'ad': 'Amerikan ve İngiliz telaffuzu', 'dersler': S10},
     {'no': 11, 'ad': 'Cümle okuma', 'dersler': S11},
     {'no': 12, 'ad': 'Bağımsız okuma', 'dersler': S12},
+    {'no': 13, 'ad': 'Kelime aileleri', 'dersler': S13},
+    {'no': 14, 'ad': 'Kelime analizi', 'dersler': S14},
 ]
 
 # Ses dosyası gereken sesler

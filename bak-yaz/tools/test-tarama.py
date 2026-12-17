@@ -13,7 +13,7 @@ async def main():
         pg = await b.new_page(viewport={'width':W,'height':640}, device_scale_factor=1)
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.add_init_script("""Object.defineProperty(window,"speechSynthesis",{value:{getVoices:()=>[],cancel(){},speak(u){setTimeout(()=>u.onend&&u.onend(),5)}}});""")
-        await pg.goto(ADRES); await pg.wait_for_timeout(300)
+        await pg.add_init_script("if(!localStorage.getItem('ingtel-v1'))localStorage.setItem('ingtel-v1',JSON.stringify({v:2,ayar:{aksan:'us',aksanSecildi:true,efekt:true}}))"); await pg.goto(ADRES); await pg.wait_for_timeout(300)
         sorun = []
         for s in ['ana','kelimeler','pratik','ilerleme']:
             await pg.click(f'#altMenu button[data-s={s}]'); await pg.wait_for_timeout(150)
