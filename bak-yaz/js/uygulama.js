@@ -37,8 +37,10 @@
   function ikiliKutu(x, bi, ki) {
     const d = x.s < 0 ? kacis(x.d) : [...x.d].map((c, j) => (j === x.s ? `<s>${c}</s>` : c)).join('');
     const w = kacis(x.w.slice(0, x.k)) + '<em>' + kacis(x.w.slice(x.k, x.k + x.d.length)) + '</em>' + kacis(x.w.slice(x.k + x.d.length));
+    // örnek kelimenin Türkçe okunuşu; ikilinin okunuşu içinde turuncu
+    const wtr = x.wtr ? '<u>' + kacis(x.wtr.slice(0, x.wk)) + '<em>' + kacis(x.wtr.slice(x.wk, x.wk + x.wn)) + '</em>' + kacis(x.wtr.slice(x.wk + x.wn)) + '</u>' : '';
     return `<button class="harf ikili" data-ikili="${bi}-${ki}" aria-label="${kacis(x.d)}, okunuşu ${kacis(x.tr)}, örnek ${kacis(x.w)}">
-      <b>${d}</b><span>${kacis(x.tr)}</span><i>${w}</i></button>`;
+      <b>${d}</b><span>${kacis(x.tr)}</span><i>${w}</i>${wtr}</button>`;
   }
 
   const CIZ = {
@@ -63,7 +65,8 @@
       ${window.IKILILER.map(([ad, l], bi) => `
         <h2 class="bolum">${kacis(ad)}</h2>
         <div class="harf-tablo">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
-      <p class="not">Turuncu yazı Türkçe yaklaşık okunuştur; asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.
+      <p class="not">Kutuda yukarıdan aşağıya: harf ikilisi, Türkçe yaklaşık okunuşu, örnek kelime ve örnek kelimenin Türkçe okunuşu.
+        Turuncu kısımlar aynı sestir. Asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir. "th" Türkçede olmayan peltek TH sesidir.
         Üstü çizili harf okunmaz. TH, EA, OO ve OW'un iki farklı sesi olduğu için iki ayrı kutuda.</p>`,
     alfabe: () => `
       <div class="ust">

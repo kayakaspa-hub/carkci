@@ -9,9 +9,42 @@ L = [
  ('Ünsüz ikilileri', [('SH','ş','SHIP','ʃ'),('CH','ç','CHIP','tʃ'),('TH','peltek s','THINK','θ'),('TH','peltek z','THIS','ð'),('PH','f','PHONE','f'),('WH','u (w)','WHAT','w'),('CK','k','BACK','k'),('NG','ng','SING','ŋ'),('GH','f','COUGH','f')]),
  ('Biri okunmayan ikililer', [('KN','n','KNIFE','n'),('WR','r','WRITE','r'),('MB','m','LAMB','m'),('GN','n','SIGN','n')]),
  ('Çift harfler', [('LL','l','BALL','l'),('SS','s','KISS','s'),('FF','f','OFF','f'),('ZZ','z','BUZZ','z'),('TT','t','BUTTER','t'),('PP','p','HAPPY','p')]),
- ('Sesli ikilileri', [('AI','ey','RAIN','eɪ'),('AY','ey','DAY','eɪ'),('EE','i','SEE','i'),('EA','i','EAT','i'),('EA','e','BREAD','ɛ'),('OA','ou','BOAT','oʊ'),('OO','u','MOON','u'),('OO','kısa u','BOOK','ʊ'),('OW','au','COW','aʊ'),('OW','ou','SNOW','oʊ'),('OU','au','HOUSE','aʊ'),('OI','oy','COIN','ɔɪ'),('OY','oy','BOY','ɔɪ'),('AW','ao','SAW','ɔ'),('AU','ao','PAUSE','ɔ'),('EW','u','NEW','u'),('IE','ay','PIE','aɪ'),('UE','u','BLUE','u')]),
+ ('Sesli ikilileri', [('AI','ey','RAIN','eɪ'),('AY','ey','DAY','eɪ'),('EE','i','SEE','i'),('EA','i','EAT','i'),('EA','e','BREAD','ɛ'),('OA','ou','BOAT','oʊ'),('OO','u','MOON','u'),('OO','kısa u','BOOK','ʊ'),('OW','au','COW','aʊ'),('OW','ou','SNOW','oʊ'),('OU','au','HOUSE','aʊ'),('OI','oy','COIN','ɔɪ'),('OY','oy','BOY','ɔɪ'),('AW','o','SAW','ɔ'),('AU','o','PAUSE','ɔ'),('EW','u','NEW','u'),('IE','ay','PIE','aɪ'),('UE','u','BLUE','u')]),
  ("R'li sesler", [('ER','ır','HER','ɝ'),('IR','ır','BIRD','ɝ'),('UR','ır','TURN','ɝ')]),
 ]
+# Kelimenin Türkçe yaklaşık okunuşu: ikililerin okunuşuyla AYNI harflerle yazılır (bir ses her yerde aynı yazılır).
+# /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
+TR = dict(sozluk.TR, OW='ou', TH='th', DH='th')
+
+
+def kelime_tr(fon, ikili_fon):
+    """fon: CMU fonemleri; ikili_fon: ikiliye ait fonem sıra numaraları.
+    Döner: (okunuş, ikilinin okunuştaki başlangıcı, uzunluğu). Heceler '-' ile ayrılır."""
+    yazi, bas, son, i = '', None, None, 0
+    for hi, hece in enumerate(sozluk.hecele(fon)):
+        if hi:
+            yazi += '-'
+        for j, (f, v) in enumerate(hece):
+            if f == 'AH':
+                t = 'a' if v == 1 else 'ı'
+            elif f == 'ER':
+                t = 'ır'
+            elif f == 'Y' and j + 1 < len(hece) and hece[j + 1][0] == 'UW':
+                t = 'y'
+            else:
+                t = TR[f]
+            if i in ikili_fon:
+                if bas is None:
+                    bas = len(yazi)
+                son = len(yazi) + len(t)
+            yazi += t
+            i += 1
+    return yazi, (bas if bas is not None else -1), ((son - bas) if bas is not None else 0)
+
+
+# İkilinin okunuşu kelimenin okunuşunda bu şekilde geçmeli
+HEDEF = {'u (w)': 'u', 'kısa u': 'u', 'peltek s': 'th', 'peltek z': 'th'}
+
 out = []
 hata = 0
 for ad, l in L:
@@ -20,16 +53,22 @@ for ad, l in L:
         fon = sozluk.telaffuz(w)[0]
         h = harf.hizala(w, fon)
         i = w.find(d)
-        konum = 0; ses = []; bozuk = False
+        konum = 0; ses = []; bozuk = False; fi = 0; ikili_fon = set()
         for g, fl in h:
             a, b = konum, konum + len(g)
-            if a >= i and b <= i + 2: ses += fl
+            if a >= i and b <= i + 2:
+                ses += fl
+                ikili_fon.update(range(fi, fi + len(fl)))
             elif a < i + 2 and b > i: bozuk = True
+            fi += len(fl)
             konum = b
         ipa = ''.join(harf.ses_ipa(f) for f in ses)
-        ok = (not bozuk) and ipa == beklenen
+        wtr, wk, wn = kelime_tr(fon, ikili_fon)
+        hedef = HEDEF.get(tr, tr)
+        uyum = wtr[wk:wk + wn] == hedef
+        ok = (not bozuk) and ipa == beklenen and uyum
         if not ok: hata += 1
-        print(('OK ' if ok else 'HATA'), d, w, fon, '->', ipa, 'beklenen', beklenen, 'bozuk' if bozuk else '')
+        print(('OK ' if ok else 'HATA'), d, tr, '|', w, wtr, '[' + wtr[wk:wk + wn] + ']', 'bozuk' if bozuk else '', '' if uyum else 'TÜRKÇE UYUŞMUYOR')
         tam = '/' + ''.join(sozluk.analiz(w)['ipa']) + '/'
         # okunmayan harf: ikilinin içinde hiç ses vermeyen harf (KN'de K, MB'de B)
         konum = 0; sessiz = -1
@@ -40,7 +79,7 @@ for ad, l in L:
             sessiz = 0  # hizalama GN'yi tek birim (/n/) sayar; okunmayan harf G
         if ad.startswith('Biri okunmayan') and sessiz < 0:
             sys.exit(d + ': okunmayan harf bulunamadı')
-        k.append({'d': d, 'tr': tr, 'w': w, 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz})
+        k.append({'d': d, 'tr': tr, 'w': w, 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz, 'wtr': wtr, 'wk': wk, 'wn': wn})
     out.append([ad, k])
 print('hata', hata)
 if hata:
@@ -49,6 +88,7 @@ yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'js',
 with open(yol, 'w', encoding='utf-8') as f:
     f.write('// tools/ikili-uret.py tarafından üretildi (bak-yaz/malzeme/tools). Elle değiştirme.\n')
     f.write('// [bölüm adı, [{ d: ikili, tr: Türkçe yaklaşık okunuş, w: örnek kelime, k: ikilinin kelimedeki yeri,\n')
-    f.write('//   ses: ikilinin sesi (IPA), ipa: kelimenin Amerikan IPA\'sı (CMU), s: okunmayan harfin ikilideki yeri ya da -1 }]]\n')
+    f.write('//   ses: ikilinin sesi (IPA), ipa: kelimenin Amerikan IPA\'sı (CMU), s: okunmayan harfin ikilideki yeri ya da -1,\n')
+    f.write('//   wtr: kelimenin Türkçe yaklaşık okunuşu, wk/wn: ikilinin okunuşunun wtr içindeki yeri ve uzunluğu }]]\n')
     f.write('window.IKILILER = ' + json.dumps(out, ensure_ascii=False) + ';\n')
 print('yazıldı:', sum(len(x[1]) for x in out), 'ikili')
