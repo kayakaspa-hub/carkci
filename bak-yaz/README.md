@@ -8,6 +8,7 @@ Uygulama baştan, adım adım yeniden kuruluyor. Şimdilik yalnızca:
 
 - **Alt menü:** Ana Sayfa · Kelimeler · Pratik · İlerleme
 - **Ana Sayfa:** en üstte **ALFABE** kartı (harf küpleri görseli). Karta dokununca **Alfabe** sayfası açılır: 26 harf, bulmaca tablosu gibi eşit kare kutularda (4 sütun); her kutuda büyük harf ve altında Türkçe okunuşu. Harfe dokununca harfin İngilizce adı Amerikan sesiyle okunur.
+- **2 HARFLİ HECELERİN OKUNUŞU** kartı (Alfabe kartıyla aynı boyda): yan yana gelip **tek ses** veren 40 harf ikilisi, 5 başlıkta — ünsüz ikilileri (SH, CH, TH ×2, PH, WH, CK, NG, GH), biri okunmayan ikililer (KN, WR, MB, GN; okunmayan harf üstü çizili), çift harfler (LL, SS, FF, ZZ, TT, PP), sesli ikilileri (AI, AY, EE, EA ×2, OA, OO ×2, OW ×2, OU, OI, OY, AW, AU, EW, IE, UE), R'li sesler (ER, IR, UR). Her kutuda ikili, Türkçe yaklaşık okunuş ve örnek kelime (ikilisi turuncu); dokununca örnek kelime Amerikan sesiyle okunur. QU iki ses (/kw/) verdiği için yok. Veri `js/ikililer.js`, `malzeme/tools/ikili-uret.py` ile CMU sözlüğü ve harf-ses hizalamasıyla doğrulanarak üretilir.
 - Kelimeler, Pratik, İlerleme: **"Yapım aşamasında"**
 - **Yalnızca Amerikan İngilizcesi** öğretilir. Telefonda Amerikan (en-US) sesi yoksa başka aksanla okunmaz; kullanıcıya nedeni yazılır.
 - Uygulama adı, logosu (`icons/`) ve telefona ekleme (`manifest.webmanifest`)
@@ -18,6 +19,7 @@ Uygulama baştan, adım adım yeniden kuruluyor. Şimdilik yalnızca:
 | `css/tema.css` | Renkler, yazı tipi, alt menü, "Yapım aşamasında" görünümü |
 | `js/uygulama.js` | Sayfa geçişi (#ana, #alfabe, #kelimeler, #pratik, #ilerleme); telefonun geri tuşu önceki sayfaya döner |
 | `js/alfabe.js` | 26 harf ve Türkçe okunuşları |
+| `js/ikililer.js` | 2 harfli hecelerin (tek ses veren ikililer) verisi — üretilir, elle değiştirilmez |
 | `js/ses.js` | Seslendirme (yalnızca en-US) ve kısa bilgi mesajı |
 
 Önceki sürümün dersleri, ekranları, Bak & Yaz oyunu ve bütün kodu silindi; hepsi git geçmişinde duruyor

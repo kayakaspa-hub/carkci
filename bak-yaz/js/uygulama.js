@@ -2,8 +2,9 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe' };
-  const MENU_SAYFASI = { alfabe: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', ikili: '2 Harfli Hecelerin Okunuşu' };
+  const MENU_SAYFASI = { alfabe: 'ana', ikili: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
@@ -24,6 +25,22 @@
     <g transform="rotate(-8 41 19)"><rect x="24" y="2" width="34" height="34" rx="7" fill="#eaf7e4" stroke="#7cc46a" stroke-width="2"/><text x="41" y="27" text-anchor="middle" font-size="22" font-weight="900" fill="#3d8a2c">C</text></g>
   </svg>`;
 
+  // İkinci kartın görseli: iki harf küpü ve tek ses dalgası
+  const IKILI_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <rect x="2" y="18" width="30" height="34" rx="7" fill="#ffe9d6" stroke="#f27a1a" stroke-width="2"/><text x="17" y="43" text-anchor="middle" font-size="20" font-weight="900" fill="#c75f0c">S</text>
+    <rect x="34" y="18" width="30" height="34" rx="7" fill="#ffe9d6" stroke="#f27a1a" stroke-width="2"/><text x="49" y="43" text-anchor="middle" font-size="20" font-weight="900" fill="#c75f0c">H</text>
+    <path d="M69 27 q6 8 0 16 M76 21 q10 14 0 28" stroke="#8f7cc9" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M8 60 q25 10 50 0" stroke="#8f7cc9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+
+  // İkili kutusu: büyük ikili (okunmayan harf soluk ve üstü çizili), Türkçe okunuş, örnek kelime (ikili turuncu)
+  function ikiliKutu(x, bi, ki) {
+    const d = x.s < 0 ? kacis(x.d) : [...x.d].map((c, j) => (j === x.s ? `<s>${c}</s>` : c)).join('');
+    const w = kacis(x.w.slice(0, x.k)) + '<em>' + kacis(x.w.slice(x.k, x.k + x.d.length)) + '</em>' + kacis(x.w.slice(x.k + x.d.length));
+    return `<button class="harf ikili" data-ikili="${bi}-${ki}" aria-label="${kacis(x.d)}, okunuşu ${kacis(x.tr)}, örnek ${kacis(x.w)}">
+      <b>${d}</b><span>${kacis(x.tr)}</span><i>${w}</i></button>`;
+  }
+
   const CIZ = {
     ana: () => `
       <h1 class="baslik">İngilizce Telaffuz</h1>
@@ -31,7 +48,23 @@
         ${KUPLER}
         <span class="kart-yazi"><b>ALFABE</b><small>26 harf · dokun ve dinle</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
+      </button>
+      <button class="kart" data-git="ikili">
+        ${IKILI_GORSEL}
+        <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small></span>
+        <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
+    ikili: () => `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik orta">2 Harfli Hecelerin Okunuşu</h1>
+      </div>
+      <p class="aciklama">İngilizcede bazı harfler yan yana gelince <b>tek bir ses</b> verir. Kutuya dokun: örnek kelime okunur.</p>
+      ${window.IKILILER.map(([ad, l], bi) => `
+        <h2 class="bolum">${kacis(ad)}</h2>
+        <div class="harf-tablo">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
+      <p class="not">Turuncu yazı Türkçe yaklaşık okunuştur; asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.
+        Üstü çizili harf okunmaz. TH, EA, OO ve OW'un iki farklı sesi olduğu için iki ayrı kutuda.</p>`,
     alfabe: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>
@@ -60,6 +93,15 @@
       h.classList.add('calan');
       setTimeout(() => h.classList.remove('calan'), 700);
       window.Ses.harfSoyle(h.dataset.harf);
+      return;
+    }
+    const ik = e.target.closest('[data-ikili]');
+    if (ik) {
+      const [bi, ki] = ik.dataset.ikili.split('-').map(Number);
+      ekran.querySelectorAll('.harf.calan').forEach((x) => x.classList.remove('calan'));
+      ik.classList.add('calan');
+      setTimeout(() => ik.classList.remove('calan'), 900);
+      window.Ses.soyle(window.IKILILER[bi][1][ki].w.toLowerCase(), 0.8);
       return;
     }
     const g = e.target.closest('[data-git]');
