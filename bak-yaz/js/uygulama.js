@@ -34,9 +34,9 @@
   </svg>`;
 
   // İkili kutusu: büyük ikili (okunmayan harf soluk ve üstü çizili), Türkçe okunuş, örnek kelime (ikili turuncu)
-  // Birden çok sesi olan ikililer yeni satırda başlar; 2., 3., 4. sesler farklı renkte (ses1, ses2, ses3)
-  function ikiliKutu(x, bi, ki, onceki) {
-    const satirBasi = (x.c > 1 && x.n === 0) || (x.c === 1 && onceki && onceki.c > 1);
+  // Aynı ikilinin 2., 3., 4. sesi farklı renkte (ses1, ses2, ses3); 3-4 sesli ikililerde her ikili yeni satırda başlar
+  function ikiliKutu(x, bi, ki) {
+    const satirBasi = x.c >= 3 && x.n === 0;
     const sinif = 'harf ikili' + (x.n ? ' ses' + x.n : '') + (satirBasi ? ' satir-basi' : '');
     const d = x.s < 0 ? kacis(x.d) : [...x.d].map((c, j) => (j === x.s ? `<s>${c}</s>` : c)).join('');
     const w = kacis(x.w.slice(0, x.k)) + '<em>' + kacis(x.w.slice(x.k, x.k + x.d.length)) + '</em>' + kacis(x.w.slice(x.k + x.d.length));
@@ -45,6 +45,12 @@
     return `<button class="${sinif}" data-ikili="${bi}-${ki}" aria-label="${kacis(x.d)}, okunuşu ${kacis(x.tr)}, örnek ${kacis(x.w)}">
       <b>${d}</b><span>${kacis(x.tr)}</span><i>${w}</i>${wtr}</button>`;
   }
+
+  const IKILI_ALT = [
+    'Alfabetik sırayla.',
+    'Her satırda 2 ikili: <span class="r0">1. ses</span> <span class="r1">2. ses</span>',
+    'Her satır bir ikili: <span class="r0">1. ses</span> <span class="r1">2. ses</span> <span class="r2">3. ses</span> <span class="r3">4. ses</span> (yalnız OU)',
+  ];
 
   const CIZ = {
     ana: () => `
@@ -65,11 +71,11 @@
         <h1 class="baslik orta">2 Harfli Hecelerin Okunuşu</h1>
       </div>
       <p class="aciklama">İngilizcede bazı harfler yan yana gelince <b>tek bir ses</b> verir. Kutuya dokun: örnek kelime okunur.</p>
-      <div class="renk-aciklama">Birden çok sesi olan ikililer satır başında, sesleri yan yana:
-        <span class="r0">1. ses</span><span class="r1">2. ses</span><span class="r2">3. ses</span><span class="r3">4. ses</span></div>
+
       ${window.IKILILER.map(([ad, l], bi) => `
         <h2 class="bolum">${kacis(ad)}</h2>
-        <div class="harf-tablo">${l.map((x, ki) => ikiliKutu(x, bi, ki, l[ki - 1])).join('')}</div>`).join('')}
+        <p class="bolum-alt">${IKILI_ALT[bi] || ''}</p>
+        <div class="harf-tablo${bi === 2 ? ' uclu' : ''}">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
       <p class="not">Kutuda yukarıdan aşağıya: harf ikilisi, Türkçe yaklaşık okunuşu, örnek kelime ve örnek kelimenin Türkçe okunuşu.
         Turuncu kısımlar aynı sestir. Asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.<br>
         <b>ė</b> = "i" ile "e" arası kısa ses (SHIP: şėp) · <b>th</b> = Türkçede olmayan peltek TH sesi.<br>

@@ -105,6 +105,13 @@ tum = [x['d'] for b in out for x in b[1]]
 ayri = [d for d in set(tum) if len({i for i, b in enumerate(out) for x in b[1] if x['d'] == d}) > 1]
 if ayri:
     sys.exit('Aynı ikili birden çok bölümde: ' + ', '.join(ayri))
+# Sayfa düzeni: kategoriler (yukarıdaki doğrulama içindir) kaldırılır; ikililer ses sayısına göre üç başlıkta toplanır.
+tum = [x for b in out for x in b[1]]
+out = [
+    ['Tek sesi olanlar', sorted([x for x in tum if x['c'] == 1], key=lambda x: x['d'])],
+    ['İki sesi olanlar', [x for x in tum if x['c'] == 2]],
+    ['Üç ve dört sesi olanlar', [x for x in tum if x['c'] >= 3]],
+]
 print('hata', hata)
 if hata:
     sys.exit('Doğrulanamayan ikili var; dosya yazılmadı.')
