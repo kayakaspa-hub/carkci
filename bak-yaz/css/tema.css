@@ -32,3 +32,31 @@ button { font: inherit; }
 .yapim .simge { font-size: 64px; line-height: 1; }
 .yapim b { font-size: 26px; font-weight: 900; color: var(--turuncu); }
 .yapim p { margin: 0; font-size: 18px; font-weight: 700; color: var(--soluk); }
+
+/* Ana sayfa kartı */
+.kart { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; text-align: left; cursor: pointer; color: var(--yazi);
+  background: var(--kart); border: 2px solid #cfc2ee; border-radius: 22px; padding: 16px; box-shadow: var(--golge); }
+.kart:active { transform: scale(.98); }
+.kart-gorsel { width: 92px; height: 75px; flex: 0 0 auto; }
+.kart-yazi { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.kart-yazi b { font-size: 28px; font-weight: 900; color: var(--mor-koyu); letter-spacing: 1px; }
+.kart-yazi small { font-size: 16px; font-weight: 700; color: var(--soluk); }
+.kart-ok { font-size: 38px; font-weight: 900; color: var(--mor); line-height: 1; }
+
+/* Alfabe sayfası: bulmaca tablosu gibi eşit kare kutular */
+.ust { display: flex; align-items: center; gap: 12px; }
+.geri { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; border: 2px solid var(--kenar); background: var(--kart);
+  color: var(--mor-koyu); font-size: 22px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.harf-tablo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.harf { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  background: var(--kart); border: 2px solid var(--kenar); border-radius: 14px; color: var(--mor-koyu); padding: 0; min-width: 0; transition: transform .12s; }
+.harf b { font-size: clamp(30px, 10vw, 44px); font-weight: 900; line-height: 1; }
+.harf span { font-size: clamp(13px, 4vw, 17px); font-weight: 800; color: var(--turuncu); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+.harf.calan { background: var(--turuncu-acik); border-color: #f5b37c; transform: scale(1.06); }
+.not { margin: 16px 0 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--soluk); line-height: 1.45; }
+
+/* Kısa bilgi mesajı */
+#bilgi { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 30; background: #3f3b5c; color: #fff;
+  border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.4; opacity: 0; transform: translateY(10px);
+  transition: opacity .2s, transform .2s; pointer-events: none; }
+#bilgi.acik { opacity: 1; transform: none; }

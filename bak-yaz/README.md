@@ -7,14 +7,18 @@ Sıfırdan İngilizce okuma ve telaffuz uygulaması. Adres: https://kayakaspa-hu
 Uygulama baştan, adım adım yeniden kuruluyor. Şimdilik yalnızca:
 
 - **Alt menü:** Ana Sayfa · Kelimeler · Pratik · İlerleme
-- Her sayfada **"Yapım aşamasında"** yazısı
+- **Ana Sayfa:** en üstte **ALFABE** kartı (harf küpleri görseli). Karta dokununca **Alfabe** sayfası açılır: 26 harf, bulmaca tablosu gibi eşit kare kutularda (4 sütun); her kutuda büyük harf ve altında Türkçe okunuşu. Harfe dokununca harfin İngilizce adı Amerikan sesiyle okunur.
+- Kelimeler, Pratik, İlerleme: **"Yapım aşamasında"**
+- **Yalnızca Amerikan İngilizcesi** öğretilir. Telefonda Amerikan (en-US) sesi yoksa başka aksanla okunmaz; kullanıcıya nedeni yazılır.
 - Uygulama adı, logosu (`icons/`) ve telefona ekleme (`manifest.webmanifest`)
 
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Uygulama kabuğu ve alt menü |
 | `css/tema.css` | Renkler, yazı tipi, alt menü, "Yapım aşamasında" görünümü |
-| `js/uygulama.js` | Sayfa geçişi (#ana, #kelimeler, #pratik, #ilerleme); telefonun geri tuşu önceki sayfaya döner |
+| `js/uygulama.js` | Sayfa geçişi (#ana, #alfabe, #kelimeler, #pratik, #ilerleme); telefonun geri tuşu önceki sayfaya döner |
+| `js/alfabe.js` | 26 harf ve Türkçe okunuşları |
+| `js/ses.js` | Seslendirme (yalnızca en-US) ve kısa bilgi mesajı |
 
 Önceki sürümün dersleri, ekranları, Bak & Yaz oyunu ve bütün kodu silindi; hepsi git geçmişinde duruyor
 (son tam sürüm: `2048baf` commit'i).
