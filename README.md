@@ -43,6 +43,6 @@ Yerleştirici, kelimeleri ortak harflerinden kesiştirip tek parça bir çapraz 
 - [ ] Maskot, ses ve görsel cila, ayarlar
 - [ ] Capacitor ile Android, Play Store
 
-Aynı repodaki diğer oyunlar: [İngilizce Telaffuz](bak-yaz/) (İngilizce okuma ve telaffuz eğitimi), [Su Ustası](su-ustasi/), [Takımyıldız](takimyildiz/).
+Aynı repodaki diğer oyunlar: [İngilizce Telaffuz](bak-yaz/) (yeniden yapılıyor), [Su Ustası](su-ustasi/), [Takımyıldız](takimyildiz/).
 
 Önceki denemeler (Çarkçı, Işık Ustası, Halka Çöz, Ebru Ustası) git geçmişinde duruyor.

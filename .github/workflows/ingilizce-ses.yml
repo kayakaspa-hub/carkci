@@ -7,11 +7,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'bak-yaz/tools/ses-listesi.json'
-      - 'bak-yaz/tools/ses-uret.py'
-      - 'bak-yaz/js/heceler.js'
-      - 'bak-yaz/js/mufredat.js'
-      - 'bak-yaz/js/alfabe.js'
+      - 'bak-yaz/malzeme/tools/ses-listesi.json'
+      - 'bak-yaz/malzeme/tools/ses-uret.py'
+      - 'bak-yaz/malzeme/js/heceler.js'
+      - 'bak-yaz/malzeme/js/mufredat.js'
+      - 'bak-yaz/malzeme/js/alfabe.js'
 
 permissions:
   contents: write
@@ -37,13 +37,12 @@ jobs:
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: |
-          python3 bak-yaz/tools/ses-uret.py
-          python3 bak-yaz/tools/surum.py
+          python3 bak-yaz/malzeme/tools/ses-uret.py
       - name: Depoya ekle
         if: steps.kontrol.outputs.var == 'evet'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add bak-yaz/ses bak-yaz/js/ses-dosyalari.js bak-yaz/index.html
+          git add bak-yaz/malzeme/ses bak-yaz/malzeme/js/ses-dosyalari.js
           git diff --cached --quiet || git commit -m "İngilizce Telaffuz: ses dosyaları üretildi"
           git push
