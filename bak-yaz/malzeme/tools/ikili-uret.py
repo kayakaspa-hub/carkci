@@ -13,8 +13,9 @@ L = [
  ("R'li sesler", [('ER','ır','HER','ɝ'),('IR','ır','BIRD','ɝ'),('UR','ır','TURN','ɝ')]),
 ]
 # Kelimenin Türkçe yaklaşık okunuşu: ikililerin okunuşuyla AYNI harflerle yazılır (bir ses her yerde aynı yazılır).
-# /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
-TR = dict(sozluk.TR, OW='ou', TH='th', DH='th')
+# /ɪ/ -> ė, /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
+# Kısa /ɪ/ (SHIP) Türkçede yok; kulağa "i" ile "e" arası gelir → ė (Türkçe i ve e ile karışmasın diye ayrı harf)
+TR = dict(sozluk.TR, OW='ou', TH='th', DH='th', IH='ė')
 
 
 def kelime_tr(fon, ikili_fon):
