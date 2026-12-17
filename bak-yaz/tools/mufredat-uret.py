@@ -243,7 +243,7 @@ S4 = [
         ses_adimi('OY', 'OY', [('BOY', 'oğlan'), ('TOY', 'oyuncak')], 'OY = "oy"'),
         ses_adimi('AW', 'AO', [('SAW', 'gördü'), ('DRAW', 'çizmek')], 'AW'),
     ]),
-    tekrar_dersi('s4d5', 'Seviye 4 tekrarı ve sınav', 'Sessiz E, açık-kapalı hece ve sesli birleşimlerini tekrar et, sonra seviye sınavını çöz.'),
+    tekrar_dersi('s4d5', 'Kısa-uzun sesliler tekrarı ve sınav', 'Sessiz E, açık-kapalı hece ve sesli birleşimlerini tekrar et, sonra sınavı çöz.'),
 ]
 S5 = [
     ses_dersi('s5d1', 'SH, CH, PH ve CK', 'Bu harf çiftleri iki harf olarak yazılır ama tek bir ses verir.', [
@@ -261,7 +261,7 @@ S5 = [
         ses_adimi('WH', 'W', [('WHAT', 'ne'), ('WHEN', 'ne zaman')], 'WH = /w/'),
         ses_adimi('QU', 'KW', [('QUEEN', 'kraliçe'), ('QUICK', 'hızlı')], 'QU = /kw/'),
     ]),
-    tekrar_dersi('s5d4', 'Seviye 5 tekrarı ve sınav', 'İki harfin oluşturduğu sesleri tekrar et; özellikle TH\'nin iki sesine dikkat et.'),
+    tekrar_dersi('s5d4', 'İki harf, tek ses tekrarı ve sınav', 'İki harfin oluşturduğu sesleri tekrar et; özellikle TH\'nin iki sesine dikkat et.'),
 ]
 S6 = [
     ses_dersi('s6d1', 'IGH, TCH ve DGE', 'Üç-dört harflik bu gruplarda bazı harfler hiç okunmaz: IGH\'de GH, TCH\'de T, DGE\'de D ve E.', [
@@ -277,7 +277,7 @@ S6 = [
         ses_adimi('OUGH', 'AO', [('THOUGHT', 'düşündü')], 'OUGH 4'),
         ses_adimi('OUGH', 'AW', [('PLOUGH', 'saban'), ('BOUGH', 'dal')], 'OUGH 5'),
     ]),
-    tekrar_dersi('s6d3', 'Seviye 6 tekrarı ve sınav', 'Karmaşık harf birleşimlerini tekrar et.'),
+    tekrar_dersi('s6d3', 'Birleşimler tekrarı ve sınav', 'Karmaşık harf birleşimlerini tekrar et.'),
 ]
 S8 = [
     ses_dersi('s8d1', 'Okunmayan harfler 1', 'Bazı harfler yazılır ama hiç söylenmez. KN\'de K, WR\'de W, MB\'de B, bazı kelimelerin başındaki H.', [
@@ -291,7 +291,7 @@ S8 = [
         ses_adimi('T', 'SESSIZ', [('LISTEN', 'dinlemek'), ('CASTLE', 'kale')], 'T okunmaz'),
         ses_adimi('L', 'SESSIZ', [('WALK', 'yürümek'), ('TALK', 'konuşmak')], 'L okunmaz'),
     ]),
-    tekrar_dersi('s8d3', 'Seviye 8 tekrarı ve sınav', 'Okunmayan harfleri tekrar et.'),
+    tekrar_dersi('s8d3', 'Okunmayan harfler tekrarı ve sınav', 'Okunmayan harfleri tekrar et.'),
 ]
 
 # Seviye 7 (heceleme): kelimeler js/heceler.js içindeki doğrulanmış hece verisinden seçilir
@@ -308,7 +308,7 @@ S7 = [
     ses_dersi('s7d3', 'Üç heceli kelimeler', 'Uzun kelimeleri hecelere ayırarak oku, sonra birleştir.', [hece_adimi(w) for w in ['LIBRARY', 'ELEPHANT', 'BEAUTIFUL', 'CALENDAR', 'HOSPITAL', 'ADVENTURE']]),
     ses_dersi('s7d4', 'Çok heceli kelimeleri parçalama', 'Dört ve daha çok heceli kelimelerde heceleri tek tek oku; vurgunun yerini bul.', [hece_adimi(w) for w in ['UNIVERSITY', 'TELEVISION', 'VOCABULARY', 'INTERNATIONAL', 'ENCYCLOPEDIA', 'CONVERSATION']]),
     ses_dersi('s7d5', 'Vurgu her zaman ilk hecede değil', 'İngilizcede vurgu kelimeye göre değişir; yanlış hecede vurgu yapmak kelimeyi anlaşılmaz yapabilir.', [hece_adimi(w) for w in _vurgu2]),
-    tekrar_dersi('s7d6', 'Seviye 7 tekrarı ve sınav', 'Hece sayma ve vurgu bulmayı tekrar et.'),
+    tekrar_dersi('s7d6', 'Heceleme tekrarı ve sınav', 'Hece sayma ve vurgu bulmayı tekrar et.'),
 ]
 
 # ---------------- SEVİYE 9: zor kelimeler ----------------
@@ -322,7 +322,7 @@ S9 = [
     ses_dersi('s9d1', 'Yazıldığı gibi okunmayan kelimeler', 'Çok sık kullanılan bazı kelimeler öğrendiğin kurallara uymaz. Bunları kelime olarak tanıyıp ezberlemek gerekir.', [zor_adimi(w) for w in ['SAID', 'ONE', 'WOMEN', 'PEOPLE', 'FRIEND', 'BUSINESS']]),
     ses_dersi('s9d2', 'Konuşmada kısalan kelimeler', 'Bazı kelimelerde yazılan bir hece konuşmada düşer: VEGETABLE dört heceli görünür ama üç hece söylenir.', [zor_adimi(w) for w in ['DIFFERENT', 'FAMILY', 'VEGETABLE', 'COMFORTABLE', 'CHOCOLATE', 'WEDNESDAY']]),
     ses_dersi('s9d3', 'Ezber gerektiren kelimeler', 'Bu kelimelerin yazılışı okunuşunu neredeyse hiç göstermez. Önce dinle, sonra yazılışla eşleştir.', [zor_adimi(w) for w in ['COLONEL', 'ENOUGH', 'THROUGH', 'ISLAND', 'BREAKFAST', 'KNOWLEDGE']]),
-    tekrar_dersi('s9d4', 'Seviye 9 tekrarı ve sınav', 'Zor kelimeleri tekrar et.'),
+    tekrar_dersi('s9d4', 'Zor kelimeler tekrarı ve sınav', 'Zor kelimeleri tekrar et.'),
 ]
 
 # ---------------- SEVİYE 10: Amerikan ve İngiliz telaffuzu ----------------
@@ -356,7 +356,7 @@ S10 = [
     aksan_dersi('s10d5', 'U sesi ve kelimeye özgü farklar', 'Bazı farklar bir kurala değil, kelimenin kendisine bağlıdır.',
                 'NEW ve TUESDAY gibi kelimelerde İngiliz İngilizcesi U\'dan önce bir /j/ ("y") ekler. TOMATO, SCHEDULE, GARAGE ve EITHER ise iki aksanda farklı okunan kelimelerdir; tek tek öğrenilir.',
                 [('NEW', 'yeni'), ('TUESDAY', 'salı'), ('TOMATO', 'domates'), ('SCHEDULE', 'program'), ('GARAGE', 'garaj'), ('EITHER', 'ikisinden biri')]),
-    tekrar_dersi('s10d6', 'Seviye 10 tekrarı ve sınav', 'İki aksan arasındaki farkları tekrar et.'),
+    tekrar_dersi('s10d6', 'Aksan farkları tekrarı ve sınav', 'İki aksan arasındaki farkları tekrar et.'),
 ]
 
 # ---------------- SEVİYE 11: cümle okuma ----------------
@@ -419,7 +419,7 @@ S11 = [
         cumle_adimi('My brother, who lives in London, is a doctor.', 'Londra\'da yaşayan erkek kardeşim doktor.'),
         cumle_adimi('First, wash your hands, then sit down.', 'Önce ellerini yıka, sonra otur.'),
     ]),
-    tekrar_dersi('s11d5', 'Seviye 11 tekrarı ve sınav', 'Vurgu, zayıf okunuş, tonlama ve durakları tekrar et.'),
+    tekrar_dersi('s11d5', 'Cümle okuma tekrarı ve sınav', 'Vurgu, zayıf okunuş, tonlama ve durakları tekrar et.'),
 ]
 
 # ---------------- SEVİYE 12: bağımsız okuma ----------------
@@ -502,9 +502,9 @@ S14 = [
 
 seviyeler = [
     {'no': 2, 'ad': 'Harflerin sesleri', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': a} for i, ad, g, a in S2]
-        + [{'id': 's2d7', 'ad': 'Seviye 2 tekrarı ve sınav', 'giris': 'Bütün harf seslerini bir kez daha gözden geçir, sonra Seviye 2 sınavını çöz.', 'tekrar': True, 'adimlar': []}]},
+        + [{'id': 's2d7', 'ad': 'Harf sesleri tekrarı ve sınav', 'giris': 'Bütün harf seslerini bir kez daha gözden geçir, sonra harf sesleri sınavını çöz.', 'tekrar': True, 'adimlar': []}]},
     {'no': 3, 'ad': 'Sesleri birleştirme', 'dersler': [{'id': i, 'ad': ad, 'giris': g, 'adimlar': [birlestir_adimi(w, a) for w, a in ws]} for i, ad, g, ws in S3]
-        + [{'id': 's3d5', 'ad': 'Seviye 3 tekrarı ve sınav', 'giris': 'Öğrendiğin kelimeleri seslerinden birleştirerek oku.', 'tekrar': True, 'adimlar': []}]},
+        + [{'id': 's3d5', 'ad': 'Birleştirme tekrarı ve sınav', 'giris': 'Öğrendiğin kelimeleri seslerinden birleştirerek oku.', 'tekrar': True, 'adimlar': []}]},
     {'no': 4, 'ad': 'Sesli harf kalıpları', 'dersler': S4},
     {'no': 5, 'ad': 'İki harfin oluşturduğu sesler', 'dersler': S5},
     {'no': 6, 'ad': 'Karmaşık harf birleşimleri', 'dersler': S6},

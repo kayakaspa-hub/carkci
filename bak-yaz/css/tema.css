@@ -175,3 +175,29 @@ button { font: inherit; }
 .aksan-kutu { width: 100%; max-width: 460px; background: var(--kart); border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--golge); }
 .aksan-kutu h2 { margin: 0; font-size: 21px; font-weight: 900; color: var(--mor-koyu); }
 .aksan-kutu p { margin: 0 0 4px; font-size: 14.5px; line-height: 1.45; color: var(--soluk); font-weight: 600; }
+
+/* Ana Sayfa: büyük ve belirgin bölüm menüleri, yazılar ~%40 büyük (alt menü değişmedi) */
+#e-ana .ust-baslik { font-size: 32px; }
+#e-ana .konular { gap: 14px; }
+#e-ana .konu { border-width: 2px; border-radius: var(--r); }
+#e-ana .konu summary { padding: 18px 16px; gap: 14px; }
+#e-ana .konu-no { width: 48px; height: 48px; font-size: 21px; }
+#e-ana .konu-ad b { font-size: 22px; line-height: 1.2; }
+#e-ana .konu-ad small { font-size: 17.5px; line-height: 1.35; margin-top: 3px; }
+#e-ana .konu-ok { font-size: 30px; }
+#e-ana .konu-dersler { padding: 0 10px 12px; }
+#e-ana .unite-bas { font-size: 18px; padding: 16px 6px 6px; }
+#e-ana .unite-bas small { font-size: 16px; }
+#e-ana .konu-ders { padding: 14px 6px; gap: 12px; }
+#e-ana .konu-ders .kd-no { width: 32px; font-size: 19px; }
+#e-ana .konu-ders .kd-ad { font-size: 21px; line-height: 1.25; }
+#e-ana .konu-ders .kd-ad small { font-size: 17px; margin-top: 2px; }
+#e-ana .konu-ders .kd-durum { font-size: 22px; }
+#e-ana .harf-izgara { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+#e-ana .harf-ders { font-size: 31px; padding: 8px 0 6px; border-radius: 14px; }
+#e-ana .harf-ders small { font-size: 18px; }
+#e-ana .devam-et.ince { padding: 14px 14px; }
+#e-ana .devam-et.ince .de-ikon { width: 52px; height: 52px; font-size: 21px; }
+#e-ana .devam-et .de-yazi small { font-size: 17px; }
+#e-ana .devam-et.ince .de-yazi b { font-size: 23px; }
+#e-ana .devam-et .de-ok { font-size: 36px; }
