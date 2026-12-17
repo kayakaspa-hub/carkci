@@ -51,6 +51,29 @@ def kelime_tr(fon, ikili_fon):
 # İkilinin okunuşu kelimenin okunuşunda bu şekilde geçmeli
 HEDEF = {'u (w)': 'u', 'kısa u': 'u', 'peltek s': 'th', 'peltek z': 'th'}
 
+# Örnek kelimelerin Türkçe anlamları (sınavdaki "eksik ikili" sorusu için)
+ANLAM = {
+    'CHIP': 'cips', 'SCHOOL': 'okul', 'CHEF': 'aşçı', 'THINK': 'düşünmek', 'THIS': 'bu', 'WHAT': 'ne', 'WHO': 'kim',
+    'COUGH': 'öksürmek', 'GHOST': 'hayalet', 'SHIP': 'gemi', 'PHONE': 'telefon', 'BACK': 'arka', 'SING': 'şarkı söylemek',
+    'KNIFE': 'bıçak', 'WRITE': 'yazmak', 'LAMB': 'kuzu', 'SIGN': 'işaret', 'KISS': 'öpücük', 'DESSERT': 'tatlı', 'BALL': 'top',
+    'OFF': 'kapalı', 'BUZZ': 'vızıltı', 'BUTTER': 'tereyağı', 'HAPPY': 'mutlu', 'RAIN': 'yağmur', 'SAID': 'dedi', 'EAT': 'yemek',
+    'BREAD': 'ekmek', 'GREAT': 'harika', 'BOAT': 'tekne', 'BROAD': 'geniş', 'MOON': 'ay (gökteki)', 'BOOK': 'kitap',
+    'BLOOD': 'kan', 'COW': 'inek', 'SNOW': 'kar', 'HOUSE': 'ev', 'YOU': 'sen', 'TOUCH': 'dokunmak', 'COULD': 'yapabildi',
+    'PIE': 'turta', 'FIELD': 'tarla', 'FRIEND': 'arkadaş', 'DAY': 'gün', 'SEE': 'görmek', 'COIN': 'madeni para', 'BOY': 'erkek çocuk',
+    'SAW': 'gördü', 'PAUSE': 'duraklama', 'NEW': 'yeni', 'BLUE': 'mavi', 'HER': 'onu (kadın)', 'BIRD': 'kuş', 'TURN': 'dönmek',
+    'SCIENCE': 'bilim', 'LEAGUE': 'lig', 'RHYTHM': 'ritim', 'PSYCHOLOGY': 'psikoloji', 'RABBIT': 'tavşan', 'LADDER': 'merdiven',
+    'EGG': 'yumurta', 'SUMMER': 'yaz (mevsim)', 'DINNER': 'akşam yemeği', 'CARRY': 'taşımak', 'SOCCER': 'futbol', 'KEY': 'anahtar',
+    'THEY': 'onlar', 'RECEIVE': 'teslim almak', 'VEIN': 'damar', 'HEIST': 'soygun', 'FRUIT': 'meyve', 'BUILD': 'inşa etmek',
+    'TOE': 'ayak parmağı', 'BUY': 'satın almak', 'PEOPLE': 'insanlar', 'NEUTRAL': 'tarafsız',
+}
+_SOZ = None
+def sozlukte(w):
+    global _SOZ
+    if _SOZ is None:
+        import cmudict
+        _SOZ = cmudict.dict()
+    return w.lower() in _SOZ
+
 out = []
 hata = 0
 for ad, l in L:
@@ -87,7 +110,16 @@ for ad, l in L:
             sessiz = ELLE[(d, w)]
         if ad.startswith('Biri okunmayan') and sessiz < 0:
             sys.exit(d + ': okunmayan harf bulunamadı')
-        k.append({'d': d, 'tr': tr, 'w': w, 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz, 'wtr': wtr, 'wk': wk, 'wn': wn})
+        if w not in ANLAM:
+            sys.exit(w + ': Türkçe anlamı yok')
+        # kelimede okunmayan bütün harflerin yeri (sınavda yanlış şık olmasınlar)
+        konum = 0; ss = []
+        for g, fl in h:
+            if not fl: ss += list(range(konum, konum + len(g)))
+            konum += len(g)
+        if sessiz >= 0 and i + sessiz not in ss: ss.append(i + sessiz)
+        k.append({'d': d, 'tr': tr, 'w': w, 'a': ANLAM[w], 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz, 'ss': sorted(ss),
+                  'wtr': wtr, 'wk': wk, 'wn': wn})
     out.append([ad, k])
 # Her bölümde: birden çok sesi olan ikililer başta (ilk görülme sırasıyla, sesleri yan yana), sonra tek sesliler.
 # n: ikilinin kaçıncı sesi (0 = en yaygın), c: o ikilinin bu bölümdeki ses sayısı
@@ -105,6 +137,13 @@ tum = [x['d'] for b in out for x in b[1]]
 ayri = [d for d in set(tum) if len({i for i, b in enumerate(out) for x in b[1] if x['d'] == d}) > 1]
 if ayri:
     sys.exit('Aynı ikili birden çok bölümde: ' + ', '.join(ayri))
+# Sınav "eksik ikili" sorusu için güvenli yanlış şıklar: yerine konunca sözlükte gerçek bir kelime OLUŞTURMAYAN ikililer
+tum_ikililer = sorted({x['d'] for b in out for x in b[1]})
+for b in out:
+    for x in b[1]:
+        w, i = x['w'], x['k']
+        x['eks'] = [d for d in tum_ikililer if d != x['d'] and not sozlukte(w[:i] + d + w[i + 2:])]
+
 # Sayfa düzeni: kategoriler (yukarıdaki doğrulama içindir) kaldırılır; ikililer ses sayısına göre üç başlıkta toplanır.
 tum = [x for b in out for x in b[1]]
 out = [

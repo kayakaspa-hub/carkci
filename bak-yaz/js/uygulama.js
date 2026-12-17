@@ -2,8 +2,8 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', ikili: '2 Harfli Hecelerin Okunuşu' };
-  const MENU_SAYFASI = { alfabe: 'ana', ikili: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', ikili: '2 Harfli Hecelerin Okunuşu', sinav: 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', ikili: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
@@ -79,7 +79,8 @@
       <p class="not">Kutuda yukarıdan aşağıya: harf ikilisi, Türkçe yaklaşık okunuşu, örnek kelime ve örnek kelimenin Türkçe okunuşu.
         Turuncu kısımlar aynı sestir. Asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.<br>
         <b>ė</b> = "i" ile "e" arası kısa ses (SHIP: şėp) · <b>th</b> = Türkçede olmayan peltek TH sesi.<br>
-        Üstü çizili harf okunmaz.</p>`,
+        Üstü çizili harf okunmaz.</p>
+      <button class="buyuk-buton sinav-buton" data-git="sinav">🎮 Kendini Sına<small>10 soru · 3 can · bildiklerini test et</small></button>`,
     alfabe: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>
@@ -95,6 +96,7 @@
     const id = sayfa();
     const sekme = MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
+    if (id === 'sinav') { window.Sinav.baslat(); return; }
     ekran.innerHTML = CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
     ekran.scrollTop = 0;
     const geri = document.getElementById('geri');

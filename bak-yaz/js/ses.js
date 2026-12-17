@@ -37,5 +37,24 @@
   // Harfin adını okur: "A." gibi noktalı yazılınca sesler harfi adıyla okur
   const harfSoyle = (L) => soyle(L + '.', 0.8);
 
-  window.Ses = { soyle, harfSoyle, bilgi };
+  // Oyun efektleri (Web Audio ile kısa tonlar)
+  let ctx = null;
+  function ton(f, sure, tip, ses, gecikme = 0) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + gecikme;
+      o.type = tip; o.frequency.value = f;
+      g.gain.setValueAtTime(ses, t); g.gain.exponentialRampToValueAtTime(0.001, t + sure);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + sure);
+    } catch (e) {}
+  }
+  const EFEKT = {
+    dogru: () => [523, 659, 784].forEach((f, i) => ton(f, 0.22, 'sine', 0.15, i * 0.08)),
+    yanlis: () => { ton(220, 0.22, 'square', 0.05); ton(180, 0.28, 'square', 0.05, 0.12); },
+    bitis: () => [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, 0.3, 'triangle', 0.13, i * 0.11)),
+    bitti: () => [392, 330, 262].forEach((f, i) => ton(f, 0.3, 'triangle', 0.12, i * 0.15)),
+  };
+  const efekt = (ad) => { if (EFEKT[ad]) EFEKT[ad](); };
+
+  window.Ses = { soyle, harfSoyle, bilgi, efekt };
 })();
