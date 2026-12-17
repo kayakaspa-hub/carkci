@@ -85,3 +85,18 @@ button { font: inherit; }
 .harf.ikili i { font-size: clamp(10px, 3vw, 12.5px); line-height: 1.25; }
 .harf.ikili u { text-decoration: none; font-size: clamp(10px, 3vw, 12.5px); font-weight: 800; color: #6f6a8a; line-height: 1.2; white-space: nowrap; }
 .harf.ikili u em { font-style: normal; color: var(--turuncu); }
+
+/* Aynı ikilinin farklı sesleri: 1. mor (ana renk), 2. mavi, 3. yeşil, 4. pembe */
+.harf-tablo .satir-basi { grid-column-start: 1; }
+.harf.ikili.ses1 { border-color: #b9d0f3; background: #eef4fd; }
+.harf.ikili.ses1 b { color: #3f6fc0; }
+.harf.ikili.ses2 { border-color: #bfe3b2; background: #f1faec; }
+.harf.ikili.ses2 b { color: #3d8a2c; }
+.harf.ikili.ses3 { border-color: #f0c3dc; background: #fdf1f7; }
+.harf.ikili.ses3 b { color: #b0457f; }
+.renk-aciklama { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--soluk); line-height: 1.6; }
+.renk-aciklama span { display: inline-block; margin: 2px 4px 0 0; padding: 1px 8px; border-radius: 8px; border: 2px solid; font-weight: 900; font-size: 13px; }
+.renk-aciklama .r0 { color: var(--mor-koyu); border-color: var(--kenar); background: var(--kart); }
+.renk-aciklama .r1 { color: #3f6fc0; border-color: #b9d0f3; background: #eef4fd; }
+.renk-aciklama .r2 { color: #3d8a2c; border-color: #bfe3b2; background: #f1faec; }
+.renk-aciklama .r3 { color: #b0457f; border-color: #f0c3dc; background: #fdf1f7; }

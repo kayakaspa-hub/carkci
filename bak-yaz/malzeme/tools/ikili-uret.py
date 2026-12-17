@@ -5,15 +5,17 @@ import sys, json
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sozluk, harf
+# Aynı ikilinin bütün sesleri aynı bölümde ve yan yana durur (ilk yazılan en yaygın sesi).
+# Sayfada birden çok sesi olan ikililer bölümün başında, her biri yeni satırda; sesler renkle ayrılır.
 L = [
- ('Ünsüz ikilileri', [('SH','ş','SHIP','ʃ'),('CH','ç','CHIP','tʃ'),('TH','peltek s','THINK','θ'),('TH','peltek z','THIS','ð'),('PH','f','PHONE','f'),('WH','u (w)','WHAT','w'),('CK','k','BACK','k'),('NG','ng','SING','ŋ'),('GH','f','COUGH','f')]),
+ ('Ünsüz ikilileri', [('SH','ş','SHIP','ʃ'),('CH','ç','CHIP','tʃ'),('CH','k','SCHOOL','k'),('CH','ş','CHEF','ʃ'),('TH','peltek s','THINK','θ'),('TH','peltek z','THIS','ð'),('PH','f','PHONE','f'),('WH','u (w)','WHAT','w'),('WH','h','WHO','h'),('CK','k','BACK','k'),('NG','ng','SING','ŋ'),('GH','f','COUGH','f'),('GH','g','GHOST','ɡ')]),
  ('Biri okunmayan ikililer', [('KN','n','KNIFE','n'),('WR','r','WRITE','r'),('MB','m','LAMB','m'),('GN','n','SIGN','n')]),
- ('Çift harfler', [('LL','l','BALL','l'),('SS','s','KISS','s'),('FF','f','OFF','f'),('ZZ','z','BUZZ','z'),('TT','t','BUTTER','t'),('PP','p','HAPPY','p')]),
- ('Sesli ikilileri', [('AI','ey','RAIN','eɪ'),('AY','ey','DAY','eɪ'),('EE','i','SEE','i'),('EA','i','EAT','i'),('EA','e','BREAD','ɛ'),('OA','ou','BOAT','oʊ'),('OO','u','MOON','u'),('OO','kısa u','BOOK','ʊ'),('OW','au','COW','aʊ'),('OW','ou','SNOW','oʊ'),('OU','au','HOUSE','aʊ'),('OI','oy','COIN','ɔɪ'),('OY','oy','BOY','ɔɪ'),('AW','o','SAW','ɔ'),('AU','o','PAUSE','ɔ'),('EW','u','NEW','u'),('IE','ay','PIE','aɪ'),('UE','u','BLUE','u')]),
+ ('Çift harfler', [('LL','l','BALL','l'),('SS','s','KISS','s'),('SS','z','DESSERT','z'),('FF','f','OFF','f'),('ZZ','z','BUZZ','z'),('TT','t','BUTTER','t'),('PP','p','HAPPY','p')]),
+ ('Sesli ikilileri', [('AI','ey','RAIN','eɪ'),('AI','e','SAID','ɛ'),('AY','ey','DAY','eɪ'),('EE','i','SEE','i'),('EA','i','EAT','i'),('EA','e','BREAD','ɛ'),('EA','ey','GREAT','eɪ'),('OA','ou','BOAT','oʊ'),('OA','o','BROAD','ɔ'),('OO','u','MOON','u'),('OO','kısa u','BOOK','ʊ'),('OO','a','BLOOD','ʌ'),('OW','au','COW','aʊ'),('OW','ou','SNOW','oʊ'),('OU','au','HOUSE','aʊ'),('OU','u','YOU','u'),('OU','a','TOUCH','ʌ'),('OU','kısa u','COULD','ʊ'),('OI','oy','COIN','ɔɪ'),('OY','oy','BOY','ɔɪ'),('AW','o','SAW','ɔ'),('AU','o','PAUSE','ɔ'),('EW','u','NEW','u'),('IE','ay','PIE','aɪ'),('IE','i','FIELD','i'),('IE','e','FRIEND','ɛ'),('UE','u','BLUE','u')]),
  ("R'li sesler", [('ER','ır','HER','ɝ'),('IR','ır','BIRD','ɝ'),('UR','ır','TURN','ɝ')]),
- ('Daha az görülen ünsüz ikilileri', [('SC','s','SCIENCE','s'),('GU','g','LEAGUE','ɡ'),('GH','g','GHOST','ɡ'),('RH','r','RHYTHM','r'),('PS','s','PSYCHOLOGY','s')]),
+ ('Daha az görülen ünsüz ikilileri', [('SC','s','SCIENCE','s'),('GU','g','LEAGUE','ɡ'),('RH','r','RHYTHM','r'),('PS','s','PSYCHOLOGY','s')]),
  ('Daha az görülen çift harfler', [('BB','b','RABBIT','b'),('DD','d','LADDER','d'),('GG','g','EGG','ɡ'),('MM','m','SUMMER','m'),('NN','n','DINNER','n'),('RR','r','CARRY','r'),('CC','k','SOCCER','k')]),
- ('Daha az görülen sesli ikilileri', [('EY','i','KEY','i'),('EY','ey','THEY','eɪ'),('EI','i','RECEIVE','i'),('EI','ey','VEIN','eɪ'),('IE','i','FIELD','i'),('EA','ey','GREAT','eɪ'),('UI','u','FRUIT','u'),('OE','ou','TOE','oʊ'),('UY','ay','BUY','aɪ'),('OU','u','YOU','u'),('OU','a','TOUCH','ʌ'),('OO','a','BLOOD','ʌ')]),
+ ('Daha az görülen sesli ikilileri', [('EY','i','KEY','i'),('EY','ey','THEY','eɪ'),('EI','i','RECEIVE','i'),('EI','ey','VEIN','eɪ'),('EI','ay','HEIST','aɪ'),('UI','u','FRUIT','u'),('UI','ė','BUILD','ɪ'),('OE','ou','TOE','oʊ'),('UY','ay','BUY','aɪ'),('EO','i','PEOPLE','i'),('EU','u','NEUTRAL','u')]),
 ]
 # Kelimenin Türkçe yaklaşık okunuşu: ikililerin okunuşuyla AYNI harflerle yazılır (bir ses her yerde aynı yazılır).
 # /ɪ/ -> ė, /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
@@ -80,13 +82,29 @@ for ad, l in L:
             if not fl and len(g) == 1 and i <= konum < i + 2: sessiz = konum - i
             konum += len(g)
         # Hizalama bu ikilileri tek birim sayar; okunmayan harf elle belirtilir
-        ELLE = {('GN', 'SIGN'): 0, ('SC', 'SCIENCE'): 1, ('GH', 'GHOST'): 1, ('RH', 'RHYTHM'): 1, ('PS', 'PSYCHOLOGY'): 0}
+        ELLE = {('GN', 'SIGN'): 0, ('WH', 'WHO'): 0, ('SC', 'SCIENCE'): 1, ('GH', 'GHOST'): 1, ('RH', 'RHYTHM'): 1, ('PS', 'PSYCHOLOGY'): 0}
         if sessiz < 0 and (d, w) in ELLE:
             sessiz = ELLE[(d, w)]
         if ad.startswith('Biri okunmayan') and sessiz < 0:
             sys.exit(d + ': okunmayan harf bulunamadı')
         k.append({'d': d, 'tr': tr, 'w': w, 'k': i, 'ses': '/' + beklenen + '/', 'ipa': tam, 's': sessiz, 'wtr': wtr, 'wk': wk, 'wn': wn})
     out.append([ad, k])
+# Her bölümde: birden çok sesi olan ikililer başta (ilk görülme sırasıyla, sesleri yan yana), sonra tek sesliler.
+# n: ikilinin kaçıncı sesi (0 = en yaygın), c: o ikilinin bu bölümdeki ses sayısı
+for b in out:
+    sayi = {}
+    for x in b[1]:
+        x['n'] = sayi.get(x['d'], 0); sayi[x['d']] = x['n'] + 1
+    sira = list(dict.fromkeys(x['d'] for x in b[1]))
+    coklu = [d for d in sira if sayi[d] > 1]
+    tekli = [d for d in sira if sayi[d] == 1]
+    b[1] = [x for d in coklu + tekli for x in b[1] if x['d'] == d]
+    for x in b[1]:
+        x['c'] = sayi[x['d']]
+tum = [x['d'] for b in out for x in b[1]]
+ayri = [d for d in set(tum) if len({i for i, b in enumerate(out) for x in b[1] if x['d'] == d}) > 1]
+if ayri:
+    sys.exit('Aynı ikili birden çok bölümde: ' + ', '.join(ayri))
 print('hata', hata)
 if hata:
     sys.exit('Doğrulanamayan ikili var; dosya yazılmadı.')
@@ -95,6 +113,7 @@ with open(yol, 'w', encoding='utf-8') as f:
     f.write('// tools/ikili-uret.py tarafından üretildi (bak-yaz/malzeme/tools). Elle değiştirme.\n')
     f.write('// [bölüm adı, [{ d: ikili, tr: Türkçe yaklaşık okunuş, w: örnek kelime, k: ikilinin kelimedeki yeri,\n')
     f.write('//   ses: ikilinin sesi (IPA), ipa: kelimenin Amerikan IPA\'sı (CMU), s: okunmayan harfin ikilideki yeri ya da -1,\n')
-    f.write('//   wtr: kelimenin Türkçe yaklaşık okunuşu, wk/wn: ikilinin okunuşunun wtr içindeki yeri ve uzunluğu }]]\n')
+    f.write('//   wtr: kelimenin Türkçe yaklaşık okunuşu, wk/wn: ikilinin okunuşunun wtr içindeki yeri ve uzunluğu,\n')
+    f.write('//   n: ikilinin kaçıncı sesi (0 en yaygın), c: ikilinin ses sayısı }]]\n')
     f.write('window.IKILILER = ' + json.dumps(out, ensure_ascii=False) + ';\n')
 print('yazıldı:', sum(len(x[1]) for x in out), 'ikili')
