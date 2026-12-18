@@ -50,17 +50,19 @@
           ${s.ipa ? `<b>${kacis(s.tr)}</b><i>${kacis(s.ipa)}</i>` : '<b>okunmaz</b>'}
           <small>${kacis(s.etiket && s.etiket !== 'okunmaz' ? s.etiket + ' · ' : '')}${kacis(s.acik)}</small>
         </div>
-        <div class="kelime-liste">${s.ornek.map(([w, k, wtr, wk, wn]) => `
+        <div class="kelime-liste">${s.ornek.map(([w, k, wtr, wk, wn, p]) => {
+          const [rw, rtr] = parcaRenk(p);
+          return `
           <button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(wtr)}">
-            <span class="ks"><b>${wk < 0 ? `<span class="r-on">${kacis(w.slice(0, k))}</span><s>${kacis(w[k])}</s><span class="r-son">${kacis(w.slice(k + 1))}</span>` : ucRenk(w, k, L === 'Q' ? 2 : 1)}</b>
-            <u>${wk < 0 ? kacis(wtr) : ucRenk(wtr, wk, wn)}</u></span><i aria-hidden="true">🔊</i></button>`).join('')}
+            <span class="ks"><b>${rw}</b><u>${rtr}</u></span><i aria-hidden="true">🔊</i></button>`;
+        }).join('')}
         </div>`).join('')}
       <div class="harf-gecis">
         ${onceki ? `<button class="btn-ince" data-git="h-${onceki.L}">‹ ${onceki.L}</button>` : '<span></span>'}
         ${sonraki ? `<button class="btn-ince" data-git="h-${sonraki.L}">${sonraki.L} ›</button>` : '<span></span>'}
       </div>
-      <p class="not"><span class="r-on">Yeşil</span>: harften önceki kısım · <em>turuncu</em>: öğrendiğimiz harf · <span class="r-son">mavi</span>: sonrası.
-        Türkçe okunuşta aynı renk aynı kısmı gösterir. <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası · <b>th</b> = peltek TH.</p>`;
+      <p class="not">Her harf grubu ve altındaki okunuşu <span class="p0">aynı</span> <span class="p1">renkte</span>.
+        <em>Turuncu</em>: öğrendiğimiz harf · <span class="psil">gri, kesik çizgi</span>: okunmaz harf. <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası · <b>th</b> = peltek TH.</p>`;
   }
 
   // İkinci kartın görseli: iki harf küpü ve tek ses dalgası
@@ -89,19 +91,18 @@
   // Döner: [kelime HTML'i, Türkçe okunuş HTML'i]
   function parcaRenk(p) {
     let sira = 0, w = '', tr = '';
+    // Hece ayırıcı "-" her zaman gri
+    const boya = (t, sinif) => t.split('-').map((x) => (x ? `<${sinif[0]}${sinif[1]}>${kacis(x)}</${sinif[0]}>` : '')).join('<span class="tire">-</span>');
     for (const [g, t, ana] of p) {
       if (ana) {
-        w += `<em class="pr">${kacis(g)}</em>`;
-      } else if (!t) {
-        w += `<span class="pr psil">${kacis(g)}</span>`;
+        w += `<em class="pr${t ? '' : ' psil'}">${kacis(g)}</em>`;
+        if (t) tr += boya(t, ['em', '']);
         continue;
-      } else {
-        w += `<span class="pr p${sira % 4}">${kacis(g)}</span>`;
       }
-      const tire = t[0] === '-';
-      const govde = kacis(tire ? t.slice(1) : t);
-      tr += (tire ? '<span class="tire">-</span>' : '') + (ana ? `<em>${govde}</em>` : `<span class="p${sira % 4}">${govde}</span>`);
-      if (!ana) sira++;
+      if (!t) { w += `<span class="pr psil">${kacis(g)}</span>`; continue; }
+      const c = `p${sira++ % 4}`;
+      w += `<span class="pr ${c}">${kacis(g)}</span>`;
+      tr += boya(t, ['span', ` class="${c}"`]);
     }
     return [w, tr];
   }

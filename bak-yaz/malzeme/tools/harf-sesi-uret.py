@@ -82,6 +82,23 @@ def ornek(w, L, ipa):
     return None
 
 
+def parcalar(w, k, wtr):
+    """Kelimeyi ses parçalarına böler: [[harfler, Türkçe okunuş, örnek harf mi 1/0], ...]; okunmayanın okunuşu ''."""
+    fon = sozluk.telaffuz(w)[0]
+    trs = []
+    for hi, hece in enumerate(sozluk.hecele(fon)):
+        for j, (f, v) in enumerate(hece):
+            t = ('a' if v == 1 else 'ı') if f == 'AH' else 'ır' if f == 'ER' else \
+                'y' if f == 'Y' and j + 1 < len(hece) and hece[j + 1][0] == 'UW' else TR[f]
+            trs.append(('-' if hi and j == 0 else '') + t)
+    out, konum, fi = [], 0, 0
+    for g, fl in harf.hizala(w, fon):
+        out.append([g, ''.join(trs[fi:fi + len(fl)]), 1 if konum == k else 0])
+        fi += len(fl); konum += len(g)
+    assert ''.join(x[1] for x in out) == wtr and ''.join(x[0] for x in out) == w, (w, out, wtr)
+    return out
+
+
 out = []
 hata = 0
 for L in sorted(ALFABE['harfler']):
@@ -104,6 +121,7 @@ for L in sorted(ALFABE['harfler']):
         if ipa != 'okunmaz' and len(trler) != 1:
             print('HATA', L, ipa, 'Türkçe okunuşlar farklı:', trler); hata += 1
         tr = trler.pop() if trler else ''
+        liste = [o + [parcalar(o[0], o[1], o[2])] for o in liste]
         sesler.append({'ipa': '/' + ipa + '/' if ipa != 'okunmaz' else '', 'tr': tr, 'etiket': s['etiket'], 'acik': s['tr'], 'ornek': liste})
         print(L, ipa, tr, ' '.join(o[0] for o in liste))
     out.append({'L': L, 'ad': h['ad_tr'], 'not': h['not'], 'sesler': sesler})
@@ -114,6 +132,6 @@ yol = os.path.join(KOK, '..', 'js', 'harfsesleri.js')
 with open(yol, 'w', encoding='utf-8') as f:
     f.write('// tools/harf-sesi-uret.py tarafından üretildi (bak-yaz/malzeme/tools). Elle değiştirme.\n')
     f.write('// [{ L: harf, ad: harfin adının Türkçe okunuşu, not, sesler: [{ ipa, tr: Türkçe yaklaşık, etiket, acik: nasıl çıkarılır,\n')
-    f.write('//   ornek: [[kelime, harfin yeri, Türkçe okunuş, sesin okunuştaki yeri (-1 okunmaz), uzunluğu]] }] }]\n')
+    f.write('//   ornek: [[kelime, harfin yeri, Türkçe okunuş, sesin okunuştaki yeri (-1 okunmaz), uzunluğu,\n//     ses parçaları [[harfler, Türkçe okunuş, örnek harf mi]]]] }] }]\n')
     f.write('window.HARF_SESLERI = ' + json.dumps(out, ensure_ascii=False) + ';\n')
 print('yazıldı:', sum(len(x['sesler']) for x in out), 'ses')
