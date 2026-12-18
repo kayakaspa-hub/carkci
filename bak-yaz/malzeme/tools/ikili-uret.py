@@ -19,8 +19,8 @@ L = [
 ]
 # Kelimenin Türkçe yaklaşık okunuşu: ikililerin okunuşuyla AYNI harflerle yazılır (bir ses her yerde aynı yazılır).
 # /ɪ/ -> ė, /oʊ/ -> ou, /ɔ/ -> o, /ɝ/ ve /ɚ/ -> ır, TH'nin iki sesi (/θ/, /ð/) Türkçe harfle yazılamadığı için -> th
-# Kısa /ɪ/ (SHIP) Türkçede yok; kulağa "i" ile "e" arası gelir → ė (Türkçe i ve e ile karışmasın diye ayrı harf)
-TR = dict(sozluk.TR, OW='ou', TH='th', DH='th', IH='ė')
+# Kısa /ɪ/ (SHIP) Türkçede yok; kulağa "i" ile "e" arası gelir → ė. /æ/ (CAT) "e" ile "a" arası → ä (Türkçe harflerle karışmasın diye ayrı harfler)
+TR = dict(sozluk.TR, OW='ou', TH='th', DH='th', IH='ė', AE='ä')
 
 
 def kelime_tr(fon, ikili_fon):

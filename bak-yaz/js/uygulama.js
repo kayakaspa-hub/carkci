@@ -2,13 +2,13 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', ikili: '2 Harfli Hecelerin Okunuşu', sinav: 'Kendini Sına' };
-  const MENU_SAYFASI = { alfabe: 'ana', ikili: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sinav: 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
-  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) ? h : 'ana'; };
+  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) ? h : 'ana'; };
 
   const yapim = (baslik) => `
     <h1 class="baslik">${baslik}</h1>
@@ -24,6 +24,44 @@
     <rect x="44" y="30" width="34" height="34" rx="7" fill="#ffe9d6" stroke="#f27a1a" stroke-width="2"/><text x="61" y="55" text-anchor="middle" font-size="22" font-weight="900" fill="#c75f0c">B</text>
     <g transform="rotate(-8 41 19)"><rect x="24" y="2" width="34" height="34" rx="7" fill="#eaf7e4" stroke="#7cc46a" stroke-width="2"/><text x="41" y="27" text-anchor="middle" font-size="22" font-weight="900" fill="#3d8a2c">C</text></g>
   </svg>`;
+
+  // Harflerin Sesleri kartının görseli: A küpü ve ses dalgası, altında "ä"
+  const SES_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <rect x="6" y="12" width="40" height="44" rx="9" fill="#e6effc" stroke="#6f93d6" stroke-width="2"/><text x="26" y="44" text-anchor="middle" font-size="28" font-weight="900" fill="#3f6fc0">A</text>
+    <path d="M53 24 q6 9 0 18 M61 17 q11 16 0 32 M69 10 q16 23 0 46" stroke="#f27a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+
+  // Harflerin Sesleri: harf sayfası (#h-A)
+  function harfSesiSayfasi(L) {
+    const h = (window.HARF_SESLERI || []).find((x) => x.L === L);
+    if (!h) return yapim('Bulunamadı');
+    const i = window.HARF_SESLERI.indexOf(h);
+    const onceki = window.HARF_SESLERI[i - 1], sonraki = window.HARF_SESLERI[i + 1];
+    return `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik orta">${L} harfinin sesleri</h1>
+      </div>
+      <div class="kelime-bas"><b>${L}</b><span class="ad">adı: ${kacis(h.ad)}</span></div>
+      <p class="aciklama orta">${kacis(h.not)}</p>
+      ${h.sesler.map((s, si) => `
+        <div class="ses-bas ses${si}">
+          <span class="sn">${h.sesler.length > 1 ? si + 1 + '. ses' : 'Sesi'}</span>
+          ${s.ipa ? `<b>${kacis(s.tr)}</b><i>${kacis(s.ipa)}</i>` : '<b>okunmaz</b>'}
+          <small>${kacis(s.etiket && s.etiket !== 'okunmaz' ? s.etiket + ' · ' : '')}${kacis(s.acik)}</small>
+        </div>
+        <div class="kelime-liste">${s.ornek.map(([w, k, wtr, wk, wn]) => `
+          <button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(wtr)}">
+            <span class="ks"><b>${wk < 0 ? `<span class="r-on">${kacis(w.slice(0, k))}</span><s>${kacis(w[k])}</s><span class="r-son">${kacis(w.slice(k + 1))}</span>` : ucRenk(w, k, L === 'Q' ? 2 : 1)}</b>
+            <u>${wk < 0 ? kacis(wtr) : ucRenk(wtr, wk, wn)}</u></span><i aria-hidden="true">🔊</i></button>`).join('')}
+        </div>`).join('')}
+      <div class="harf-gecis">
+        ${onceki ? `<button class="btn-ince" data-git="h-${onceki.L}">‹ ${onceki.L}</button>` : '<span></span>'}
+        ${sonraki ? `<button class="btn-ince" data-git="h-${sonraki.L}">${sonraki.L} ›</button>` : '<span></span>'}
+      </div>
+      <p class="not"><span class="r-on">Yeşil</span>: harften önceki kısım · <em>turuncu</em>: öğrendiğimiz harf · <span class="r-son">mavi</span>: sonrası.
+        Türkçe okunuşta aynı renk aynı kısmı gösterir. <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası · <b>th</b> = peltek TH.</p>`;
+  }
 
   // İkinci kartın görseli: iki harf küpü ve tek ses dalgası
   const IKILI_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
@@ -82,11 +120,28 @@
         <span class="kart-yazi"><b>ALFABE</b><small>26 harf · dokun ve dinle</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
+      <button class="kart" data-git="sesler">
+        ${SES_GORSEL}
+        <span class="kart-yazi"><b>HARFLERİN SESLERİ</b><small>CAT'teki A gibi · dokun ve dinle</small></span>
+        <span class="kart-ok" aria-hidden="true">›</span>
+      </button>
       <button class="kart" data-git="ikili">
         ${IKILI_GORSEL}
         <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
+    sesler: () => `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik">Harflerin Sesleri</h1>
+      </div>
+      <p class="aciklama">Harfin adı ile kelime içindeki sesi çoğu zaman farklıdır: A'nın adı "ey", ama CAT'te "ä" okunur. Bir harfe dokun: kelimelerdeki seslerini gör ve dinle.</p>
+      <div class="harf-tablo">
+        ${(window.HARF_SESLERI || []).map((h) => `<button class="harf ses-harf" data-git="h-${h.L}" aria-label="${h.L}, ${h.sesler.length} ses">
+          <b>${h.L}</b><span>${h.sesler.map((s) => (s.ipa ? kacis(s.tr) : '–')).join(' · ')}</span><small>${h.sesler.length} ses ›</small></button>`).join('')}
+      </div>
+      <p class="not">Turuncu yazılar harfin kelimelerdeki seslerinin Türkçe yaklaşık okunuşudur; "–" okunmadığı durumdur.<br>
+        <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası.</p>`,
     ikili: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>
@@ -99,7 +154,7 @@
         <p class="bolum-alt">${IKILI_ALT[bi] || ''}</p>
         <div class="harf-tablo${bi === 2 ? ' uclu' : ''}">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
       <p class="not">Kutuda üstte harf ikilisi, altında Türkçe yaklaşık okunuşu var. Asıl telaffuz Amerikan İngilizcesi sesidir.<br>
-        <b>ė</b> = "i" ile "e" arası kısa ses · <b>th</b> = Türkçede olmayan peltek TH sesi · üstü çizili harf okunmaz.</p>
+        <b>ė</b> = "i" ile "e" arası kısa ses · <b>ä</b> = "e" ile "a" arası · <b>th</b> = Türkçede olmayan peltek TH sesi · üstü çizili harf okunmaz.</p>
       <button class="buyuk-buton sinav-buton" data-git="sinav">🎮 Kendini Sına<small>10 soru · 3 can · bildiklerini test et</small></button>`,
     alfabe: () => `
       <div class="ust">
@@ -114,10 +169,10 @@
 
   function ciz() {
     const id = sayfa();
-    const sekme = id.startsWith('k-') ? 'ana' : MENU_SAYFASI[id] || id;
+    const sekme = /^[kh]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
     if (id === 'sinav') { window.Sinav.baslat(); return; }
-    ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
+    ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : id.startsWith('h-') ? harfSesiSayfasi(id.slice(2)) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
     ekran.scrollTop = 0;
     const geri = document.getElementById('geri');
     if (geri) geri.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; };

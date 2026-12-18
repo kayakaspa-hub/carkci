@@ -196,3 +196,23 @@ button { font: inherit; }
 .kelime-satir i { font-style: normal; font-size: 22px; }
 .r-on { color: #3d8a2c; }
 .r-son { color: #3f6fc0; }
+
+/* Harflerin Sesleri */
+.harf.ses-harf { gap: 2px; }
+.harf.ses-harf b { font-size: clamp(30px, 10vw, 44px); }
+.harf.ses-harf span { font-size: clamp(11px, 3.4vw, 15px); white-space: nowrap; }
+.harf.ses-harf small { font-size: clamp(10px, 3vw, 12px); font-weight: 800; color: #8a82a0; }
+.kelime-bas .ad { font-size: 20px; color: var(--soluk); }
+.ses-bas { margin-top: 22px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--kenar); background: var(--kart);
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; }
+.ses-bas .sn { grid-column: 1 / -1; font-size: 13px; font-weight: 900; color: var(--soluk); text-transform: uppercase; letter-spacing: 1px; }
+.ses-bas b { font-size: 34px; font-weight: 900; color: var(--turuncu); line-height: 1.1; }
+.ses-bas i { font-style: normal; font-size: 22px; font-weight: 800; color: var(--mor-koyu); }
+.ses-bas small { grid-column: 1 / -1; font-size: 15px; font-weight: 700; color: var(--soluk); line-height: 1.4; }
+.ses-bas.ses1 { background: #eef4fd; border-color: #b9d0f3; } .ses-bas.ses1 i { color: #3f6fc0; }
+.ses-bas.ses2 { background: #f1faec; border-color: #bfe3b2; } .ses-bas.ses2 i { color: #3d8a2c; }
+.ses-bas.ses3 { background: #fdf1f7; border-color: #f0c3dc; } .ses-bas.ses3 i { color: #b0457f; }
+.ses-bas + .kelime-liste { margin-top: 8px; }
+.kelime-satir b s { color: #b8b0c6; text-decoration-thickness: 3px; }
+.harf-gecis { display: flex; justify-content: space-between; margin-top: 20px; }
+.btn-ince { border: 2px solid var(--kenar); background: var(--kart); color: var(--mor-koyu); font-size: 20px; font-weight: 900; border-radius: 14px; padding: 10px 20px; cursor: pointer; }
