@@ -169,3 +169,30 @@ button { font: inherit; }
 .tekrar-oge small { font-size: 14px; font-weight: 800; color: #6f6a8a; }
 .tekrar-oge em { font-style: normal; color: var(--turuncu); }
 .sonuc p b { display: inline; margin: 0; font-size: inherit; color: var(--mor-koyu); }
+
+/* İkili kutusu (sade): ikili + Türkçe okunuş + kelime sayısı */
+.harf.ikili { gap: 4px; }
+.harf.ikili b { font-size: clamp(28px, 9vw, 40px); }
+.harf.ikili > span { font-size: clamp(12.5px, 4.1vw, 19px); }
+.harf.ikili small { font-size: clamp(10px, 3vw, 12px); font-weight: 800; color: #8a82a0; }
+.harf-tablo.uclu .harf.ikili b { font-size: clamp(34px, 11vw, 48px); }
+.harf-tablo.uclu .harf.ikili > span { font-size: clamp(17px, 5vw, 21px); }
+
+/* Örnek kelimeler sayfası */
+.kelime-bas { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+.kelime-bas b { font-size: 64px; font-weight: 900; line-height: 1; color: var(--mor-koyu); }
+.kelime-bas.ses1 b { color: #3f6fc0; } .kelime-bas.ses2 b { color: #3d8a2c; } .kelime-bas.ses3 b { color: #b0457f; }
+.kelime-bas b s { color: #b8b0c6; text-decoration-thickness: 4px; }
+.kelime-bas span { font-size: 28px; font-weight: 900; color: var(--turuncu); }
+.aciklama.orta { text-align: center; margin-top: 8px; }
+.kelime-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.kelime-satir { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  background: var(--kart); border: 2px solid var(--kenar); border-radius: 16px; padding: 10px 16px; color: var(--yazi); }
+.kelime-satir.calan { background: var(--turuncu-acik); border-color: #f5b37c; }
+.kelime-satir .ks { display: flex; flex-direction: column; min-width: 0; }
+.kelime-satir b { font-size: clamp(22px, 7vw, 28px); font-weight: 900; letter-spacing: 1px; overflow-wrap: anywhere; }
+.kelime-satir u { text-decoration: none; font-size: clamp(16px, 5vw, 19px); font-weight: 800; }
+.kelime-satir em, .not em { font-style: normal; color: var(--turuncu); }
+.kelime-satir i { font-style: normal; font-size: 22px; }
+.r-on { color: #3d8a2c; }
+.r-son { color: #3f6fc0; }

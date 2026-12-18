@@ -8,7 +8,7 @@
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
-  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] ? h : 'ana'; };
+  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) ? h : 'ana'; };
 
   const yapim = (baslik) => `
     <h1 class="baslik">${baslik}</h1>
@@ -38,12 +38,34 @@
   function ikiliKutu(x, bi, ki) {
     const satirBasi = x.c >= 3 && x.n === 0;
     const sinif = 'harf ikili' + (x.n ? ' ses' + x.n : '') + (satirBasi ? ' satir-basi' : '');
-    const d = x.s < 0 ? kacis(x.d) : [...x.d].map((c, j) => (j === x.s ? `<s>${c}</s>` : c)).join('');
-    const w = kacis(x.w.slice(0, x.k)) + '<em>' + kacis(x.w.slice(x.k, x.k + x.d.length)) + '</em>' + kacis(x.w.slice(x.k + x.d.length));
-    // örnek kelimenin Türkçe okunuşu; ikilinin okunuşu içinde turuncu
-    const wtr = x.wtr ? '<u>' + kacis(x.wtr.slice(0, x.wk)) + '<em>' + kacis(x.wtr.slice(x.wk, x.wk + x.wn)) + '</em>' + kacis(x.wtr.slice(x.wk + x.wn)) + '</u>' : '';
-    return `<button class="${sinif}" data-ikili="${bi}-${ki}" aria-label="${kacis(x.d)}, okunuşu ${kacis(x.tr)}, örnek ${kacis(x.w)}">
-      <b>${d}</b><span>${kacis(x.tr)}</span><i>${w}</i>${wtr}</button>`;
+    const n = (x.ornek || []).length;
+    return `<button class="${sinif}" data-git="k-${bi}-${ki}" aria-label="${kacis(x.d)}, okunuşu ${kacis(x.tr)}, ${n} örnek kelime">
+      <b>${ikiliYaz(x)}</b><span>${kacis(x.tr)}</span><small>${n} kelime ›</small></button>`;
+  }
+  const ikiliYaz = (x) => (x.s < 0 ? kacis(x.d) : [...x.d].map((c, j) => (j === x.s ? `<s>${c}</s>` : c)).join(''));
+  // Kelime: ikiliden önce yeşil, ikili turuncu, sonra mavi; Türkçe okunuşta aynı renkler karşılık gelen kısımlarda
+  const ucRenk = (yazi, bas, uzun) => `<span class="r-on">${kacis(yazi.slice(0, bas))}</span><em>${kacis(yazi.slice(bas, bas + uzun))}</em><span class="r-son">${kacis(yazi.slice(bas + uzun))}</span>`;
+
+  // Bir sesin örnek kelimeler sayfası (#k-<bölüm>-<sıra>)
+  function kelimelerSayfasi(id) {
+    const [bi, ki] = id.slice(2).split('-').map(Number);
+    const x = window.IKILILER[bi] && window.IKILILER[bi][1][ki];
+    if (!x) return yapim('Bulunamadı');
+    const sira = x.c > 1 ? ` · ${x.n + 1}. ses` : '';
+    return `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik orta">${kacis(x.d)}${sira}</h1>
+      </div>
+      <div class="kelime-bas ses${x.n}"><b>${ikiliYaz(x)}</b><span>${kacis(x.tr)}</span></div>
+      <p class="aciklama orta">Bu kelimelerde <b>${kacis(x.d)}</b> "${kacis(x.tr)}" okunur${x.s >= 0 ? ' (üstü çizili harf okunmaz)' : ''}. Dokun ve dinle.</p>
+      <div class="kelime-liste">${x.ornek.map(([w, k, wtr, wk, wn]) => `
+        <button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(wtr)}">
+          <span class="ks"><b>${ucRenk(w, k, x.d.length)}</b><u>${ucRenk(wtr, wk, wn)}</u></span><i aria-hidden="true">🔊</i></button>`).join('')}
+      </div>
+      ${x.ornek.length < 10 ? `<p class="not">Bu ses İngilizcede az görülür; yaygın kelimelerde ${x.ornek.length} örnek bulundu.</p>` : ''}
+      <p class="not"><span class="r-on">Yeşil</span>: ikiliden önceki harfler · <em>turuncu</em>: ikili · <span class="r-son">mavi</span>: ikiliden sonraki harfler.
+        Türkçe okunuşta aynı renk aynı kısmı gösterir.</p>`;
   }
 
   const IKILI_ALT = [
@@ -70,16 +92,14 @@
         <button class="geri" id="geri" aria-label="Geri">←</button>
         <h1 class="baslik orta">2 Harfli Hecelerin Okunuşu</h1>
       </div>
-      <p class="aciklama">İngilizcede bazı harfler yan yana gelince <b>tek bir ses</b> verir. Kutuya dokun: örnek kelime okunur.</p>
+      <p class="aciklama">İngilizcede bazı harfler yan yana gelince <b>tek bir ses</b> verir. Kutuya dokun: o sesle okunan örnek kelimeler açılır.</p>
 
       ${window.IKILILER.map(([ad, l], bi) => `
         <h2 class="bolum">${kacis(ad)}</h2>
         <p class="bolum-alt">${IKILI_ALT[bi] || ''}</p>
         <div class="harf-tablo${bi === 2 ? ' uclu' : ''}">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
-      <p class="not">Kutuda yukarıdan aşağıya: harf ikilisi, Türkçe yaklaşık okunuşu, örnek kelime ve örnek kelimenin Türkçe okunuşu.
-        Turuncu kısımlar aynı sestir. Asıl telaffuz örnek kelimenin Amerikan İngilizcesi sesidir.<br>
-        <b>ė</b> = "i" ile "e" arası kısa ses (SHIP: şėp) · <b>th</b> = Türkçede olmayan peltek TH sesi.<br>
-        Üstü çizili harf okunmaz.</p>
+      <p class="not">Kutuda üstte harf ikilisi, altında Türkçe yaklaşık okunuşu var. Asıl telaffuz Amerikan İngilizcesi sesidir.<br>
+        <b>ė</b> = "i" ile "e" arası kısa ses · <b>th</b> = Türkçede olmayan peltek TH sesi · üstü çizili harf okunmaz.</p>
       <button class="buyuk-buton sinav-buton" data-git="sinav">🎮 Kendini Sına<small>10 soru · 3 can · bildiklerini test et</small></button>`,
     alfabe: () => `
       <div class="ust">
@@ -94,10 +114,10 @@
 
   function ciz() {
     const id = sayfa();
-    const sekme = MENU_SAYFASI[id] || id;
+    const sekme = id.startsWith('k-') ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
     if (id === 'sinav') { window.Sinav.baslat(); return; }
-    ekran.innerHTML = CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
+    ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
     ekran.scrollTop = 0;
     const geri = document.getElementById('geri');
     if (geri) geri.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; };
@@ -112,13 +132,12 @@
       window.Ses.harfSoyle(h.dataset.harf);
       return;
     }
-    const ik = e.target.closest('[data-ikili]');
-    if (ik) {
-      const [bi, ki] = ik.dataset.ikili.split('-').map(Number);
-      ekran.querySelectorAll('.harf.calan').forEach((x) => x.classList.remove('calan'));
-      ik.classList.add('calan');
-      setTimeout(() => ik.classList.remove('calan'), 900);
-      window.Ses.soyle(window.IKILILER[bi][1][ki].w.toLowerCase(), 0.8);
+    const ks = e.target.closest('[data-soyle]');
+    if (ks) {
+      ekran.querySelectorAll('.calan').forEach((x) => x.classList.remove('calan'));
+      ks.classList.add('calan');
+      setTimeout(() => ks.classList.remove('calan'), 900);
+      window.Ses.soyle(ks.dataset.soyle.toLowerCase(), 0.8);
       return;
     }
     const g = e.target.closest('[data-git]');

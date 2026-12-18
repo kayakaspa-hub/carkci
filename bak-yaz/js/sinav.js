@@ -44,7 +44,7 @@
     kelime(x, T) {
       const yanlis = T.filter((y) => y.wtr !== x.wtr).map((y) => y.w);
       return { tur: 'kelime', x, soru: `<span class="soru-kelime tr">${kacis(x.wtr)}</span>Bu hangi kelimenin okunuşu?`,
-        secenekler: sik(x.w, yanlis), aciklama: `${isaretli(x)} → ${trIsaretli(x)} (${kacis(x.a)})` };
+        secenekler: sik(x.w, yanlis), aciklama: `${isaretli(x)} → ${trIsaretli(x)}${x.a ? ' (' + kacis(x.a) + ')' : ''}` };
     },
     // 5. Okunmayan harf: şıklarda kelimenin okunan harfleri; okunmayan başka harf şık olmaz
     okunmaz(x) {
@@ -66,7 +66,7 @@
       const fark = rastgele(T.filter((y) => y.ses !== x.ses && !ayni.some((a) => a.w === y.w)));
       const l = karistir([...ayni, fark]);
       return { tur: 'farkli', x: fark, soru: 'Hangisinde <b>turuncu kısım farklı</b> okunur?', kelimeSik: true,
-        secenekler: l.map((y) => ({ m: isaretli(y), d: y === fark, w: y.w })),
+        secenekler: l.map((y) => ({ m: isaretli(y), d: y === fark, w: y.w, ses: y.ses })),
         aciklama: `${ayni.map(isaretli).join(', ')}: "${kacis(x.tr.replace('kısa ', ''))}" sesi · ${isaretli(fark)}: "${kacis(fark.tr)}"` };
     },
     // 7. Aynı mı farklı mı: aynı ikilinin farklı sesi (Hayır) ya da farklı ikililerin aynı sesi (Evet)
@@ -84,7 +84,7 @@
 
   // Yanlış yapılan ikililer daha sık gelir
   function agirlikliSec(havuz, kullanilan) {
-    const aday = havuz.filter((x) => !kullanilan.has(x.w));
+    const aday = havuz.filter((x) => !kullanilan.has(x.w));  // her ses bir oyunda en fazla bir kez
     const l = aday.length ? aday : havuz;
     const top = l.reduce((t, x) => t + 1 + 2 * (kayit.hata[x.d] || 0), 0);
     let r = Math.random() * top;
@@ -99,11 +99,18 @@
     const out = [];
     let son = '';
     for (let n = 0, deneme = 0; out.length < SORU_SAYISI && deneme < 500; deneme++) {
-      const x = agirlikliSec(out.length < 4 ? kolay : T, kullanilan);
+      const ana = agirlikliSec(out.length < 4 ? kolay : T, kullanilan);
       const turAdi = rastgele(Object.keys(TURLER).filter((t) => t !== son));
+      // Eksik ikili ve okunmaz soruları ana örnek kelimeyi (anlamı ve okunmayan harf bilgisi olan) kullanır;
+      // diğer sorular o sesin 10 örnek kelimesinden birini rastgele seçer
+      let x = ana;
+      if (!['eksik', 'okunmaz'].includes(turAdi) && ana.ornek && ana.ornek.length > 1) {
+        const [w, k, wtr, wk, wn] = rastgele(ana.ornek);
+        x = { ...ana, w, k, wtr, wk, wn, a: w === ana.w ? ana.a : '' };
+      }
       const q = TURLER[turAdi](x, T);
       if (!q || q.secenekler.length < 2 || q.secenekler.filter((o) => o.d).length !== 1) continue;
-      kullanilan.add(x.w); son = turAdi; n++;
+      kullanilan.add(ana.w); son = turAdi; n++;
       out.push(q);
     }
     return out;
