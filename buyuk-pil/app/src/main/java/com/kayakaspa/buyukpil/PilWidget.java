@@ -64,7 +64,7 @@ public class PilWidget extends AppWidgetProvider {
         AppWidgetManager mgr = AppWidgetManager.getInstance(context);
         int kare = mgr.getAppWidgetIds(new ComponentName(context, PilWidget.class)).length;
         int genis = mgr.getAppWidgetIds(new ComponentName(context, PilGenisWidget.class)).length;
-        if (kare + genis + HavaWidget.sayi(context) > 0) return;
+        if (kare + genis + HavaWidget.sayi(context) + SporWidget.sayi(context) > 0) return;
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(yenileIntent(context));
     }
@@ -77,6 +77,7 @@ public class PilWidget extends AppWidgetProvider {
         for (int id : ids) guncelle(context, mgr, id);
         PilGenisWidget.hepsiniGuncelle(context);
         HavaWidget.hepsiniGuncelle(context);
+        SporWidget.hepsiniGuncelle(context);
     }
 
     /** Ekran açıkken her 5 dakikada bir yeniler; telefon uykudayken uyandırmaz (pil harcamaz). */

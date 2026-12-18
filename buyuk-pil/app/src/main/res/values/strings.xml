@@ -7,4 +7,6 @@
     <string name="genis_aciklama">Solda saat ve tarih, sağda büyük pil yüzdesi</string>
     <string name="hava_name">Büyük Pil – Hava</string>
     <string name="hava_aciklama">Şanlıurfa: dün, bugün ve yarın sıcaklık</string>
+    <string name="spor_name">Büyük Pil – Spor</string>
+    <string name="spor_aciklama">Spor kaydı: son 7 / 30 gün çubuk grafik ve toplam</string>
 </resources>

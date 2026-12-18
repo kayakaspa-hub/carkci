@@ -54,6 +54,16 @@ public class MainActivity extends Activity {
         lp4.topMargin = dp(10);
         kok.addView(hava, lp4);
 
+        Button spor = new Button(this);
+        spor.setText("Spor şeridini ekle");
+        spor.setTextSize(18);
+        spor.setAllCaps(false);
+        spor.setOnClickListener(v -> widgetEkle(SporWidget.class));
+        LinearLayout.LayoutParams lp5 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp5.topMargin = dp(10);
+        kok.addView(spor, lp5);
+
         Button ekle = new Button(this);
         ekle.setText("Kare widget'ı ekle (sadece pil)");
         ekle.setTextSize(18);
