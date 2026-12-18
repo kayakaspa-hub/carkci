@@ -15,13 +15,13 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Şanlıurfa için dün / bugün / yarın sıcaklıkları (Open-Meteo, anahtarsız ve ücretsiz). */
+/** Şanlıurfa için 5 günlük sıcaklık (2 gün önce … 2 gün sonra) (Open-Meteo, anahtarsız ve ücretsiz). */
 final class Hava {
 
     private static final String ADRES = "https://api.open-meteo.com/v1/forecast"
             + "?latitude=37.16&longitude=38.80"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-            + "&timezone=Europe%2FIstanbul&past_days=1&forecast_days=2";
+            + "&timezone=Europe%2FIstanbul&past_days=2&forecast_days=3";
 
     private static final long SURE_MS = 60 * 60 * 1000L; // saatte bir
     private static volatile boolean indiriliyor = false;
@@ -29,7 +29,7 @@ final class Hava {
     private Hava() {}
 
     private static SharedPreferences ayar(Context c) {
-        return c.getSharedPreferences("hava", Context.MODE_PRIVATE);
+        return c.getSharedPreferences("hava5", Context.MODE_PRIVATE);
     }
 
     static String bugun() {
@@ -75,15 +75,15 @@ final class Hava {
             JSONArray kod = g.getJSONArray("weather_code");
             JSONArray enYuksek = g.getJSONArray("temperature_2m_max");
             JSONArray enDusuk = g.getJSONArray("temperature_2m_min");
-            if (gunler.length() < 3) return false;
+            if (gunler.length() < 5) return false;
 
             SharedPreferences.Editor e = ayar(c).edit();
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 5; i++) {
                 e.putInt("kod" + i, kod.optInt(i, -1));
                 e.putInt("max" + i, (int) Math.round(enYuksek.optDouble(i, Double.NaN)));
                 e.putInt("min" + i, (int) Math.round(enDusuk.optDouble(i, Double.NaN)));
             }
-            e.putString("gun", gunler.getString(1)); // ortadaki gün = bugün
+            e.putString("gun", gunler.getString(2)); // ortadaki gün = bugün
             e.putLong("zaman", System.currentTimeMillis());
             e.apply();
             return true;
@@ -94,7 +94,7 @@ final class Hava {
         }
     }
 
-    /** i: 0 dün, 1 bugün, 2 yarın. Veri bugüne ait değilse null döner. */
+    /** i: 0 evvelsi gün, 1 dün, 2 bugün, 3 yarın, 4 öbür gün. Veri bugüne ait değilse null döner. */
     static int[] gun(Context c, int i) {
         SharedPreferences p = ayar(c);
         if (!bugun().equals(p.getString("gun", ""))) return null;

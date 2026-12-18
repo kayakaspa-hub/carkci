@@ -4,22 +4,22 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
+import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.widget.RemoteViews;
 
-/** Koyu petrol renkli ince şerit: Şanlıurfa — dün / bugün / yarın. */
+import java.util.Calendar;
+
+/** Koyu petrol şerit: Şanlıurfa — 2 gün önce, dün, bugün, yarın, öbür gün. */
 public class HavaWidget extends AppWidgetProvider {
 
-    private static final int ETIKET = Color.parseColor("#A9CDD3");
-    private static final int BUGUN = Color.parseColor("#8FDCEB");
-    private static final int BEYAZ = Color.WHITE;
+    private static final String[] GUN_ADI = {"", "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"};
+    private static final int[] AD = {R.id.g0_ad, R.id.g1_ad, R.id.g2_ad, R.id.g3_ad, R.id.g4_ad};
+    private static final int[] UST = {R.id.g0_ust, R.id.g1_ust, R.id.g2_ust, R.id.g3_ust, R.id.g4_ust};
+    private static final int[] ALT = {R.id.g0_alt, R.id.g1_alt, R.id.g2_alt, R.id.g3_alt, R.id.g4_alt};
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
@@ -54,45 +54,47 @@ public class HavaWidget extends AppWidgetProvider {
         for (int id : ids) guncelle(context, mgr, id);
     }
 
-    private static void ekle(SpannableStringBuilder sb, String metin, int renk, boolean kalin) {
-        int bas = sb.length();
-        sb.append(metin);
-        sb.setSpan(new ForegroundColorSpan(renk), bas, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (kalin) sb.setSpan(new StyleSpan(Typeface.BOLD), bas, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    private static String etiket(int i) {
+        if (i == 1) return "Dün";
+        if (i == 2) return "Bugün";
+        if (i == 3) return "Yarın";
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_YEAR, i - 2);
+        return GUN_ADI[c.get(Calendar.DAY_OF_WEEK)];
     }
 
     static void guncelle(Context context, AppWidgetManager mgr, int id) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.hava_widget);
 
-        int[] dun = Hava.gun(context, 0);
-        int[] bugun = Hava.gun(context, 1);
-        int[] yarin = Hava.gun(context, 2);
-
-        SpannableStringBuilder s0 = new SpannableStringBuilder();
-        ekle(s0, "Dün ", ETIKET, false);
-        ekle(s0, dun == null ? "—" : dun[1] + "°", BEYAZ, true);
-        v.setTextViewText(R.id.dun, s0);
-
-        SpannableStringBuilder s1 = new SpannableStringBuilder();
-        if (bugun != null) ekle(s1, Hava.simge(bugun[0]) + " ", BEYAZ, false);
-        ekle(s1, "Bugün ", BUGUN, false);
-        ekle(s1, bugun == null ? "—" : bugun[1] + "° / " + bugun[2] + "°", BEYAZ, true);
-        v.setTextViewText(R.id.bugun, s1);
-
-        SpannableStringBuilder s2 = new SpannableStringBuilder();
-        ekle(s2, "Yarın ", ETIKET, false);
-        ekle(s2, yarin == null ? "—" : yarin[1] + "°", BEYAZ, true);
-        v.setTextViewText(R.id.yarin, s2);
-
-        // Şerit büyütülürse yazılar da biraz büyür.
+        // Şerit büyütülürse yazılar da büyür.
         Bundle o = mgr.getAppWidgetOptions(id);
-        int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 50);
-        if (h <= 0) h = 50;
-        float orta = Math.max(15f, Math.min(h * 0.30f, 26f));
-        float yan = Math.max(13f, orta - 2f);
-        v.setTextViewTextSize(R.id.bugun, TypedValue.COMPLEX_UNIT_SP, orta);
-        v.setTextViewTextSize(R.id.dun, TypedValue.COMPLEX_UNIT_SP, yan);
-        v.setTextViewTextSize(R.id.yarin, TypedValue.COMPLEX_UNIT_SP, yan);
+        int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70);
+        int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320);
+        if (h <= 0) h = 70;
+        if (w <= 0) w = 320;
+        float olcek = Math.max(0.8f, Math.min(Math.min(h / 72f, w / 330f), 1.7f));
+
+        for (int i = 0; i < 5; i++) {
+            boolean bugun = i == 2;
+            v.setTextViewText(AD[i], etiket(i));
+
+            int[] g = Hava.gun(context, i);
+            if (g == null) {
+                v.setTextViewText(UST[i], "—");
+                v.setTextViewText(ALT[i], " ");
+            } else {
+                SpannableStringBuilder sb = new SpannableStringBuilder();
+                sb.append(Hava.simge(g[0]));
+                sb.setSpan(new RelativeSizeSpan(0.85f), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.append(" ").append(String.valueOf(g[1])).append("°");
+                v.setTextViewText(UST[i], sb);
+                v.setTextViewText(ALT[i], g[2] + "°");
+            }
+
+            v.setTextViewTextSize(AD[i], TypedValue.COMPLEX_UNIT_SP, 12 * olcek);
+            v.setTextViewTextSize(UST[i], TypedValue.COMPLEX_UNIT_SP, (bugun ? 18 : 16) * olcek);
+            v.setTextViewTextSize(ALT[i], TypedValue.COMPLEX_UNIT_SP, 12 * olcek);
+        }
 
         v.setOnClickPendingIntent(R.id.kok, PilWidget.yenileIntent(context));
         mgr.updateAppWidget(id, v);

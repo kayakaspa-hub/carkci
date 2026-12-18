@@ -4,7 +4,7 @@
     android:initialLayout="@layout/hava_widget"
     android:previewLayout="@layout/hava_widget"
     android:minWidth="250dp"
-    android:minHeight="40dp"
+    android:minHeight="60dp"
     android:minResizeWidth="180dp"
     android:minResizeHeight="40dp"
     android:targetCellWidth="4"
