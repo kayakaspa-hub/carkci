@@ -1,121 +1,74 @@
-# İngilizce ses dosyalarını Google Cloud Text-to-Speech ile üretir: tek tek sesler (/æ/, /k/ ...), bütün kelimeler
-# (Amerikan ve İngiliz ayrı ayrı), heceler ve harf grupları (Amerikan, IPA'dan).
-# GitHub Actions'ta çalışır (.github/workflows/ingilizce-ses.yml); API anahtarı GOOGLE_TTS_API_KEY sırrından okunur,
-# uygulamaya hiçbir anahtar girmez. Çıktı: ses/us, ses/uk, ses/kelime/us, ses/kelime/uk, ses/parca ve js/ses-dosyalari.js
-# Elle çalıştırmak için: GOOGLE_TTS_API_KEY=... python3 tools/ses-uret.py
+# İngilizce Telaffuz: uygulamadaki sesleri Google Cloud Text-to-Speech ile üretir (yalnızca Amerikan İngilizcesi).
+# Üretilenler: 26 harfin adı (ses/harf/A.mp3 ...) ve uygulamada geçen bütün kelimeler (ses/kelime/cat.mp3 ...).
+# Kelimeler js/ikililer.js ve js/harfsesleri.js'ten okunur. Çıktı listesi: js/ses-dosyalari.js
+# GitHub Actions'ta çalışır (.github/workflows/ingilizce-ses.yml); anahtar GOOGLE_TTS_API_KEY sırrından okunur,
+# uygulamaya hiçbir anahtar girmez. Elle: GOOGLE_TTS_API_KEY=... python3 malzeme/tools/ses-uret.py
 import base64, json, os, sys, urllib.request, urllib.error
 
-KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UYG = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # bak-yaz
 ANAHTAR = os.environ.get('GOOGLE_TTS_API_KEY', '').strip()
 if not ANAHTAR:
-    sys.exit('GOOGLE_TTS_API_KEY tanımlı değil. GitHub > Settings > Secrets and variables > Actions bölümüne ekleyin.')
-
-SESLER = {
-    'us': ('en-US', os.environ.get('SES_US', 'en-US-Neural2-F')),
-    'uk': ('en-GB', os.environ.get('SES_UK', 'en-GB-Neural2-A')),
-}
-liste = json.load(open(os.path.join(KOK, 'tools/ses-listesi.json'), encoding='utf-8'))
+    sys.exit('GOOGLE_TTS_API_KEY tanımlı değil.')
+DIL = 'en-US'
+SES_ADI = os.environ.get('SES_US', 'en-US-Neural2-F')
 URL = 'https://texttospeech.googleapis.com/v1/text:synthesize?key=' + ANAHTAR
+YENILE = os.environ.get('URET_HEPSI') == '1'  # 1 ise var olan dosyalar da yeniden üretilir
 
 
-def iste(govde):
+def iste(girdi, hiz):
+    govde = {'input': girdi, 'voice': {'languageCode': DIL, 'name': SES_ADI},
+             'audioConfig': {'audioEncoding': 'MP3', 'sampleRateHertz': 24000, 'speakingRate': hiz}}
     req = urllib.request.Request(URL, data=json.dumps(govde).encode(), headers={'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
-
-
-def uret(ipa, dil, ad):
-    # Tek bir ses: SSML phoneme etiketiyle IPA'dan okutulur; biraz yavaş ve kısa sessizlikle
-    ssml = f'<speak><prosody rate="85%"><phoneme alphabet="ipa" ph="{ipa}">a</phoneme></prosody></speak>'
-    govde = {'input': {'ssml': ssml}, 'voice': {'languageCode': dil, 'name': ad},
-             'audioConfig': {'audioEncoding': 'MP3', 'sampleRateHertz': 24000}}
     try:
-        return iste(govde)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return base64.b64decode(json.load(r)['audioContent'])
     except urllib.error.HTTPError as e:
-        if e.code == 400:  # ses adı bulunamazsa dilin varsayılan sesiyle dene
-            govde['voice'] = {'languageCode': dil}
-            return iste(govde)
-        raise
+        sys.exit(f'Google hata verdi ({e.code}): {e.read().decode(errors="replace")[:500]}')
 
 
 def js_veri(dosya):
-    metin = open(os.path.join(KOK, dosya), encoding='utf-8').read()
+    metin = open(os.path.join(UYG, dosya), encoding='utf-8').read()
     return json.loads(metin.split('window.', 1)[1].split('= ', 1)[1].strip().rstrip(';'))
 
 
-def kelime_listesi():
-    """Uygulamada seslendirilen bütün tek kelimeler: kelime analizi, ders örnekleri ve alfabe örnekleri."""
-    w = set(js_veri('js/heceler.js'))  # oyundaki 240 kelime ve deneme kelimeleri burada
-    for o in json.dumps(js_veri('js/alfabe.js')).split('"w": "')[1:]:
-        w.add(o.split('"', 1)[0])
-    for o in json.dumps(js_veri('js/mufredat.js')).split('"w": "')[1:]:
-        w.add(o.split('"', 1)[0])
-    return sorted(x for x in w if x.isalpha())
+def kelimeler():
+    w = set()
+    for _, liste in js_veri('js/ikililer.js'):
+        for e in liste:
+            w.add(e['w'])
+            w.update(o[0] for o in e.get('ornek', []))
+    for h in js_veri('js/harfsesleri.js'):
+        for s in h['sesler']:
+            w.update(o[0] for o in s['ornek'])
+    return sorted(x.lower() for x in w if x.isalpha())
 
 
-def parca_listesi():
-    """Hecelerin ve harf gruplarının IPA'ları (Amerikan). Kimlik: vurgu işaretleri atılmış IPA'nın UTF-8 onaltılık kodu."""
-    out = {}
-    for v in js_veri('js/heceler.js').values():
-        for ipa in [h[2] for h in v['h']] + [x[1] for x in v['hf'] if x[1]]:
-            temiz = re.sub(r'[/ˈˌ.]', '', ipa)
-            if temiz:
-                out[temiz.encode('utf-8').hex()] = temiz
-    return out
-
-
-def kelime_uret(w, dil, ad):
-    govde = {'input': {'text': w.lower()}, 'voice': {'languageCode': dil, 'name': ad},
-             'audioConfig': {'audioEncoding': 'MP3', 'sampleRateHertz': 24000, 'speakingRate': 0.9}}
-    try:
-        return iste(govde)
-    except urllib.error.HTTPError as e:
-        if e.code == 400:
-            govde['voice'] = {'languageCode': dil}
-            return iste(govde)
-        raise
-
-
-def yaz(yol, cevap):
+def yaz(yol, veri):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, 'wb') as f:
-        f.write(base64.b64decode(cevap['audioContent']))
+        f.write(veri)
 
 
-import re
-# Daha önce üretilmiş dosyalar yeniden üretilmez (kota tasarrufu); ÜRET_HEPSİ=1 ile hepsi yenilenir.
-YENILE = os.environ.get('URET_HEPSI') == '1'
-var = lambda yol: os.path.exists(yol) and not YENILE
-
-# 1) Tek tek sesler (fonemler): her aksan kendi sesiyle ve kendi IPA'sıyla
-for aksan, (dil, ad) in SESLER.items():
-    for kimlik, ipa in liste.items():
-        yol = os.path.join(KOK, 'ses', aksan, kimlik + '.mp3')
-        if not var(yol):
-            yaz(yol, uret(ipa[aksan], dil, ad)); print(aksan, kimlik, ipa[aksan])
-# 2) Kelimeler: Amerikan ve İngiliz sesleri ayrı ayrı (biri öbürünün yerine kullanılmaz)
-for aksan, (dil, ad) in SESLER.items():
-    for w in kelime_listesi():
-        yol = os.path.join(KOK, 'ses', 'kelime', aksan, w + '.mp3')
-        if not var(yol):
-            yaz(yol, kelime_uret(w, dil, ad)); print('kelime', aksan, w)
-# 3) Heceler ve harf grupları: yalnızca Amerikan (İngiliz hece IPA'sı kaynakta yok)
-dil, ad = SESLER['us']
-for kimlik, ipa in parca_listesi().items():
-    yol = os.path.join(KOK, 'ses', 'parca', kimlik + '.mp3')
-    if not var(yol):
-        yaz(yol, uret(ipa, dil, ad)); print('parca', ipa)
+uretilen = 0
+for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+    yol = os.path.join(UYG, 'ses', 'harf', L + '.mp3')
+    if YENILE or not os.path.exists(yol):
+        ssml = f'<speak><say-as interpret-as="characters">{L}</say-as></speak>'
+        yaz(yol, iste({'ssml': ssml}, 0.85)); uretilen += 1
+for w in kelimeler():
+    yol = os.path.join(UYG, 'ses', 'kelime', w + '.mp3')
+    if YENILE or not os.path.exists(yol):
+        yaz(yol, iste({'text': w}, 0.85)); uretilen += 1
 
 
-def mevcut(klasor):
-    k = os.path.join(KOK, 'ses', klasor)
+def mevcut(k):
+    k = os.path.join(UYG, 'ses', k)
     return sorted(f[:-4] for f in os.listdir(k) if f.endswith('.mp3')) if os.path.isdir(k) else []
 
 
-hazir = {'us': mevcut('us'), 'uk': mevcut('uk'), 'kelime_us': mevcut('kelime/us'), 'kelime_uk': mevcut('kelime/uk'), 'parca': mevcut('parca')}
-with open(os.path.join(KOK, 'js/ses-dosyalari.js'), 'w', encoding='utf-8') as f:
-    f.write('// .github/workflows/ingilizce-ses.yml tarafından üretildi: hangi ses dosyaları var.\n')
-    f.write('// us/uk: tek tek sesler · kelime_us/kelime_uk: kelimeler · parca: hece ve harf grupları (Amerikan).\n')
-    f.write('// Google Cloud Text-to-Speech ile üretilmiş yapay sesler (insan kaydı değil). Aksanlar birbirinin yerine kullanılmaz.\n')
+hazir = {'ses': SES_ADI, 'harf': mevcut('harf'), 'kelime': mevcut('kelime')}
+with open(os.path.join(UYG, 'js/ses-dosyalari.js'), 'w', encoding='utf-8') as f:
+    f.write('// malzeme/tools/ses-uret.py tarafından üretildi (GitHub Actions). Elle değiştirme.\n')
+    f.write('// Google Cloud Text-to-Speech ile üretilmiş Amerikan İngilizcesi sesleri (insan kaydı değil).\n')
     f.write('window.SES_DOSYALARI = ' + json.dumps(hazir) + ';\n')
-print('Bitti:', {k: len(v) for k, v in hazir.items()})
+print('Bitti. Yeni üretilen:', uretilen, '· harf:', len(hazir['harf']), '· kelime:', len(hazir['kelime']))

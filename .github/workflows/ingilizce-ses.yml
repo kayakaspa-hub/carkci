@@ -1,17 +1,15 @@
 name: İngilizce Telaffuz ses dosyaları
 
-# Tek tek İngilizce seslerin mp3 dosyalarını Google Cloud Text-to-Speech ile üretir ve depoya ekler.
+# Harf adlarının ve kelimelerin Amerikan İngilizcesi mp3 dosyalarını Google Cloud Text-to-Speech ile üretir ve depoya ekler.
 # Gerekli: depo sırrı GOOGLE_TTS_API_KEY (Settings > Secrets and variables > Actions).
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'bak-yaz/malzeme/tools/ses-listesi.json'
       - 'bak-yaz/malzeme/tools/ses-uret.py'
-      - 'bak-yaz/malzeme/js/heceler.js'
-      - 'bak-yaz/malzeme/js/mufredat.js'
-      - 'bak-yaz/malzeme/js/alfabe.js'
+      - 'bak-yaz/js/ikililer.js'
+      - 'bak-yaz/js/harfsesleri.js'
 
 permissions:
   contents: write
@@ -43,6 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add bak-yaz/malzeme/ses bak-yaz/malzeme/js/ses-dosyalari.js
+          git add bak-yaz/ses bak-yaz/js/ses-dosyalari.js
           git diff --cached --quiet || git commit -m "İngilizce Telaffuz: ses dosyaları üretildi"
+          git pull --rebase -q origin main || true
           git push

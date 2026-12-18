@@ -17,8 +17,28 @@
     bilgiZaman = setTimeout(() => k.classList.remove('acik'), 3500);
   }
 
+  // Hazır ses dosyaları (Google Cloud ile üretilmiş Amerikan sesi): varsa onlar çalınır, yoksa telefonun sesi
+  const DOSYA = window.SES_DOSYALARI || {};
+  const kume = (a) => new Set(a || []);
+  const HARF = kume(DOSYA.harf), KELIME = kume(DOSYA.kelime);
+  let calan = null;
+  function dosyaCal(yol, yedek) {
+    if (konusma) konusma.cancel();
+    if (calan) { calan.pause(); calan = null; }
+    const a = new Audio(yol);
+    calan = a;
+    a.play().catch(() => { if (calan === a) yedek(); });
+    a.onerror = () => { if (calan === a) yedek(); };
+  }
+
   // metin: İngilizce okunacak metin; hiz: 0.5–1
   function soyle(metin, hiz = 0.85) {
+    const w = String(metin).trim().toLowerCase();
+    if (KELIME.has(w)) return dosyaCal('ses/kelime/' + w + '.mp3', () => telefonla(metin, hiz));
+    telefonla(metin, hiz);
+  }
+
+  function telefonla(metin, hiz) {
     if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
     const v = amerikanSesi();
     // Ses listesi boş gelirse (bazı tarayıcılar listeyi vermez) en-US diliyle okunması tarayıcıya bırakılır
@@ -26,6 +46,7 @@
       bilgi('Bu telefonda Amerikan İngilizcesi sesi yok. Ayarlar → Metin okuma çıkışı bölümünden "English (United States)" sesini yükleyebilirsin.');
       return;
     }
+    if (calan) { calan.pause(); calan = null; }
     konusma.cancel();
     const u = new SpeechSynthesisUtterance(metin);
     u.lang = 'en-US';
@@ -35,7 +56,9 @@
   }
 
   // Harfin adını okur: "A." gibi noktalı yazılınca sesler harfi adıyla okur
-  const harfSoyle = (L) => soyle(L + '.', 0.8);
+  const harfSoyle = (L) => (HARF.has(L)
+    ? dosyaCal('ses/harf/' + L + '.mp3', () => telefonla(L + '.', 0.8))
+    : telefonla(L + '.', 0.8));
 
   // Oyun efektleri (Web Audio ile kısa tonlar)
   let ctx = null;
