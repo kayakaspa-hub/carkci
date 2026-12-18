@@ -196,6 +196,13 @@ button { font: inherit; }
 .kelime-satir i { font-style: normal; font-size: 22px; }
 .r-on { color: #3d8a2c; }
 .r-son { color: #3f6fc0; }
+/* Ses parçaları: her harf grubu ve Türkçe okunuştaki karşılığı aynı renk; ikili turuncu, okunmayan gri */
+.kelime-satir b .pr { border-bottom: 3px solid currentColor; margin-right: 2px; padding: 0 1px; }
+.kelime-satir b .pr.psil { border-bottom-style: dashed; }
+.kelime-satir b em.pr { color: var(--turuncu); }
+.p0 { color: #3d8a2c; } .p1 { color: #3f6fc0; } .p2 { color: #7a52c9; } .p3 { color: #b0457f; }
+.psil { color: #b8b0c6; }
+.tire { color: #b8b0c6; }
 
 /* Harflerin Sesleri */
 .harf.ses-harf { gap: 2px; }

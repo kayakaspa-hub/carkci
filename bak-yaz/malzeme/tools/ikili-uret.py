@@ -191,6 +191,30 @@ def ornek_bilgi(w, d, beklenen, tr):
     return [w, i, wtr, wk, wn]
 
 
+def parcalar(w, i, wtr):
+    """Kelimeyi ses parçalarına böler: [[harfler, Türkçe okunuş, ikili mi 1/0], ...]. İkiliye ait harfler tek parça;
+    okunmayan harfin okunuşu ''. Türkçe parçaların birleşimi wtr'ye eşit olmalı (heceler '-' ile)."""
+    fon = sozluk.telaffuz(w)[0]
+    trs = []
+    for hi, hece in enumerate(sozluk.hecele(fon)):
+        for j, (f, v) in enumerate(hece):
+            t = ('a' if v == 1 else 'ı') if f == 'AH' else 'ır' if f == 'ER' else \
+                'y' if f == 'Y' and j + 1 < len(hece) and hece[j + 1][0] == 'UW' else TR[f]
+            trs.append(('-' if hi and j == 0 else '') + t)
+    out, konum, fi = [], 0, 0
+    for g, fl in harf.hizala(w, fon):
+        t = ''.join(trs[fi:fi + len(fl)]); fi += len(fl)
+        ana = 1 if konum >= i and konum + len(g) <= i + 2 else 0
+        if ana and out and out[-1][2]:
+            out[-1][0] += g; out[-1][1] += t
+        else:
+            out.append([g, t, ana])
+        konum += len(g)
+    assert ''.join(x[1] for x in out) == wtr, (w, out, wtr)
+    assert ''.join(x[0] for x in out) == w
+    return out
+
+
 for b in out:
     for x in b[1]:
         beklenen = x['ses'].strip('/')
@@ -207,7 +231,7 @@ for b in out:
             o = ornek_bilgi(w, x['d'], beklenen, x['tr'])
             if o:
                 liste.append(o)
-        x['ornek'] = liste
+        x['ornek'] = [o + [parcalar(o[0], o[1], o[2])] for o in liste]
         print('  ', x['d'], x['tr'], len(liste), ' '.join(o[0] for o in liste))
 
 # Sınav "eksik ikili" sorusu için güvenli yanlış şıklar: yerine konunca sözlükte gerçek bir kelime OLUŞTURMAYAN ikililer
@@ -234,6 +258,6 @@ with open(yol, 'w', encoding='utf-8') as f:
     f.write('//   ses: ikilinin sesi (IPA), ipa: kelimenin Amerikan IPA\'sı (CMU), s: okunmayan harfin ikilideki yeri ya da -1,\n')
     f.write('//   wtr: kelimenin Türkçe yaklaşık okunuşu, wk/wn: ikilinin okunuşunun wtr içindeki yeri ve uzunluğu,\n')
     f.write('//   n: ikilinin kaçıncı sesi (0 en yaygın), c: ikilinin ses sayısı,\n')
-    f.write('//   ornek: en fazla 10 örnek kelime [kelime, ikilinin yeri, Türkçe okunuş, okunuştaki yeri, uzunluğu] (ilki w) }]]\n')
+    f.write('//   ornek: en fazla 10 örnek kelime [kelime, ikilinin yeri, Türkçe okunuş, okunuştaki yeri, uzunluğu,\n//     ses parçaları [[harfler, Türkçe okunuş, ikili mi]]] (ilki w) }]]\n')
     f.write('window.IKILILER = ' + json.dumps(out, ensure_ascii=False) + ';\n')
 print('yazıldı:', sum(len(x[1]) for x in out), 'ikili')

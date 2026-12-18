@@ -85,6 +85,27 @@
   const ucRenk = (yazi, bas, uzun) => `<span class="r-on">${kacis(yazi.slice(0, bas))}</span><em>${kacis(yazi.slice(bas, bas + uzun))}</em><span class="r-son">${kacis(yazi.slice(bas + uzun))}</span>`;
 
   // Bir sesin örnek kelimeler sayfası (#k-<bölüm>-<sıra>)
+  // Kelimeyi ses parçalarıyla renklendirir: ikili turuncu, diğer parçalar sırayla 4 renk, okunmayan gri.
+  // Döner: [kelime HTML'i, Türkçe okunuş HTML'i]
+  function parcaRenk(p) {
+    let sira = 0, w = '', tr = '';
+    for (const [g, t, ana] of p) {
+      if (ana) {
+        w += `<em class="pr">${kacis(g)}</em>`;
+      } else if (!t) {
+        w += `<span class="pr psil">${kacis(g)}</span>`;
+        continue;
+      } else {
+        w += `<span class="pr p${sira % 4}">${kacis(g)}</span>`;
+      }
+      const tire = t[0] === '-';
+      const govde = kacis(tire ? t.slice(1) : t);
+      tr += (tire ? '<span class="tire">-</span>' : '') + (ana ? `<em>${govde}</em>` : `<span class="p${sira % 4}">${govde}</span>`);
+      if (!ana) sira++;
+    }
+    return [w, tr];
+  }
+
   function kelimelerSayfasi(id) {
     const [bi, ki] = id.slice(2).split('-').map(Number);
     const x = window.IKILILER[bi] && window.IKILILER[bi][1][ki];
@@ -97,13 +118,16 @@
       </div>
       <div class="kelime-bas ses${x.n}"><b>${ikiliYaz(x)}</b><span>${kacis(x.tr)}</span></div>
       <p class="aciklama orta">Bu kelimelerde <b>${kacis(x.d)}</b> "${kacis(x.tr)}" okunur${x.s >= 0 ? ' (üstü çizili harf okunmaz)' : ''}. Dokun ve dinle.</p>
-      <div class="kelime-liste">${x.ornek.map(([w, k, wtr, wk, wn]) => `
+      <div class="kelime-liste">${x.ornek.map(([w, k, wtr, wk, wn, p]) => {
+        const [rw, rtr] = p ? parcaRenk(p) : [ucRenk(w, k, x.d.length), ucRenk(wtr, wk, wn)];
+        return `
         <button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(wtr)}">
-          <span class="ks"><b>${ucRenk(w, k, x.d.length)}</b><u>${ucRenk(wtr, wk, wn)}</u></span><i aria-hidden="true">🔊</i></button>`).join('')}
+          <span class="ks"><b>${rw}</b><u>${rtr}</u></span><i aria-hidden="true">🔊</i></button>`;
+      }).join('')}
       </div>
       ${x.ornek.length < 10 ? `<p class="not">Bu ses İngilizcede az görülür; yaygın kelimelerde ${x.ornek.length} örnek bulundu.</p>` : ''}
-      <p class="not"><span class="r-on">Yeşil</span>: ikiliden önceki harfler · <em>turuncu</em>: ikili · <span class="r-son">mavi</span>: ikiliden sonraki harfler.
-        Türkçe okunuşta aynı renk aynı kısmı gösterir.</p>`;
+      <p class="not">Her harf grubu ve altındaki okunuşu <span class="p0">aynı</span> <span class="p1">renkte</span>: hangi harfin hangi sesi verdiğini gösterir.
+        <em>Turuncu</em>: ${kacis(x.d)} · <span class="psil">gri, kesik çizgi</span>: okunmaz harf.</p>`;
   }
 
   const IKILI_ALT = [
