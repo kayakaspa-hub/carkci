@@ -241,3 +241,19 @@ button { font: inherit; }
 .kart-yazi b { font-size: clamp(18px, 6.1vw, 28px); overflow-wrap: normal; }
 .kart-yazi b.uzun { font-size: clamp(15.5px, 5vw, 21px); }
 .kart-yazi small { font-size: clamp(13px, 4.2vw, 16px); }
+
+/* Sessiz E sayfası */
+.kural-kutu { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 4px; padding: 14px; border-radius: 16px;
+  background: var(--turuncu-acik); border: 2px solid #f5b37c; }
+.kural-kutu span { display: flex; flex-direction: column; align-items: center; }
+.kural-kutu b { font-size: clamp(26px, 8vw, 34px); font-weight: 900; color: var(--mor-koyu); letter-spacing: 1px; }
+.kural-kutu u { text-decoration: none; font-size: 20px; font-weight: 800; color: var(--turuncu); }
+.kural-kutu i { font-style: normal; font-size: 18px; font-weight: 900; color: var(--soluk); }
+.cift-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.cift { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.cift > i { font-style: normal; font-size: 20px; font-weight: 900; color: var(--soluk); }
+.cift .kelime-satir { padding: 8px 12px; }
+.cift-liste.tekli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cift-liste .kelime-satir b { font-size: clamp(20px, 6.4vw, 26px); }
+.ses-bas.istisna { background: #fff4ea; border-color: #f5b37c; }
+.ses-bas.istisna b { font-size: 26px; }

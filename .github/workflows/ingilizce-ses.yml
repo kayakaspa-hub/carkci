@@ -10,6 +10,7 @@ on:
       - 'bak-yaz/malzeme/tools/ses-uret.py'
       - 'bak-yaz/js/ikililer.js'
       - 'bak-yaz/js/harfsesleri.js'
+      - 'bak-yaz/js/sessize.js'
 
 permissions:
   contents: write

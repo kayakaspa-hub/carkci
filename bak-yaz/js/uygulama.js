@@ -2,8 +2,8 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sinav: 'Kendini Sına' };
-  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', sinav: 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
@@ -30,6 +30,49 @@
     <rect x="6" y="12" width="40" height="44" rx="9" fill="#e6effc" stroke="#6f93d6" stroke-width="2"/><text x="26" y="44" text-anchor="middle" font-size="28" font-weight="900" fill="#3f6fc0">A</text>
     <path d="M53 24 q6 9 0 18 M61 17 q11 16 0 32 M69 10 q16 23 0 46" stroke="#f27a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
   </svg>`;
+
+  // Sessiz E kartının görseli: HATE, E silik
+  const SESSIZE_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <text x="4" y="45" font-size="25" font-weight="900" fill="#3d8a2c">H</text><text x="22" y="45" font-size="25" font-weight="900" fill="#f27a1a">A</text>
+    <text x="40" y="45" font-size="25" font-weight="900" fill="#3f6fc0">T</text><text x="57" y="45" font-size="25" font-weight="900" fill="#f9b77d">E</text>
+    <path d="M57 53 h17" stroke="#f27a1a" stroke-width="3" stroke-dasharray="4 3"/><path d="M22 53 h16" stroke="#f27a1a" stroke-width="3"/>
+    <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="900" fill="#f27a1a">ey</text>
+  </svg>`;
+
+  // Sessiz E kuralı sayfası (#sessize)
+  function sessizESayfasi() {
+    const v = window.SESSIZ_E || { bolum: [], istisna: [] };
+    const satir = ([w, tr, p]) => {
+      const [rw, rtr] = parcaRenk(p);
+      return `<button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(tr)}">
+        <span class="ks"><b>${rw}</b><u>${rtr}</u></span></button>`;
+    };
+    return `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik">Sessiz E Kuralı</h1>
+      </div>
+      <p class="aciklama">Kelime <b>ünlü + ünsüz + E</b> ile bitiyorsa: sondaki <b>E okunmaz</b>, önündeki ünlü <b>harfin kendi adıyla</b> okunur.</p>
+      <div class="kural-kutu">
+        <span><b>HAT</b><u>hät</u></span><i aria-hidden="true">+E →</i><span><b>HATE</b><u>heyt</u></span>
+      </div>
+      <p class="aciklama orta">Soldaki kelimede ünlü kısa okunur, sağdakinde E eklenince harfin adı gibi okunur. Dokun ve dinle.</p>
+      ${v.bolum.map((b, i) => `
+        <div class="ses-bas ses${i % 4}">
+          <span class="sn">${b.u} + E</span>
+          <b>${kacis(b.u)} → ${kacis(b.tr)}</b><i>harfin adı gibi</i>
+          ${b.u === 'U' ? '<small>T, D, L, R, S\'den sonra çoğu zaman yalnızca "u" okunur: TUBE, DUDE.</small>' : ''}
+        </div>
+        <div class="cift-liste">${b.cift.map(([a, c]) => `<div class="cift">${satir(a)}<i aria-hidden="true">→</i>${satir(c)}</div>`).join('')}</div>`).join('')}
+      <div class="ses-bas istisna">
+        <span class="sn">Kurala uymayanlar</span>
+        <b>-VE, -ME, -NE</b>
+        <small>İngilizcede kelime V ile bitmez; bu yüzden V'den sonra E yazılır ama ünlüyü uzatmaz. Çok sık kullanılan bu kelimeleri ezberle.</small>
+      </div>
+      <div class="cift-liste tekli">${v.istisna.map(satir).join('')}</div>
+      <p class="not"><em>Turuncu</em>: kurala giren ünlü ve sondaki E (kesik çizgi: okunmaz) · diğer renkler: harf grubu ve okunuşu aynı renk.
+        <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası.</p>`;
+  }
 
   // Harflerin Sesleri: harf sayfası (#h-A)
   function harfSesiSayfasi(L) {
@@ -144,7 +187,7 @@
     <path d="M100 37 q6.5 11 0 22 M108.5 29.5 q12 18.5 0 37" stroke="#f27a1a" stroke-width="5.5" fill="none" stroke-linecap="round"/></g></svg>`;
 
   // Kartların sırası = öğrenme sırası (uygulama kartında gösterilir)
-  const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler'];
+  const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler', 'Sessiz E'];
 
   const CIZ = {
     ana: () => `
@@ -169,6 +212,11 @@
       <button class="kart" data-git="ikili">
         ${IKILI_GORSEL}
         <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small></span>
+        <span class="kart-ok" aria-hidden="true">›</span>
+      </button>
+      <button class="kart" data-git="sessize">
+        ${SESSIZE_GORSEL}
+        <span class="kart-yazi"><b>SESSİZ E KURALI</b><small>HAT → HATE</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `
@@ -213,6 +261,7 @@
     const sekme = /^[kh]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
     if (id === 'sinav') { window.Sinav.baslat(); return; }
+    if (id === 'sessize') { ekran.innerHTML = sessizESayfasi(); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; }; return; }
     ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : id.startsWith('h-') ? harfSesiSayfasi(id.slice(2)) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
     ekran.scrollTop = 0;
     const geri = document.getElementById('geri');

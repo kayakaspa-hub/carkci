@@ -1,6 +1,6 @@
 # İngilizce Telaffuz: uygulamadaki sesleri Google Cloud Text-to-Speech ile üretir (yalnızca Amerikan İngilizcesi).
 # Üretilenler: 26 harfin adı (ses/harf/A.mp3 ...) ve uygulamada geçen bütün kelimeler (ses/kelime/cat.mp3 ...).
-# Kelimeler js/ikililer.js ve js/harfsesleri.js'ten okunur. Çıktı listesi: js/ses-dosyalari.js
+# Kelimeler js/ikililer.js, js/harfsesleri.js ve js/sessize.js'ten okunur. Çıktı listesi: js/ses-dosyalari.js
 # GitHub Actions'ta çalışır (.github/workflows/ingilizce-ses.yml); anahtar GOOGLE_TTS_API_KEY sırrından okunur,
 # uygulamaya hiçbir anahtar girmez. Elle: GOOGLE_TTS_API_KEY=... python3 malzeme/tools/ses-uret.py
 import base64, json, os, sys, urllib.request, urllib.error
@@ -40,6 +40,11 @@ def kelimeler():
     for h in js_veri('js/harfsesleri.js'):
         for s in h['sesler']:
             w.update(o[0] for o in s['ornek'])
+    se = js_veri('js/sessize.js')
+    for b in se['bolum']:
+        for a, c in b['cift']:
+            w.update([a[0], c[0]])
+    w.update(x[0] for x in se['istisna'])
     return sorted(x.lower() for x in w if x.isalpha())
 
 
