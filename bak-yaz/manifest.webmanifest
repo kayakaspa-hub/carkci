@@ -1,7 +1,7 @@
 {
   "name": "İngilizce Telaffuz",
-  "short_name": "İng. Telaffuz",
-  "description": "Sıfırdan İngilizce okuma ve telaffuz: harfler, sesler, heceler, kelimeler.",
+  "short_name": "İngilizce Telaffuz",
+  "description": "Sıfırdan Amerikan İngilizcesi okuma ve telaffuz: alfabe, harflerin sesleri, 2 harfli heceler.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

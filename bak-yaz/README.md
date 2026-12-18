@@ -13,7 +13,8 @@ Uygulama baştan, adım adım yeniden kuruluyor. Şimdilik yalnızca:
 - **Kendini Sına** (2 harfli heceler sayfasının en altındaki buton, `js/sinav.js`): oyun tarzı sınav — 10 soru, 3 can, seri bonusu (3+ seride +5), sonuçta 1–3 yıldız, en yüksek puan ve yanlış yapılan ikililer telefonda saklanır (`ingtel-sinav-ikili`); yanlış yapılanlar sonraki oyunlarda daha sık gelir. İlk 4 soru tek sesli ikililerden. 7 soru türü: dinle ve bul, eksik ikili, nasıl okunur, Türkçe okunuştan kelime, okunmayan harf, farklı olanı bul, aynı mı farklı mı. Sorular yalnızca doğrulanmış veriden üretilir ve o sesin örnek kelimelerinden rastgele seçer; her sorunun tek doğru cevabı olur (dinlemede aynı sesi veren ikililer, eksik ikilide yerine konunca sözlükte gerçek kelime oluşturanlar, okunmaz sorusunda okunmayan başka harfler şık olmaz).
 - Kelimeler, Pratik, İlerleme: **"Yapım aşamasında"**
 - **Yalnızca Amerikan İngilizcesi** öğretilir. Telefonda Amerikan (en-US) sesi yoksa başka aksanla okunmaz; kullanıcıya nedeni yazılır.
-- Uygulama adı, logosu (`icons/`) ve telefona ekleme (`manifest.webmanifest`)
+- Uygulama adı **İngilizce Telaffuz**, logosu (`icons/logo.svg`: mor zeminde beyaz konuşma balonu, içinde "Aa", yanında turuncu ses dalgaları; PNG'ler `rsvg-convert` ile üretildi) ve telefona ekleme (`manifest.webmanifest`)
+- **Ana sayfanın en üstünde uygulama kartı:** logo, ad, kısa açıklama ve öğrenme sırası (1 Alfabe · 2 Harf sesleri · 3 İkili harfler)
 
 | Dosya | Ne işe yarar |
 |---|---|

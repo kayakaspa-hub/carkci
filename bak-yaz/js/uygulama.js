@@ -112,9 +112,25 @@
     'Her satır bir ikili: <span class="r0">1. ses</span> <span class="r1">2. ses</span> <span class="r2">3. ses</span> <span class="r3">4. ses</span> (yalnız OU)',
   ];
 
+  // Uygulama logosu (icons/logo.svg ile aynı çizim): konuşma balonunda "Aa", turuncu ses dalgaları
+  const LOGO = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#fff4ea"/><g transform="translate(-7 4)">
+    <path d="M20 30 q0-11 11-11 h52 q11 0 11 11 v37 q0 11-11 11 h-29 l-18 15 v-15 h-5 q-11 0-11-11z" fill="#6a52c9"/>
+    <text x="57" y="62" text-anchor="middle" font-size="35" font-weight="900" fill="#fff">Aa</text>
+    <path d="M100 37 q6.5 11 0 22 M108.5 29.5 q12 18.5 0 37" stroke="#f27a1a" stroke-width="5.5" fill="none" stroke-linecap="round"/></g></svg>`;
+
+  // Kartların sırası = öğrenme sırası (uygulama kartında gösterilir)
+  const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler'];
+
   const CIZ = {
     ana: () => `
-      <h1 class="baslik">İngilizce Telaffuz</h1>
+      <div class="uygulama-kart">
+        ${LOGO}
+        <div class="uk-yazi">
+          <h1>İngilizce Telaffuz</h1>
+          <p>Sıfırdan Amerikan İngilizcesi okuma ve telaffuz. Adım adım, temelden.</p>
+          <div class="uk-yol">${ADIMLAR.map((a, i) => `<span>${i + 1} ${a}</span>`).join('')}</div>
+        </div>
+      </div>
       <button class="kart" data-git="alfabe">
         ${KUPLER}
         <span class="kart-yazi"><b>ALFABE</b><small>26 harf · dokun ve dinle</small></span>
@@ -122,7 +138,7 @@
       </button>
       <button class="kart" data-git="sesler">
         ${SES_GORSEL}
-        <span class="kart-yazi"><b>HARFLERİN SESLERİ</b><small>CAT'teki A gibi · dokun ve dinle</small></span>
+        <span class="kart-yazi"><b>HARFLERİN SESLERİ</b><small>CAT'teki A gibi</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
       <button class="kart" data-git="ikili">

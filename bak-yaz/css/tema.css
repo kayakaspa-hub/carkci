@@ -216,3 +216,21 @@ button { font: inherit; }
 .kelime-satir b s { color: #b8b0c6; text-decoration-thickness: 3px; }
 .harf-gecis { display: flex; justify-content: space-between; margin-top: 20px; }
 .btn-ince { border: 2px solid var(--kenar); background: var(--kart); color: var(--mor-koyu); font-size: 20px; font-weight: 900; border-radius: 14px; padding: 10px 20px; cursor: pointer; }
+
+/* Ana sayfa: uygulama kartı */
+.uygulama-kart { display: flex; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 24px; color: #fff;
+  background: linear-gradient(135deg, #5f48bd 0%, #8f7cc9 100%); box-shadow: var(--golge); }
+.uygulama-kart .logo { width: 76px; height: 76px; flex: 0 0 auto; border-radius: 18px; }
+.uk-yazi { min-width: 0; }
+.uk-yazi h1 { margin: 0; font-size: 25px; font-weight: 900; line-height: 1.15; }
+.uk-yazi p { margin: 5px 0 0; font-size: 15px; font-weight: 700; line-height: 1.4; opacity: .95; }
+.uk-yol { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.uk-yol span { font-size: 12.5px; font-weight: 800; background: rgba(255, 255, 255, .22); border-radius: 9px; padding: 3px 8px; }
+.uygulama-kart + .kart { margin-top: 16px; }
+.kart-yazi { min-width: 0; }
+.kart-yazi b { font-size: clamp(20px, 7.2vw, 28px); overflow-wrap: anywhere; }
+/* dar ekranlarda kart görseli ve başlığı küçülür (kelime bölünmez) */
+.kart-gorsel { width: clamp(62px, 22vw, 92px); height: auto; }
+.kart-yazi b { font-size: clamp(18px, 6.1vw, 28px); overflow-wrap: normal; }
+.kart-yazi b.uzun { font-size: clamp(15.5px, 5vw, 21px); }
+.kart-yazi small { font-size: clamp(13px, 4.2vw, 16px); }
