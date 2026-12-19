@@ -1,4 +1,4 @@
-// Pingo — ana sayfadaki maskot penguen. Posterinde genel ilerleme (4 bölümün ortalaması) yazar; posteri sol kanadıyla tutar.
+// Pingoli — ana sayfadaki maskot penguen. Posterinde genel ilerleme (4 bölümün ortalaması) yazar; posteri sol kanadıyla tutar.
 // Hareketler: sürekli hafif nefes; ara sıra göz kırpma, kanatla selam, posteri sallama, başını eğip merak etme, zıplama.
 // Dokununca zıplar. Gaga hep kapalıdır (konuşma yok).
 // Ayaklar nefeste sabittir, yalnızca zıplarken kalkar. Uygulama arka plandayken/başka sayfadayken durur;
@@ -14,7 +14,7 @@
     const tam = genel >= 100;
     const renk = tam ? '#3d8a2c' : '#f27a1a', cerceve = tam ? '#3d8a2c' : '#7a2ff2';
     const bar = (68 * Math.min(100, genel) / 100).toFixed(1);
-    return `<svg class="penguen" id="penguen" viewBox="0 0 260 262" role="img" aria-label="Pingo penguen, genel ilerleme yüzde ${genel}">
+    return `<svg class="penguen" id="penguen" viewBox="0 0 260 262" role="img" aria-label="Pingoli penguen, genel ilerleme yüzde ${genel}">
 <defs>
 <radialGradient id="pg-gb" cx=".4" cy=".28" r=".8"><stop offset="0" stop-color="#5a33c9"/><stop offset=".55" stop-color="#3a1b98"/><stop offset="1" stop-color="#24096e"/></radialGradient>
 <radialGradient id="pg-gw" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f7f2ff"/><stop offset="1" stop-color="#dccdf7"/></radialGradient>

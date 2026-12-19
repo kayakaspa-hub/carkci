@@ -1,4 +1,4 @@
-// Pingo (İngilizce telaffuz) — "Kendini Sına" testleri ve ustalık yüzdesi.
+// Pingoli (İngilizce telaffuz) — "Kendini Sına" testleri ve ustalık yüzdesi.
 // 4 bölüm: alfabe, sesler (harflerin sesleri), ikili (2 harfli heceler), kurallar (okuma kuralları).
 // Her bölüm "öğe"lerden oluşur (harf, harf sesi, ikili, kural bölümü). Bir öğe 2 kez üst üste doğru cevaplanınca
 // öğrenilmiş sayılır; yanlış cevap o öğeyi sıfırlar. Ustalık yüzdesi = dolu kutular / (öğe sayısı × 2).

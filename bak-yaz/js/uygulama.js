@@ -1,4 +1,4 @@
-// Pingo (İngilizce telaffuz) — uygulama kabuğu: alt menü ve sayfalar.
+// Pingoli (İngilizce telaffuz) — uygulama kabuğu: alt menü ve sayfalar.
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
@@ -267,7 +267,7 @@
         <div class="uk-ust">
           ${window.Penguen ? window.Penguen.svg(genelYuzde()) : ''}
           <div class="uk-yazi">
-            <h1>Pingo</h1>
+            <h1>Pingoli</h1>
             <svg class="uk-cizgi" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 10 Q60 0 116 7" stroke="#ffa51f" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
             <p>Sıfırdan Amerikan İngilizcesi okuma ve telaffuz. Adım adım, temelden.</p>
           </div>

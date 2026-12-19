@@ -1,6 +1,6 @@
-# Pingo (İngilizce Telaffuz)
+# Pingoli (İngilizce Telaffuz)
 
-Sıfırdan Amerikan İngilizcesi okuma ve telaffuz uygulaması. Logo: icons/pingo-256.png (kaynak: malzeme/logo/pingo-kaynak.png). Adres: https://kayakaspa-hub.github.io/carkci/bak-yaz/
+Sıfırdan Amerikan İngilizcesi okuma ve telaffuz uygulaması. Logo: icons/pingo-256.png (kaynak: malzeme/logo/pingoli-kaynak.png, yazı: malzeme/logo/pingoli-yazi-uret.py). Adres: https://kayakaspa-hub.github.io/carkci/bak-yaz/
 
 ## Şu anki durum (17 Aralık 2026)
 
