@@ -309,3 +309,5 @@ button { font: inherit; }
 .secenekler.buyuk .secenek { font-size: 28px; }
 .uk-yol span { font-size: clamp(11.5px, 3.7vw, 13.5px); padding: 6px 7px; }
 .uk-pirilti { width: clamp(38px, 12vw, 54px); height: auto; top: 6px; right: 8px; }
+.kart-yazi b.uzun { line-height: 1.1; }
+.kart-ilerleme { margin-top: 4px; }
