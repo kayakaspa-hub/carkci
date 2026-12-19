@@ -55,7 +55,7 @@
   const KURAL_LISTESI = [
     { git: 'sessize', ad: 'SESSİZ E', alt: 'HAT → HATE', g: ['HATE', 'heyt'] },
     { git: 'r-yumusak', ad: 'YUMUŞAK C VE G', alt: 'CAT "k" · CITY "s"', g: ['CITY', 'sė-ti'] },
-    { ad: "R'Lİ ÜNLÜLER", alt: 'CAR, FOR, HER', g: ['CAR', 'kar'] },
+    { git: 'r-rli', ad: "R'Lİ ÜNLÜLER", alt: 'CAR, FOR, HER', g: ['CAR', 'kar'] },
     { ad: "Y'NİN SESLERİ", alt: 'YES, MY, HAPPY', g: ['MY', 'may'] },
     { ad: '-ED VE -S SONLARI', alt: 'WALKED, DOGS', g: ['-ED', 't d ıd'] },
     { ad: 'VURGUSUZ ÜNLÜ', alt: 'ABOUT "ı-baut"', g: ['ABOUT', 'ı-baut'] },
@@ -284,7 +284,7 @@
       </button>
       <button class="kart" data-git="kurallar">
         ${KURAL_GORSEL}
-        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C…</small></span>
+        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C, R'li…</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `

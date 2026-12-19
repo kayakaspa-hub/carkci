@@ -28,10 +28,27 @@ KURALLAR = {
         'istisna': {'bas': 'G + E, I ama "g"', 'alt': 'G, C kadar düzenli değil: bu sık kelimelerde E veya I gelse de sert "g" kalır. Bunları ezberle.',
                     'k': ['[G]ET', '[G]IVE', '[G]IRL', '[G]IFT', 'BE[G]IN', 'TI[G]ER'], 'b': 'g'},
     },
+    'rli': {
+        'ad': "R'li Ünlüler",
+        'ozet': 'Ünlüden sonra <b>R</b> gelirse ünlünün sesi değişir ve R ile birlikte tek ses gibi okunur. Amerikan İngilizcesinde R her zaman net söylenir. <b>ER, IR, UR</b> üçü de aynı sesi verir: <b>"ır"</b>.',
+        'kutu': [['C[A]T', 'ä'], ['C[AR]', 'ar']],
+        'bolumler': [
+            {'bas': 'AR', 'tr': 'ar', 'alt': '"ar" okunur.', 'k': ['C[AR]', 'F[AR]M', 'ST[AR]', 'P[AR]K', 'H[AR]D', 'ST[AR]T'], 'b': 'ar'},
+            {'bas': 'OR', 'tr': 'or', 'alt': '"or" okunur.', 'k': ['F[OR]', 'C[OR]N', 'SH[OR]T', 'H[OR]SE', 'ST[OR]M', 'SP[OR]T'], 'b': 'or'},
+            {'bas': 'ER · IR · UR', 'tr': 'ır', 'alt': 'Üç farklı yazılış, tek ses: "ır".',
+             'k': ['H[ER]', 'T[ER]M', 'B[IR]D', 'G[IR]L', 'SH[IR]T', 'F[IR]ST', 'T[UR]N', 'H[UR]T', 'N[UR]SE', 'CH[UR]CH'], 'b': 'ır'},
+            {'bas': 'Kelime sonunda -ER, -OR, -AR', 'tr': 'ır', 'alt': 'Vurgusuz sonda üçü de "ır" okunur.',
+             'k': ['TEACH[ER]', 'SIST[ER]', 'DOCT[OR]', 'COL[OR]', 'DOLL[AR]', 'SUG[AR]'], 'b': 'ır'},
+        ],
+        'istisna': {'bas': 'W + OR, W + AR', 'alt': 'W, R\'li ünlüyü değiştirir: WOR "uır", WAR "uor" okunur. Bunları ezberle.',
+                    'k': ['W[OR]K=ır', 'W[OR]D=ır', 'W[OR]LD=ır', 'W[AR]=or', 'W[AR]M=or', 'W[AR]N=or'], 'b': ''},
+    },
 }
 
 
 def cozumle(isaretli, beklenen):
+    if '=' in isaretli:
+        isaretli, beklenen = isaretli.split('=')
     a = isaretli.index('['); b = isaretli.index(']')
     w = isaretli.replace('[', '').replace(']', '')
     bas, son = a, b - 1
@@ -44,14 +61,17 @@ def cozumle(isaretli, beklenen):
             trs.append(('-' if hi and j == 0 else '') + t)
     h = harf.hizala(w, fon)
     assert h, w
-    out, konum, fi, bulundu = [], 0, 0, None
+    out, konum, fi = [], 0, 0
     for g, fl in h:
         t = ''.join(trs[fi:fi + len(fl)])
-        isaret = 1 if konum == bas and konum + len(g) == son else 0
-        if isaret:
-            bulundu = t.lstrip('-')
-        out.append([g, t, isaret])
+        isaret = 1 if konum >= bas and konum + len(g) <= son else 0
+        if isaret and out and out[-1][2]:
+            out[-1][0] += g; out[-1][1] += t
+        else:
+            out.append([g, t, isaret])
         fi += len(fl); konum += len(g)
+    im = [x for x in out if x[2]]
+    bulundu = im[0][1].lstrip('-') if len(im) == 1 and im[0][0] == w[bas:son] else None
     tr = ''.join(trs)
     return w, tr, out, bulundu == beklenen, bulundu
 
