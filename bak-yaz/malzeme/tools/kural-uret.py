@@ -43,6 +43,18 @@ KURALLAR = {
         'istisna': {'bas': 'W + OR, W + AR', 'alt': 'W, R\'li ünlüyü değiştirir: WOR "uır", WAR "uor" okunur. Bunları ezberle.',
                     'k': ['W[OR]K=ır', 'W[OR]D=ır', 'W[OR]LD=ır', 'W[AR]=or', 'W[AR]M=or', 'W[AR]N=or'], 'b': ''},
     },
+    'y': {
+        'ad': "Y'nin Sesleri",
+        'ozet': 'Y bazen ünsüz, bazen ünlü gibi davranır. Okunuşu <b>kelimedeki yerine</b> bağlıdır: başta <b>"y"</b>, kısa kelimenin sonunda <b>"ay"</b>, uzun kelimenin sonunda <b>"i"</b>.',
+        'kutu': [['M[Y]', 'ay'], ['BAB[Y]', 'i']],
+        'bolumler': [
+            {'bas': 'Kelimenin başında', 'tr': 'y', 'alt': 'Ünsüzdür, Türkçedeki gibi "y".', 'k': ['[Y]ES', '[Y]ELLOW', '[Y]EAR', '[Y]ARD', '[Y]OUNG', '[Y]ET'], 'b': 'y'},
+            {'bas': 'Tek heceli kelimenin sonunda', 'tr': 'ay', 'alt': 'I harfinin adı gibi okunur: "ay".', 'k': ['M[Y]', 'B[Y]', 'FL[Y]', 'CR[Y]', 'SK[Y]', 'WH[Y]'], 'b': 'ay'},
+            {'bas': 'Uzun kelimenin sonunda', 'tr': 'i', 'alt': 'İki ve daha çok heceli kelimenin sonunda "i".', 'k': ['HAPP[Y]', 'BAB[Y]', 'FUNN[Y]', 'LAD[Y]', 'VER[Y]', 'STOR[Y]'], 'b': 'i'},
+            {'bas': 'Kelimenin ortasında', 'tr': 'ė / ay', 'alt': 'Kısa I gibi "ė"; sonda sessiz E varsa "ay" (Sessiz E kuralı).', 'k': ['G[Y]M=ė', 'M[Y]TH=ė', 'S[Y]STEM=ė', 'T[Y]PE=ay', 'ST[Y]LE=ay', 'B[Y]TE=ay'], 'b': ''},
+            {'bas': 'Ünlüden sonra: AY, EY, OY', 'tr': 'ey / oy', 'alt': 'Önündeki ünlüyle birlikte tek ses verir (2 harfli heceler).', 'k': ['D[AY]=ey', 'PL[AY]=ey', 'TH[EY]=ey', 'K[EY]=i', 'B[OY]=oy', 'T[OY]=oy'], 'b': ''},
+        ],
+    },
 }
 
 
