@@ -68,6 +68,18 @@ KURALLAR = {
             {'bas': '-ES · s, z, ş, ç, c sesinden sonra', 'tr': 'ız', 'alt': 'Ayrı bir hece olur: "ız".', 'k': ['CLASS[ES]', 'BOX[ES]', 'WATCH[ES]', 'DISH[ES]', 'PAG[ES]', 'SIZ[ES]'], 'b': 'ız'},
         ],
     },
+    'vurgusuz': {
+        'ad': 'Vurgusuz Ünlü',
+        'ozet': 'Çok heceli kelimede bir hece <b>vurgulu</b> (güçlü), diğerleri vurgusuz söylenir. Vurgusuz hecedeki ünlü, <b>hangi harf yazılırsa yazılsın</b> çoğu zaman kısa ve belirsiz bir <b>"ı"</b> olur. İngilizcenin en sık sesi budur.',
+        'kutu': [['[A]BOUT', 'ı'], ['LEM[O]N', 'ı']],
+        'bolumler': [
+            {'bas': 'Vurgusuz A', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['[A]BOUT', '[A]GO', '[A]WAY', 'SOF[A]', 'PAND[A]', 'ZEBR[A]'], 'b': 'ı'},
+            {'bas': 'Vurgusuz E', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['OP[E]N', 'TAK[E]N', 'SEV[E]N', 'PROBL[E]M', 'MOM[E]NT', 'HAPP[E]N'], 'b': 'ı'},
+            {'bas': 'Vurgusuz I', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['PENC[I]L', 'POSS[I]BLE', 'RAP[I]D', 'FAM[I]LY', 'CAP[I]TAL', 'PUP[I]L'], 'b': 'ı'},
+            {'bas': 'Vurgusuz O', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['LEM[O]N', 'MEL[O]N', 'SEC[O]ND', 'PIL[O]T', 'CARR[O]T', 'BAC[O]N'], 'b': 'ı'},
+            {'bas': 'Vurgusuz U', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['MIN[U]S', 'CIRC[U]S', 'FOC[U]S', 'BON[U]S', 'VIR[U]S', 'CACT[U]S'], 'b': 'ı'},
+        ],
+    },
 }
 
 
@@ -85,7 +97,8 @@ def cozumle(isaretli, beklenen):
                 'y' if f == 'Y' and j + 1 < len(hece) and hece[j + 1][0] == 'UW' else TR[f]
             trs.append(('-' if hi and j == 0 else '') + t)
     h = harf.hizala(w, fon)
-    assert h, w
+    if not h:
+        return w, ''.join(trs), [], False, 'hizalanamadı'
     out, konum, fi = [], 0, 0
     for g, fl in h:
         t = ''.join(trs[fi:fi + len(fl)])
