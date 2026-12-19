@@ -80,12 +80,32 @@ KURALLAR = {
             {'bas': 'Vurgusuz U', 'tr': '"ı"', 'alt': 'Türkçedeki ı gibi, kısa.', 'k': ['MIN[U]S', 'CIRC[U]S', 'FOC[U]S', 'BON[U]S', 'VIR[U]S', 'CACT[U]S'], 'b': 'ı'},
         ],
     },
+    't': {
+        'ad': "Amerikan T'si",
+        'ozet': 'Amerikan İngilizcesinde T her zaman "t" okunmaz. <b>İki ünlü arasında</b> (vurgusuz hecede) dilin hızlıca dokunduğu yumuşak bir <b>"d"</b> olur; <b>NT</b> içinde çoğu zaman <b>hiç okunmaz</b>. Sözlük bu farkı yazmaz, ama günlük konuşmada hep böyle duyulur.',
+        'kutu': [['[T]EN', 't'], ['WA[T]ER', 't>d']],
+        'bolumler': [
+            {'bas': 'İki ünlü arasında', 'tr': 'd', 'alt': 'Yumuşak, hızlı bir "d".', 'k': ['WA[T]ER', 'BU[TT]ER', 'CI[T]Y', 'PRE[TT]Y', 'LE[TT]ER', 'BE[TT]ER'], 'b': 't>d'},
+            {'bas': 'R ile ünlü arasında', 'tr': 'd', 'alt': 'R\'den sonra da yumuşar.', 'k': ['PAR[T]Y', 'AR[T]IST', 'FOR[T]Y', 'DIR[T]Y', 'SHOR[T]ER', 'REPOR[T]ER'], 'b': 't>d'},
+            {'bas': 'NT içinde', 'tr': '–', 'alt': 'N\'den sonra T çoğu zaman okunmaz.', 'k': ['CEN[T]ER', 'WIN[T]ER', 'TWEN[T]Y', 'PLEN[T]Y', 'PAIN[T]ER', 'HUN[T]ER'], 'b': 't>'},
+            {'bas': 'Başta ve vurgulu hecede', 'tr': 't', 'alt': 'Burada T net bir "t" okunur.', 'k': ['[T]EN', '[T]ABLE', '[T]OP', 'A[TT]ACK', 'RE[T]URN', 'HO[T]EL'], 'b': 't'},
+        ],
+    },
 }
 
 
 def cozumle(isaretli, beklenen):
+    """beklenen 'x>y': sözlükteki okunuş x olmalı, sayfada y gösterilir (Amerikan T'si: sözlük flap T yazmaz)."""
     if '=' in isaretli:
         isaretli, beklenen = isaretli.split('=')
+    if '>' in beklenen:
+        x, y = beklenen.split('>')
+        w, tr, p, ok, bul = cozumle(isaretli, x)
+        for parca in p:
+            if parca[2]:
+                tire = '-' if parca[1].startswith('-') else ''
+                parca[1] = tire + y  # okunmazsa yalnız hece ayırıcı kalır
+        return w, ''.join(q[1] for q in p), p, ok, bul
     a = isaretli.index('['); b = isaretli.index(']')
     w = isaretli.replace('[', '').replace(']', '')
     bas, son = a, b - 1

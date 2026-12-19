@@ -59,7 +59,7 @@
     { git: 'r-y', ad: "Y'NİN SESLERİ", alt: 'YES, MY, HAPPY', g: ['MY', 'may'] },
     { git: 'r-ed-s', ad: '-ED VE -S SONLARI', alt: 'WALKED, DOGS', g: ['-ED', 't d ıd'] },
     { git: 'r-vurgusuz', ad: 'VURGUSUZ ÜNLÜ', alt: 'ABOUT "ı-baut"', g: ['ABOUT', 'ı-baut'] },
-    { ad: "AMERİKAN T'Sİ", alt: 'WATER "va-dır"', g: ['WATER', 'va-dır'] },
+    { git: 'r-t', ad: "AMERİKAN T'Sİ", alt: 'WATER "va-dır"', g: ['WATER', 'va-dır'] },
   ];
 
   // Okuma kuralı sayfası (#r-yumusak …): veri js/kurallar.js
@@ -193,12 +193,13 @@
     // Hece ayırıcı "-" her zaman gri
     const boya = (t, sinif) => t.split('-').map((x) => (x ? `<${sinif[0]}${sinif[1]}>${kacis(x)}</${sinif[0]}>` : '')).join('<span class="tire">-</span>');
     for (const [g, t, ana] of p) {
+      const okunmaz = !t || t === '-'; // yalnız "-" kaldıysa harf okunmuyor, hece ayırıcı duruyor
       if (ana) {
-        w += `<em class="pr${t ? '' : ' psil'}">${kacis(g)}</em>`;
+        w += `<em class="pr${okunmaz ? ' psil' : ''}">${kacis(g)}</em>`;
         if (t) tr += boya(t, ['em', '']);
         continue;
       }
-      if (!t) { w += `<span class="pr psil">${kacis(g)}</span>`; continue; }
+      if (okunmaz) { w += `<span class="pr psil">${kacis(g)}</span>`; if (t) tr += '<span class="tire">-</span>'; continue; }
       const c = `p${sira++ % 4}`;
       w += `<span class="pr ${c}">${kacis(g)}</span>`;
       tr += boya(t, ['span', ` class="${c}"`]);
