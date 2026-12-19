@@ -290,7 +290,7 @@
       </button>
       <button class="kart" data-git="kurallar">
         ${KURAL_GORSEL}
-        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C, R'li…</small>${ilerlemeHtml(yuzde('kurallar'))}</span>
+        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>7 kural · HATE, CITY…</small>${ilerlemeHtml(yuzde('kurallar'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `
