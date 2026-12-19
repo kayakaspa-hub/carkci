@@ -8,7 +8,7 @@
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
-  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) || (/^r-[a-z]+$/.test(h) && (window.KURALLAR || {})[h.slice(2)]) ? h : 'ana'; };
+  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) || (/^r-[a-z-]+$/.test(h) && (window.KURALLAR || {})[h.slice(2)]) ? h : 'ana'; };
 
   const yapim = (baslik) => `
     <h1 class="baslik">${baslik}</h1>
@@ -57,7 +57,7 @@
     { git: 'r-yumusak', ad: 'YUMUŞAK C VE G', alt: 'CAT "k" · CITY "s"', g: ['CITY', 'sė-ti'] },
     { git: 'r-rli', ad: "R'Lİ ÜNLÜLER", alt: 'CAR, FOR, HER', g: ['CAR', 'kar'] },
     { git: 'r-y', ad: "Y'NİN SESLERİ", alt: 'YES, MY, HAPPY', g: ['MY', 'may'] },
-    { ad: '-ED VE -S SONLARI', alt: 'WALKED, DOGS', g: ['-ED', 't d ıd'] },
+    { git: 'r-ed-s', ad: '-ED VE -S SONLARI', alt: 'WALKED, DOGS', g: ['-ED', 't d ıd'] },
     { ad: 'VURGUSUZ ÜNLÜ', alt: 'ABOUT "ı-baut"', g: ['ABOUT', 'ı-baut'] },
     { ad: "AMERİKAN T'Sİ", alt: 'WATER "va-dır"', g: ['WATER', 'va-dır'] },
   ];

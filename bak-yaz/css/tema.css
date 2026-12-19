@@ -266,3 +266,9 @@ button { font: inherit; }
 .kutu-kelime .pr { border-bottom: 3px solid currentColor; margin-right: 2px; }
 .kutu-kelime em { font-style: normal; color: var(--turuncu); }
 .ses-bas small, .ses-bas i { overflow-wrap: anywhere; }
+.kelime-satir b .pr, .kutu-kelime .pr { display: inline-block; }
+.cift-liste.tekli .kelime-satir b { font-size: clamp(18px, 5.5vw, 24px); letter-spacing: .5px; }
+.cift-liste.tekli .kelime-satir { padding: 8px 10px; }
+.kutu-kelime b { font-size: clamp(20px, 6.4vw, 30px); letter-spacing: .5px; white-space: nowrap; }
+.kural-kutu { gap: 8px; padding: 14px 10px; }
+.cift-liste.tekli .kelime-satir b { font-size: clamp(16px, 5.2vw, 24px); }

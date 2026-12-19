@@ -55,6 +55,19 @@ KURALLAR = {
             {'bas': 'Ünlüden sonra: AY, EY, OY', 'tr': 'ey / oy', 'alt': 'Önündeki ünlüyle birlikte tek ses verir (2 harfli heceler).', 'k': ['D[AY]=ey', 'PL[AY]=ey', 'TH[EY]=ey', 'K[EY]=i', 'B[OY]=oy', 'T[OY]=oy'], 'b': ''},
         ],
     },
+    'ed-s': {
+        'ad': '-ED ve -S Sonları',
+        'ozet': 'Geçmiş zaman <b>-ED</b> ve çoğul/fiil <b>-S</b> eki üç farklı okunur. Hangisi olduğuna <b>ekten önceki ses</b> karar verir. Sert sesler: <b>p, k, s, ş, ç, f</b> (ses tellerin titremez).',
+        'kutu': [['WALK[ED]', 't'], ['PLAY[ED]', 'd']],
+        'bolumler': [
+            {'bas': '-ED · sert sesten sonra', 'tr': 't', 'alt': 'p, k, s, ş, ç, f sesinden sonra "t".', 'k': ['WALK[ED]', 'JUMP[ED]', 'HELP[ED]', 'LOOK[ED]', 'WASH[ED]', 'MISS[ED]'], 'b': 't'},
+            {'bas': '-ED · diğer seslerden sonra', 'tr': 'd', 'alt': 'Ünlüden ve yumuşak ünsüzden sonra "d".', 'k': ['PLAY[ED]', 'OPEN[ED]', 'CALL[ED]', 'LIV[ED]', 'CLEAN[ED]', 'SMIL[ED]'], 'b': 'd'},
+            {'bas': '-ED · T veya D sesinden sonra', 'tr': 'ıd', 'alt': 'Ayrı bir hece olur: "ıd".', 'k': ['HAT[ED]', 'MELT[ED]', 'NEED[ED]', 'END[ED]', 'ADD[ED]', 'LAND[ED]'], 'b': 'ıd'},
+            {'bas': '-S · sert sesten sonra', 'tr': 's', 'alt': 'p, k, t, f sesinden sonra "s".', 'k': ['CAT[S]', 'BOOK[S]', 'CUP[S]', 'HAT[S]', 'MAP[S]', 'WALK[S]'], 'b': 's'},
+            {'bas': '-S · diğer seslerden sonra', 'tr': 'z', 'alt': 'Ünlüden ve yumuşak ünsüzden sonra "z".', 'k': ['DOG[S]', 'BED[S]', 'CAR[S]', 'BOY[S]', 'EGG[S]', 'PEN[S]'], 'b': 'z'},
+            {'bas': '-ES · s, z, ş, ç, c sesinden sonra', 'tr': 'ız', 'alt': 'Ayrı bir hece olur: "ız".', 'k': ['CLASS[ES]', 'BOX[ES]', 'WATCH[ES]', 'DISH[ES]', 'PAG[ES]', 'SIZ[ES]'], 'b': 'ız'},
+        ],
+    },
 }
 
 
