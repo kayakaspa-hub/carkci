@@ -49,6 +49,7 @@ def kelimeler():
         for b in k['bolumler'] + ([k['istisna']] if k.get('istisna') else []):
             w.update(x[0] for x in b['k'])
         w.update(x[0] for x in k['kutu'])
+    w.add('HI')  # ana sayfadaki penguene dokununca
     return sorted(x.lower() for x in w if x.isalpha())
 
 

@@ -311,3 +311,23 @@ button { font: inherit; }
 .uk-pirilti { width: clamp(38px, 12vw, 54px); height: auto; top: 6px; right: 8px; }
 .kart-yazi b.uzun { line-height: 1.1; }
 .kart-ilerleme { margin-top: 4px; }
+
+/* Pingo penguen (js/penguen.js): ayaklar sabit, üst gövde hareket eder */
+.penguen { width: clamp(132px, 42vw, 180px); flex: 0 0 auto; overflow: visible; cursor: pointer; margin: -6px -4px -4px -8px; -webkit-tap-highlight-color: transparent; }
+.uk-ust { align-items: center; gap: 6px; }
+.penguen .pg-ust { transform-origin: 140px 244px; animation: pg-nefes 2.8s ease-in-out infinite; }
+@keyframes pg-nefes { 50% { transform: scaleY(1.012) scaleX(.996); } }
+.penguen .pg-kanat, .penguen .pg-poster, .penguen .pg-goz-s, .penguen .pg-goz-l { transform-box: fill-box; }
+.penguen .pg-kanat { transform-origin: 8% 10%; }
+.penguen .pg-poster { transform-origin: 50% 100%; }
+.penguen .pg-goz-s, .penguen .pg-goz-l { transform-origin: 50% 50%; }
+.penguen.pg-salla .pg-kanat { animation: pg-salla 1.3s ease-in-out; }
+@keyframes pg-salla { 20%, 60% { transform: rotate(-70deg); } 40%, 80% { transform: rotate(-45deg); } }
+.penguen.pg-kirp .pg-goz-s { animation: pg-kirp .5s; }
+.penguen.pg-blink .pg-goz-s, .penguen.pg-blink .pg-goz-l { animation: pg-kirp .28s; }
+@keyframes pg-kirp { 40%, 60% { transform: scaleY(.06); } }
+.penguen.pg-psalla .pg-poster { animation: pg-ps 1.1s ease-in-out; }
+@keyframes pg-ps { 20% { transform: rotate(-8deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } }
+.penguen.pg-sevin .pg-ust { animation: pg-sv .7s ease-in-out; }
+@keyframes pg-sv { 30% { transform: scaleY(.93) scaleX(1.04); } 65% { transform: scaleY(1.04) scaleX(.98); } }
+@media (prefers-reduced-motion: reduce) { .penguen, .penguen * { animation: none !important; } }

@@ -243,6 +243,8 @@
   // Ustalık göstergesi (ana sayfa kartları ve kural listesi): ince çubuk + yüzde; %100'de yeşil "Tamamlandı"
   const ilerlemeHtml = (y) => `<span class="kart-ilerleme${y >= 100 ? ' tam' : ''}"><span class="ilerleme"><i style="width:${y}%"></i></span><em>${y >= 100 ? '✓ Tamamlandı' : '%' + y}</em></span>`;
   const yuzde = (b) => (window.Sinav ? window.Sinav.yuzde(b) : 0);
+  // Penguenin posterindeki genel ilerleme: 4 bölümün ortalaması (her bölüm eşit ağırlıkta)
+  const genelYuzde = () => Math.floor(['alfabe', 'sesler', 'ikili', 'kurallar'].reduce((t, b) => t + yuzde(b), 0) / 4);
   const sinavButonu = (b) => `<button class="buyuk-buton sinav-buton" data-git="sinav-${b}">🎮 Kendini Sına<small>10 soru · 3 can · ustalık %${yuzde(b)}</small></button>`;
 
   const CIZ = {
@@ -262,9 +264,8 @@
       ${sinavButonu('kurallar')}`,
     ana: () => `
       <div class="uygulama-kart">
-        <svg class="uk-pirilti" viewBox="0 0 60 40" aria-hidden="true"><path d="M12 30 l-9 -5 M18 20 l-6 -12 M44 22 l10 -8 M48 32 l11 -2" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/></svg>
         <div class="uk-ust">
-          <img class="logo" src="icons/pingo-256.png?v=1" alt="Pingo logosu" width="96" height="96">
+          ${window.Penguen ? window.Penguen.svg(genelYuzde()) : ''}
           <div class="uk-yazi">
             <h1>Pingo</h1>
             <svg class="uk-cizgi" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 10 Q60 0 116 7" stroke="#ffa51f" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
@@ -334,6 +335,7 @@
 
   function ciz() {
     const id = sayfa();
+    if (window.Penguen) window.Penguen.durdur();
     const sekme = /^[khr]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
     if (id === 'sinav' || id.startsWith('sinav-')) { window.Sinav.baslat(id === 'sinav' ? 'ikili' : id.slice(6)); return; }
@@ -343,6 +345,7 @@
     ekran.scrollTop = 0;
     const geri = document.getElementById('geri');
     if (geri) geri.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; };
+    if (id === 'ana' && window.Penguen) window.Penguen.baglan(genelYuzde());
   }
 
   ekran.addEventListener('click', (e) => {
