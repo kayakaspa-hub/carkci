@@ -2,13 +2,13 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', sinav: 'Kendini Sına' };
-  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', kurallar: 'Okuma Kuralları', sinav: 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', kurallar: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
-  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) ? h : 'ana'; };
+  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) || (/^r-[a-z]+$/.test(h) && (window.KURALLAR || {})[h.slice(2)]) ? h : 'ana'; };
 
   const yapim = (baslik) => `
     <h1 class="baslik">${baslik}</h1>
@@ -38,6 +38,62 @@
     <path d="M57 53 h17" stroke="#f27a1a" stroke-width="3" stroke-dasharray="4 3"/><path d="M22 53 h16" stroke="#f27a1a" stroke-width="3"/>
     <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="900" fill="#f27a1a">ey</text>
   </svg>`;
+
+  // Okuma Kuralları kartının görseli: kitap ve turuncu işaret
+  const KURAL_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <path d="M8 16 q17 -6 35 2 v40 q-18 -8 -35 -2z" fill="#efeafc" stroke="#6a52c9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M78 16 q-17 -6 -35 2 v40 q18 -8 35 -2z" fill="#efeafc" stroke="#6a52c9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M15 28 h20 M15 36 h20 M51 28 h20 M51 44 h14" stroke="#b6a7e6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M51 36 h20" stroke="#f27a1a" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+  const KUCUK_GORSEL = (sol, sag) => `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <rect x="3" y="10" width="80" height="50" rx="12" fill="#fff4ea" stroke="#f5b37c" stroke-width="2"/>
+    <text x="43" y="35" text-anchor="middle" font-size="19" font-weight="900" fill="#5f48bd">${sol}</text>
+    <text x="43" y="53" text-anchor="middle" font-size="15" font-weight="900" fill="#f27a1a">${sag}</text>
+  </svg>`;
+  // Okuma kuralları listesi: hazır olanların sayfası var (git), diğerleri "yakında"
+  const KURAL_LISTESI = [
+    { git: 'sessize', ad: 'SESSİZ E', alt: 'HAT → HATE', g: ['HATE', 'heyt'] },
+    { git: 'r-yumusak', ad: 'YUMUŞAK C VE G', alt: 'CAT "k" · CITY "s"', g: ['CITY', 'sė-ti'] },
+    { ad: "R'Lİ ÜNLÜLER", alt: 'CAR, FOR, HER', g: ['CAR', 'kar'] },
+    { ad: "Y'NİN SESLERİ", alt: 'YES, MY, HAPPY', g: ['MY', 'may'] },
+    { ad: '-ED VE -S SONLARI', alt: 'WALKED, DOGS', g: ['-ED', 't d ıd'] },
+    { ad: 'VURGUSUZ ÜNLÜ', alt: 'ABOUT "ı-baut"', g: ['ABOUT', 'ı-baut'] },
+    { ad: "AMERİKAN T'Sİ", alt: 'WATER "va-dır"', g: ['WATER', 'va-dır'] },
+  ];
+
+  // Okuma kuralı sayfası (#r-yumusak …): veri js/kurallar.js
+  function kuralSayfasi(id) {
+    const v = window.KURALLAR[id];
+    const satir = ([w, tr, p]) => {
+      const [rw, rtr] = parcaRenk(p);
+      return `<button class="kelime-satir" data-soyle="${kacis(w)}" aria-label="${kacis(w)}, okunuşu ${kacis(tr)}">
+        <span class="ks"><b>${rw}</b><u>${rtr}</u></span></button>`;
+    };
+    const kutu = ([w, tr, p]) => { const [rw, rtr] = parcaRenk(p); return `<button class="kutu-kelime" data-soyle="${kacis(w)}"><b>${rw}</b><u>${rtr}</u></button>`; };
+    return `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik">${kacis(v.ad)}</h1>
+      </div>
+      <p class="aciklama">${v.ozet}</p>
+      <div class="kural-kutu">${kutu(v.kutu[0])}<i aria-hidden="true">·</i>${kutu(v.kutu[1])}</div>
+      ${v.bolumler.map((b, i) => `
+        <div class="ses-bas ses${i % 4}">
+          <span class="sn">${kacis(b.bas)}</span>
+          <b>→ ${kacis(b.tr)}</b><i>${kacis(b.alt)}</i>
+        </div>
+        <div class="cift-liste tekli">${b.k.map(satir).join('')}</div>`).join('')}
+      ${v.istisna ? `
+        <div class="ses-bas istisna">
+          <span class="sn">Kurala uymayanlar</span>
+          <b>${kacis(v.istisna.bas)}</b>
+          <small>${kacis(v.istisna.alt)}</small>
+        </div>
+        <div class="cift-liste tekli">${v.istisna.k.map(satir).join('')}</div>` : ''}
+      <p class="not"><em>Turuncu</em>: kurala giren harf · diğer renkler: harf grubu ve altındaki okunuşu aynı renk · <span class="psil">gri, kesik çizgi</span>: okunmaz.
+        <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası.</p>`;
+  }
 
   // Sessiz E kuralı sayfası (#sessize)
   function sessizESayfasi() {
@@ -187,9 +243,21 @@
     <path d="M100 37 q6.5 11 0 22 M108.5 29.5 q12 18.5 0 37" stroke="#f27a1a" stroke-width="5.5" fill="none" stroke-linecap="round"/></g></svg>`;
 
   // Kartların sırası = öğrenme sırası (uygulama kartında gösterilir)
-  const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler', 'Sessiz E'];
+  const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler', 'Okuma kuralları'];
 
   const CIZ = {
+    kurallar: () => `
+      <div class="ust">
+        <button class="geri" id="geri" aria-label="Geri">←</button>
+        <h1 class="baslik">Okuma Kuralları</h1>
+      </div>
+      <p class="aciklama">İngilizcede harfler her zaman aynı okunmaz, ama çoğu zaman bir kurala uyar. Kuralları sırayla öğren: her birinde örnekler ve kurala uymayanlar var.</p>
+      ${KURAL_LISTESI.map((k, i) => `
+      <button class="kart${k.git ? '' : ' yakinda'}" ${k.git ? `data-git="${k.git}"` : 'data-yakinda="1"'}>
+        ${KUCUK_GORSEL(k.g[0], k.g[1])}
+        <span class="kart-yazi"><b${k.ad.length > 13 ? ' class="uzun"' : ''}>${i + 1}. ${k.ad}</b><small>${k.git ? k.alt : 'Yakında'}</small></span>
+        <span class="kart-ok" aria-hidden="true">${k.git ? '›' : ''}</span>
+      </button>`).join('')}`,
     ana: () => `
       <div class="uygulama-kart">
         ${LOGO}
@@ -214,9 +282,9 @@
         <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
-      <button class="kart" data-git="sessize">
-        ${SESSIZE_GORSEL}
-        <span class="kart-yazi"><b>SESSİZ E KURALI</b><small>HAT → HATE</small></span>
+      <button class="kart" data-git="kurallar">
+        ${KURAL_GORSEL}
+        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C…</small></span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `
@@ -258,9 +326,10 @@
 
   function ciz() {
     const id = sayfa();
-    const sekme = /^[kh]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
+    const sekme = /^[khr]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
     if (id === 'sinav') { window.Sinav.baslat(); return; }
+    if (id.startsWith('r-')) { ekran.innerHTML = kuralSayfasi(id.slice(2)); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'kurallar'; }; return; }
     if (id === 'sessize') { ekran.innerHTML = sessizESayfasi(); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; }; return; }
     ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : id.startsWith('h-') ? harfSesiSayfasi(id.slice(2)) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
     ekran.scrollTop = 0;
@@ -286,7 +355,8 @@
       return;
     }
     const g = e.target.closest('[data-git]');
-    if (g) location.hash = g.dataset.git;
+    if (g) { location.hash = g.dataset.git; return; }
+    if (e.target.closest('[data-yakinda]')) window.Ses.bilgi('Bu kural yakında eklenecek.');
   });
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-s]');

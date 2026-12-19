@@ -1,0 +1,84 @@
+# "Okuma Kuralları" sayfalarının verisini üretir ve doğrular (yalnızca Amerikan İngilizcesi, CMU sözlüğü).
+# Kelimede kurala giren harf(ler) köşeli parantezle yazılır: FA[C]E. O parçanın Türkçe okunuşu "beklenen" olmalı.
+# Ses parçaları ve Türkçe okunuş harf-sesi-uret.py ile aynı kuralla yazılır (işaretli parça turuncu).
+# Çıktı: ../../js/kurallar.js   Çalıştırma: cd bak-yaz/malzeme && python3 tools/kural-uret.py
+# (Sessiz E kuralı ayrı: tools/sessiz-e-uret.py)
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sozluk, harf
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TR = dict(sozluk.TR, OW='ou', TH='th', DH='th', IH='ė', AE='ä')
+
+KURALLAR = {
+    'yumusak': {
+        'ad': 'Yumuşak C ve G',
+        'ozet': 'C ve G, arkalarından <b>E, I veya Y</b> gelirse yumuşar: C <b>"s"</b>, G çoğu zaman <b>"c"</b> okunur. Başka harf gelirse sert kalır: <b>"k"</b> ve <b>"g"</b>.',
+        'kutu': [['[C]AT', 'k'], ['[C]ITY', 's']],
+        'bolumler': [
+            {'bas': 'C + E, I, Y', 'tr': 's', 'alt': 'Yumuşak C: "s" okunur.',
+             'k': ['[C]ENT', '[C]ELL', '[C]ITY', 'FA[C]E', 'I[C]E', 'PEN[C]IL'], 'b': 's'},
+            {'bas': 'C + A, O, U, ünsüz', 'tr': 'k', 'alt': 'Sert C: "k" okunur.',
+             'k': ['[C]AT', '[C]AR', '[C]OLD', '[C]UP', '[C]LAP', '[C]RY'], 'b': 'k'},
+            {'bas': 'G + E, I, Y', 'tr': 'c', 'alt': 'Yumuşak G: çoğu zaman "c" okunur.',
+             'k': ['[G]EM', '[G]YM', '[G]IANT', 'PA[G]E', 'A[G]E', 'LAR[G]E'], 'b': 'c'},
+            {'bas': 'G + A, O, U, ünsüz', 'tr': 'g', 'alt': 'Sert G: "g" okunur.',
+             'k': ['[G]O', '[G]AME', '[G]UM', '[G]LAD', '[G]REEN', 'BI[G]'], 'b': 'g'},
+        ],
+        'istisna': {'bas': 'G + E, I ama "g"', 'alt': 'G, C kadar düzenli değil: bu sık kelimelerde E veya I gelse de sert "g" kalır. Bunları ezberle.',
+                    'k': ['[G]ET', '[G]IVE', '[G]IRL', '[G]IFT', 'BE[G]IN', 'TI[G]ER'], 'b': 'g'},
+    },
+}
+
+
+def cozumle(isaretli, beklenen):
+    a = isaretli.index('['); b = isaretli.index(']')
+    w = isaretli.replace('[', '').replace(']', '')
+    bas, son = a, b - 1
+    fon = sozluk.telaffuz(w)[0]
+    trs = []
+    for hi, hece in enumerate(sozluk.hecele(fon)):
+        for j, (f, v) in enumerate(hece):
+            t = ('a' if v == 1 else 'ı') if f == 'AH' else 'ır' if f == 'ER' else \
+                'y' if f == 'Y' and j + 1 < len(hece) and hece[j + 1][0] == 'UW' else TR[f]
+            trs.append(('-' if hi and j == 0 else '') + t)
+    h = harf.hizala(w, fon)
+    assert h, w
+    out, konum, fi, bulundu = [], 0, 0, None
+    for g, fl in h:
+        t = ''.join(trs[fi:fi + len(fl)])
+        isaret = 1 if konum == bas and konum + len(g) == son else 0
+        if isaret:
+            bulundu = t.lstrip('-')
+        out.append([g, t, isaret])
+        fi += len(fl); konum += len(g)
+    tr = ''.join(trs)
+    return w, tr, out, bulundu == beklenen, bulundu
+
+
+veri, hata = {}, 0
+for kid, k in KURALLAR.items():
+    def liste(kelimeler, beklenen):
+        global hata
+        out = []
+        for x in kelimeler:
+            w, tr, p, ok, bul = cozumle(x, beklenen)
+            print(kid, w, tr, 'TAMAM' if ok else f'HATA ({bul} ≠ {beklenen})')
+            hata += 0 if ok else 1
+            out.append([w, tr, p])
+        return out
+    v = {'ad': k['ad'], 'ozet': k['ozet'],
+         'kutu': [[*cozumle(x, b)[:3]] for x, b in k['kutu']],
+         'bolumler': [{'bas': b['bas'], 'tr': b['tr'], 'alt': b['alt'], 'k': liste(b['k'], b['b'])} for b in k['bolumler']]}
+    if k.get('istisna'):
+        i = k['istisna']
+        v['istisna'] = {'bas': i['bas'], 'alt': i['alt'], 'k': liste(i['k'], i['b'])}
+    veri[kid] = v
+if hata:
+    sys.exit(f'{hata} hata')
+with open(os.path.join(os.path.dirname(KOK), 'js', 'kurallar.js'), 'w', encoding='utf-8') as f:
+    f.write('// tools/kural-uret.py tarafından üretildi (bak-yaz/malzeme/tools). Elle değiştirme.\n')
+    f.write('// { kural: { ad, ozet (HTML), kutu: [[kelime, okunuş, parçalar] x2], bolumler: [{ bas, tr, alt, k: [[kelime, okunuş, parçalar]] }], istisna? } }\n')
+    f.write('// parçalar: [[harfler, Türkçe okunuş, kurala giren 1/0]]\n')
+    f.write('window.KURALLAR = ' + json.dumps(veri, ensure_ascii=False) + ';\n')
+print('yazıldı')

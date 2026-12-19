@@ -34,7 +34,7 @@ button { font: inherit; }
 .yapim p { margin: 0; font-size: 18px; font-weight: 700; color: var(--soluk); }
 
 /* Ana sayfa kartı */
-.kart { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; text-align: left; cursor: pointer; color: var(--yazi);
+.kart { flex-shrink: 0;  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; text-align: left; cursor: pointer; color: var(--yazi);
   background: var(--kart); border: 2px solid #cfc2ee; border-radius: 22px; padding: 16px; box-shadow: var(--golge); }
 .kart:active { transform: scale(.98); }
 .kart-gorsel { width: 92px; height: 75px; flex: 0 0 auto; }
@@ -62,7 +62,7 @@ button { font: inherit; }
 #bilgi.acik { opacity: 1; transform: none; }
 
 /* Kartlar aynı boyda */
-.kart { height: 118px; }
+.kart { flex-shrink: 0;  height: 118px; }
 .kart + .kart { margin-top: 12px; }
 .kart-yazi b.uzun { font-size: clamp(17px, 5.1vw, 21px); line-height: 1.15; letter-spacing: .2px; }
 
@@ -245,7 +245,7 @@ button { font: inherit; }
 /* Sessiz E sayfası */
 .kural-kutu { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 4px; padding: 14px; border-radius: 16px;
   background: var(--turuncu-acik); border: 2px solid #f5b37c; }
-.kural-kutu span { display: flex; flex-direction: column; align-items: center; }
+.kural-kutu > span { display: flex; flex-direction: column; align-items: center; }
 .kural-kutu b { font-size: clamp(26px, 8vw, 34px); font-weight: 900; color: var(--mor-koyu); letter-spacing: 1px; }
 .kural-kutu u { text-decoration: none; font-size: 20px; font-weight: 800; color: var(--turuncu); }
 .kural-kutu i { font-style: normal; font-size: 18px; font-weight: 900; color: var(--soluk); }
@@ -257,3 +257,12 @@ button { font: inherit; }
 .cift-liste .kelime-satir b { font-size: clamp(20px, 6.4vw, 26px); }
 .ses-bas.istisna { background: #fff4ea; border-color: #f5b37c; }
 .ses-bas.istisna b { font-size: 26px; }
+
+/* Okuma kuralları */
+.kart.yakinda { opacity: .55; }
+.kutu-kelime { display: flex; flex-direction: column; align-items: center; background: none; border: 0; cursor: pointer; padding: 0; color: var(--yazi); }
+.kutu-kelime b { font-size: clamp(26px, 8vw, 34px); font-weight: 900; letter-spacing: 1px; }
+.kutu-kelime u { text-decoration: none; font-size: 20px; font-weight: 800; }
+.kutu-kelime .pr { border-bottom: 3px solid currentColor; margin-right: 2px; }
+.kutu-kelime em { font-style: normal; color: var(--turuncu); }
+.ses-bas small, .ses-bas i { overflow-wrap: anywhere; }
