@@ -1,6 +1,6 @@
 // Pingo — ana sayfadaki maskot penguen. Posterinde genel ilerleme (4 bölümün ortalaması) yazar; posteri sol kanadıyla tutar.
 // Hareketler: sürekli hafif nefes; ara sıra göz kırpma, kanatla selam, posteri sallama, başını eğip merak etme, zıplama.
-// Dokununca zıplar ve "Hi!" der; konuşurken gaga, çalan sesin gerçek yüksekliğine göre açılıp kapanır (Web Audio).
+// Dokununca zıplar. Gaga hep kapalıdır (konuşma yok).
 // Ayaklar nefeste sabittir, yalnızca zıplarken kalkar. Uygulama arka plandayken/başka sayfadayken durur;
 // "hareketi azalt" ayarında hiç hareket etmez. Gövde, baş, gözler, gaga, kanatlar ve ayaklar ayrı katmanlardır.
 (() => {
@@ -33,17 +33,15 @@
 </g>
 <g class="pg-nefes">
 <g id="pg-kl" style="transform-origin:100px 150px">
-<rect x="36" y="96" width="8" height="134" rx="3" fill="url(#pg-gs)"/>
-<rect x="-12" y="22" width="96" height="78" rx="15" fill="#fff" stroke="${cerceve}" stroke-width="5"/>
-<text x="36" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="${cerceve}">${tam ? 'TAMAMLANDI' : 'GENEL İLERLEME'}</text>
-<text x="36" y="77" text-anchor="middle" font-size="30" font-weight="900" fill="${renk}">${tam ? '🏆' : '%' + genel}</text>
-<rect x="2" y="84" width="68" height="7" rx="3.5" fill="#ece4fb"/><rect x="2" y="84" width="${bar}" height="7" rx="3.5" fill="${renk}"/>
-<path d="M102 146 q-40 6 -58 36 q-4 10 6 12 q22 -6 52 -24z" fill="url(#pg-gb)"/>
-<path d="M54 183 q-16 3 -24 17 q11 2 19 -6 q5 -5 5 -11z" fill="url(#pg-gb)"/>
+<rect x="28" y="96" width="8" height="144" rx="3" fill="url(#pg-gs)"/>
+<rect x="-20" y="22" width="96" height="78" rx="15" fill="#fff" stroke="${cerceve}" stroke-width="5"/>
+<text x="28" y="45" text-anchor="middle" font-size="10.5" font-weight="900" fill="${cerceve}">${tam ? 'TAMAMLANDI' : 'GENEL İLERLEME'}</text>
+<text x="28" y="77" text-anchor="middle" font-size="30" font-weight="900" fill="${renk}">${tam ? '🏆' : '%' + genel}</text>
+<rect x="-6" y="84" width="68" height="7" rx="3.5" fill="#ece4fb"/><rect x="-6" y="84" width="${bar}" height="7" rx="3.5" fill="${renk}"/>
+<path d="M102 143.6 Q54 150.8 32.4 186.8 Q27.6 198.8 39.6 201.2 Q66 194 102 172.4 Z" fill="url(#pg-gb)"/>
 </g>
 <g id="pg-ks" style="transform-origin:200px 150px">
-<path d="M198 148 q26 8 34 34 q3 12 -6 13 q-14 -4 -28 -22z" fill="url(#pg-gb)"/>
-<path d="M222 186 q14 5 19 18 q-11 1 -17 -7 q-4 -5 -2 -11z" fill="url(#pg-gb)"/>
+<path d="M198 145.6 Q229.2 155.2 238.8 186.4 Q242.4 200.8 231.6 202 Q214.8 197.2 198 175.6 Z" fill="url(#pg-gb)"/>
 </g>
 <ellipse cx="150" cy="184" rx="58" ry="58" fill="url(#pg-gb)"/>
 <ellipse cx="150" cy="194" rx="40" ry="42" fill="url(#pg-gw)"/>
@@ -57,7 +55,6 @@
 <g id="pg-gs2" style="transform-origin:168px 104px"><ellipse cx="168" cy="104" rx="11.5" ry="15" fill="#fff" stroke="#1d0a52" stroke-width="2.3"/><g class="pg-bebek"><ellipse cx="166.5" cy="107" rx="8.5" ry="10.5" fill="url(#pg-gi)"/><ellipse cx="166.5" cy="107" rx="4" ry="5" fill="#12052f"/><circle cx="169.5" cy="102" r="3" fill="#fff"/><circle cx="164" cy="111" r="1.3" fill="#fff"/></g></g>
 </g>
 <g id="pg-mutlu" opacity="0"><path d="M123 107 q9 -11 18 0 M159 107 q9 -11 18 0" fill="none" stroke="#1d0a52" stroke-width="3.5" stroke-linecap="round"/></g>
-<g id="pg-agiz" style="transform-origin:150px 129px;transform:scaleY(0)"><path d="M139 129 q11 3 22 0 q-2 11 -11 12 q-9 -1 -11 -12z" fill="#c8331f"/><ellipse cx="150" cy="137" rx="5" ry="2.6" fill="#ff7a5c"/></g>
 <g id="pg-alt"><path d="M138 128.5 q12 3.5 24 0 q-3 7 -12 8 q-9 -1 -12 -8z" fill="url(#pg-go2)"/></g>
 <path d="M134 124 q16 -12 32 0 q-4 6 -16 6.5 q-12 -.5 -16 -6.5z" fill="url(#pg-go)"/>
 <ellipse cx="144" cy="121" rx="5" ry="2" fill="#fff" opacity=".6"/>
@@ -117,58 +114,13 @@
     mutlu(1000);
   }
 
-  // Konuşma: "hi" ses dosyası çalınır; gaga ses yüksekliğine göre açılır. Dosya ya da Web Audio yoksa telefonun sesi
-  // ve yaklaşık bir ağız hareketi kullanılır.
-  let sesBaglami = null;
-  function konus() {
-    const agiz = $('agiz'), alt = $('alt');
-    if (!agiz || !alt) return;
-    const ac = (a) => { agiz.style.transform = `scaleY(${a})`; alt.style.transform = `translateY(${a * 9}px)`; };
-    const kapat = () => { agiz.style.transform = 'scaleY(0)'; alt.style.transform = ''; };
-    const yaklasik = () => {
-      window.Ses.soyle('hi', 0.9);
-      const t0 = performance.now(), sure = 700;
-      (function ciz() {
-        const t = performance.now() - t0;
-        if (t >= sure) return kapat();
-        ac(Math.max(0, Math.sin(t / 55) * 0.5 + 0.5) * (0.5 + 0.5 * Math.sin(t / 230 + 1)));
-        requestAnimationFrame(ciz);
-      })();
-    };
-    const dosyaVar = window.SES_DOSYALARI && (window.SES_DOSYALARI.kelime || []).includes('hi');
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!dosyaVar || !AC) return yaklasik();
-    try {
-      sesBaglami = sesBaglami || new AC();
-      if (sesBaglami.state === 'suspended') sesBaglami.resume();
-      const ses = new Audio('ses/kelime/hi.mp3');
-      const analiz = sesBaglami.createAnalyser();
-      analiz.fftSize = 512;
-      sesBaglami.createMediaElementSource(ses).connect(analiz);
-      analiz.connect(sesBaglami.destination);
-      const veri = new Uint8Array(analiz.fftSize);
-      let calisiyor = true;
-      (function ciz() {
-        if (!calisiyor) return;
-        analiz.getByteTimeDomainData(veri);
-        let t = 0;
-        for (let i = 0; i < veri.length; i++) { const v = (veri[i] - 128) / 128; t += v * v; }
-        ac(Math.min(1, Math.sqrt(t / veri.length) * 5));
-        requestAnimationFrame(ciz);
-      })();
-      const son = () => { calisiyor = false; kapat(); };
-      ses.onended = son; ses.onerror = son;
-      ses.play().catch(() => { son(); yaklasik(); });
-    } catch (e) { yaklasik(); }
-  }
-
   // Ana sayfa çizildikten sonra çağrılır
   function baglan(genel) {
     durdur();
     el = document.getElementById('penguen');
     if (!el) return;
     mesgul = false;
-    el.onclick = () => { zipla(); setTimeout(konus, 250); };
+    el.onclick = () => { zipla(); setTimeout(() => kirp(false), 900); };
     if (azHareket()) return;
     const sec = () => {
       const r = Math.random();
@@ -187,5 +139,5 @@
 
   function durdur() { if (zamanlayici) { clearTimeout(zamanlayici); zamanlayici = null; } }
 
-  window.Penguen = { svg, baglan, durdur, _hareket: { kirp, selam, psalla, merak, zipla, konus } }; // _hareket: testler için
+  window.Penguen = { svg, baglan, durdur, _hareket: { kirp, selam, psalla, merak, zipla } }; // _hareket: testler için
 })();
