@@ -1,4 +1,4 @@
-// İngilizce Telaffuz — seslendirme. Yalnızca Amerikan İngilizcesi (en-US) sesi kullanılır;
+// Pingo (İngilizce telaffuz) — seslendirme. Yalnızca Amerikan İngilizcesi (en-US) sesi kullanılır;
 // telefonda Amerikan sesi yoksa başka bir aksanla okunmaz, kullanıcıya nedeni söylenir.
 (() => {
   'use strict';

@@ -1,6 +1,6 @@
-# İngilizce Telaffuz
+# Pingo (İngilizce Telaffuz)
 
-Sıfırdan İngilizce okuma ve telaffuz uygulaması. Adres: https://kayakaspa-hub.github.io/carkci/bak-yaz/
+Sıfırdan Amerikan İngilizcesi okuma ve telaffuz uygulaması. Logo: icons/pingo-256.png (kaynak: malzeme/logo/pingo-kaynak.png). Adres: https://kayakaspa-hub.github.io/carkci/bak-yaz/
 
 ## Şu anki durum (17 Aralık 2026)
 

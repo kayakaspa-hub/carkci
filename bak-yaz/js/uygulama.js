@@ -1,4 +1,4 @@
-// İngilizce Telaffuz — uygulama kabuğu: alt menü ve sayfalar.
+// Pingo (İngilizce telaffuz) — uygulama kabuğu: alt menü ve sayfalar.
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
@@ -237,12 +237,6 @@
     'Her satır bir ikili: <span class="r0">1. ses</span> <span class="r1">2. ses</span> <span class="r2">3. ses</span> <span class="r3">4. ses</span> (yalnız OU)',
   ];
 
-  // Uygulama logosu (icons/logo.svg ile aynı çizim): konuşma balonunda "Aa", turuncu ses dalgaları
-  const LOGO = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#fff4ea"/><g transform="translate(-7 4)">
-    <path d="M20 30 q0-11 11-11 h52 q11 0 11 11 v37 q0 11-11 11 h-29 l-18 15 v-15 h-5 q-11 0-11-11z" fill="#6a52c9"/>
-    <text x="57" y="62" text-anchor="middle" font-size="35" font-weight="900" fill="#fff">Aa</text>
-    <path d="M100 37 q6.5 11 0 22 M108.5 29.5 q12 18.5 0 37" stroke="#f27a1a" stroke-width="5.5" fill="none" stroke-linecap="round"/></g></svg>`;
-
   // Kartların sırası = öğrenme sırası (uygulama kartında gösterilir)
   const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler', 'Okuma kuralları'];
 
@@ -268,12 +262,16 @@
       ${sinavButonu('kurallar')}`,
     ana: () => `
       <div class="uygulama-kart">
-        ${LOGO}
-        <div class="uk-yazi">
-          <h1>İngilizce Telaffuz</h1>
-          <p>Sıfırdan Amerikan İngilizcesi okuma ve telaffuz. Adım adım, temelden.</p>
-          <div class="uk-yol">${ADIMLAR.map((a, i) => `<span${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? ' class="bitti"' : ''}>${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? '✓' : i + 1} ${a}</span>`).join('')}</div>
+        <svg class="uk-pirilti" viewBox="0 0 60 40" aria-hidden="true"><path d="M12 30 l-9 -5 M18 20 l-6 -12 M44 22 l10 -8 M48 32 l11 -2" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/></svg>
+        <div class="uk-ust">
+          <img class="logo" src="icons/pingo-256.png?v=1" alt="Pingo logosu" width="96" height="96">
+          <div class="uk-yazi">
+            <h1>Pingo</h1>
+            <svg class="uk-cizgi" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 10 Q60 0 116 7" stroke="#ffa51f" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+            <p>Sıfırdan Amerikan İngilizcesi okuma ve telaffuz. Adım adım, temelden.</p>
+          </div>
         </div>
+        <div class="uk-yol">${ADIMLAR.map((a, i) => `<span${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? ' class="bitti"' : ''}>${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? '✓' : i + 1} ${a}</span>`).join('')}</div>
       </div>
       <button class="kart" data-git="alfabe">
         ${KUPLER}
