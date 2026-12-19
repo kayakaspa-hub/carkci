@@ -272,3 +272,32 @@ button { font: inherit; }
 .kutu-kelime b { font-size: clamp(20px, 6.4vw, 30px); letter-spacing: .5px; white-space: nowrap; }
 .kural-kutu { gap: 8px; padding: 14px 10px; }
 .cift-liste.tekli .kelime-satir b { font-size: clamp(16px, 5.2vw, 24px); }
+
+/* Ustalık göstergesi */
+.kart-ilerleme { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.kart-ilerleme .ilerleme { flex: 1; height: 7px; border-radius: 4px; background: #ebe5f7; overflow: hidden; max-width: 150px; }
+.kart-ilerleme .ilerleme i { display: block; height: 100%; background: var(--turuncu); border-radius: 4px; }
+.kart-ilerleme em { font-style: normal; font-size: 13px; font-weight: 900; color: var(--turuncu); white-space: nowrap; }
+.kart-ilerleme.tam .ilerleme i { background: #3d8a2c; }
+.kart-ilerleme.tam em { color: #3d8a2c; }
+.uk-yol span.bitti { background: #3d8a2c; }
+.baslik small { display: block; font-size: 14px; font-weight: 800; color: var(--soluk); }
+.ustalik-kutu { margin: 14px 0 6px; padding: 14px 16px; border-radius: 16px; border: 2px solid #f5b37c; background: var(--turuncu-acik); display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 4px 8px; }
+.ustalik-kutu span { font-size: 15px; font-weight: 800; color: var(--mor-koyu); }
+.ustalik-kutu b { font-size: 28px; font-weight: 900; color: var(--turuncu); }
+.ustalik-kutu small { font-size: 14px; font-weight: 900; }
+.ustalik-kutu small.art { color: #3d8a2c; } .ustalik-kutu small.azal { color: #c0392b; }
+.ustalik-kutu .ilerleme { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #fff; overflow: hidden; }
+.ustalik-kutu .ilerleme i { display: block; height: 100%; background: var(--turuncu); }
+.ustalik-kutu p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--soluk); }
+.ustalik-kutu.tam { border-color: #a9d89a; background: #f1faec; }
+.ustalik-kutu.tam b { color: #3d8a2c; } .ustalik-kutu.tam .ilerleme i { background: #3d8a2c; }
+.sifirla-alan { margin: 18px 0 10px; text-align: center; }
+.btn-ince.sifirla { color: var(--soluk); }
+.sifirla-onay { padding: 14px; border-radius: 16px; border: 2px solid #f0b4b4; background: #fdf0f0; text-align: left; }
+.sifirla-onay b { font-size: 18px; color: #b3322b; }
+.sifirla-onay p { margin: 6px 0 12px; font-size: 15px; font-weight: 700; color: var(--yazi); }
+.sifirla-onay div { display: flex; gap: 10px; }
+.btn-ince.tehlike { background: #c0392b; color: #fff; border-color: #c0392b; }
+.soru-kelime.dev { font-size: 64px; }
+.secenekler.buyuk .secenek { font-size: 28px; }

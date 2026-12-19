@@ -2,8 +2,8 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', kurallar: 'Okuma Kuralları', sinav: 'Kendini Sına' };
-  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', kurallar: 'ana', sinav: 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', kurallar: 'Okuma Kuralları', sinav: 'Kendini Sına', 'sinav-alfabe': 'Kendini Sına', 'sinav-sesler': 'Kendini Sına', 'sinav-ikili': 'Kendini Sına', 'sinav-kurallar': 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', kurallar: 'ana', sinav: 'ana', 'sinav-alfabe': 'ana', 'sinav-sesler': 'ana', 'sinav-ikili': 'ana', 'sinav-kurallar': 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
@@ -246,6 +246,11 @@
   // Kartların sırası = öğrenme sırası (uygulama kartında gösterilir)
   const ADIMLAR = ['Alfabe', 'Harf sesleri', 'İkili harfler', 'Okuma kuralları'];
 
+  // Ustalık göstergesi (ana sayfa kartları ve kural listesi): ince çubuk + yüzde; %100'de yeşil "Tamamlandı"
+  const ilerlemeHtml = (y) => `<span class="kart-ilerleme${y >= 100 ? ' tam' : ''}"><span class="ilerleme"><i style="width:${y}%"></i></span><em>${y >= 100 ? '✓ Tamamlandı' : '%' + y}</em></span>`;
+  const yuzde = (b) => (window.Sinav ? window.Sinav.yuzde(b) : 0);
+  const sinavButonu = (b) => `<button class="buyuk-buton sinav-buton" data-git="sinav-${b}">🎮 Kendini Sına<small>10 soru · 3 can · ustalık %${yuzde(b)}</small></button>`;
+
   const CIZ = {
     kurallar: () => `
       <div class="ust">
@@ -256,36 +261,38 @@
       ${KURAL_LISTESI.map((k, i) => `
       <button class="kart${k.git ? '' : ' yakinda'}" ${k.git ? `data-git="${k.git}"` : 'data-yakinda="1"'}>
         ${KUCUK_GORSEL(k.g[0], k.g[1])}
-        <span class="kart-yazi"><b${k.ad.length > 13 ? ' class="uzun"' : ''}>${i + 1}. ${k.ad}</b><small>${k.git ? k.alt : 'Yakında'}</small></span>
+        <span class="kart-yazi"><b${k.ad.length > 13 ? ' class="uzun"' : ''}>${i + 1}. ${k.ad}</b><small>${k.git ? k.alt : 'Yakında'}</small>${k.git && window.Sinav ? ilerlemeHtml(window.Sinav.kuralYuzde(k.git.replace(/^r-/, ''))) : ''}</span>
         <span class="kart-ok" aria-hidden="true">${k.git ? '›' : ''}</span>
-      </button>`).join('')}`,
+      </button>`).join('')}
+      <p class="not">Kendini Sına testi 7 kuralın hepsinden soru sorar. Her kuralın yüzdesi kartında görünür.</p>
+      ${sinavButonu('kurallar')}`,
     ana: () => `
       <div class="uygulama-kart">
         ${LOGO}
         <div class="uk-yazi">
           <h1>İngilizce Telaffuz</h1>
           <p>Sıfırdan Amerikan İngilizcesi okuma ve telaffuz. Adım adım, temelden.</p>
-          <div class="uk-yol">${ADIMLAR.map((a, i) => `<span>${i + 1} ${a}</span>`).join('')}</div>
+          <div class="uk-yol">${ADIMLAR.map((a, i) => `<span${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? ' class="bitti"' : ''}>${yuzde(['alfabe', 'sesler', 'ikili', 'kurallar'][i]) >= 100 ? '✓' : i + 1} ${a}</span>`).join('')}</div>
         </div>
       </div>
       <button class="kart" data-git="alfabe">
         ${KUPLER}
-        <span class="kart-yazi"><b>ALFABE</b><small>26 harf · dokun ve dinle</small></span>
+        <span class="kart-yazi"><b>ALFABE</b><small>26 harf · dokun ve dinle</small>${ilerlemeHtml(yuzde('alfabe'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
       <button class="kart" data-git="sesler">
         ${SES_GORSEL}
-        <span class="kart-yazi"><b>HARFLERİN SESLERİ</b><small>CAT'teki A gibi</small></span>
+        <span class="kart-yazi"><b>HARFLERİN SESLERİ</b><small>CAT'teki A gibi</small>${ilerlemeHtml(yuzde('sesler'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
       <button class="kart" data-git="ikili">
         ${IKILI_GORSEL}
-        <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small></span>
+        <span class="kart-yazi"><b class="uzun">2 HARFLİ HECELERİN OKUNUŞU</b><small>SH, CH, EE, OO…</small>${ilerlemeHtml(yuzde('ikili'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>
       <button class="kart" data-git="kurallar">
         ${KURAL_GORSEL}
-        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C, R'li…</small></span>
+        <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>Sessiz E, yumuşak C, R'li…</small>${ilerlemeHtml(yuzde('kurallar'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `
@@ -299,7 +306,8 @@
           <b>${h.L}</b><span>${h.sesler.map((s) => (s.ipa ? kacis(s.tr) : '–')).join(' · ')}</span><small>${h.sesler.length} ses ›</small></button>`).join('')}
       </div>
       <p class="not">Turuncu yazılar harfin kelimelerdeki seslerinin Türkçe yaklaşık okunuşudur; "–" okunmadığı durumdur.<br>
-        <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası.</p>`,
+        <b>ä</b> = "e" ile "a" arası · <b>ė</b> = "i" ile "e" arası.</p>
+      ${sinavButonu('sesler')}`,
     ikili: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>
@@ -313,7 +321,7 @@
         <div class="harf-tablo${bi === 2 ? ' uclu' : ''}">${l.map((x, ki) => ikiliKutu(x, bi, ki)).join('')}</div>`).join('')}
       <p class="not">Kutuda üstte harf ikilisi, altında Türkçe yaklaşık okunuşu var. Asıl telaffuz Amerikan İngilizcesi sesidir.<br>
         <b>ė</b> = "i" ile "e" arası kısa ses · <b>ä</b> = "e" ile "a" arası · <b>th</b> = Türkçede olmayan peltek TH sesi · üstü çizili harf okunmaz.</p>
-      <button class="buyuk-buton sinav-buton" data-git="sinav">🎮 Kendini Sına<small>10 soru · 3 can · bildiklerini test et</small></button>`,
+      ${sinavButonu('ikili')}`,
     alfabe: () => `
       <div class="ust">
         <button class="geri" id="geri" aria-label="Geri">←</button>
@@ -322,14 +330,15 @@
       <div class="harf-tablo">
         ${window.ALFABE.map(([L, tr]) => `<button class="harf" data-harf="${L}" aria-label="${L}, okunuşu ${tr}"><b>${L}</b><span>${tr}</span></button>`).join('')}
       </div>
-      <p class="not">Harfe dokun: harfin İngilizce adı okunur. Altındaki turuncu yazı Türkçe okunuşudur.</p>`,
+      <p class="not">Harfe dokun: harfin İngilizce adı okunur. Altındaki turuncu yazı Türkçe okunuşudur.</p>
+      ${sinavButonu('alfabe')}`,
   };
 
   function ciz() {
     const id = sayfa();
     const sekme = /^[khr]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
-    if (id === 'sinav') { window.Sinav.baslat(); return; }
+    if (id === 'sinav' || id.startsWith('sinav-')) { window.Sinav.baslat(id === 'sinav' ? 'ikili' : id.slice(6)); return; }
     if (id.startsWith('r-')) { ekran.innerHTML = kuralSayfasi(id.slice(2)); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'kurallar'; }; return; }
     if (id === 'sessize') { ekran.innerHTML = sessizESayfasi(); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; }; return; }
     ekran.innerHTML = id.startsWith('k-') ? kelimelerSayfasi(id) : id.startsWith('h-') ? harfSesiSayfasi(id.slice(2)) : CIZ[id] ? CIZ[id]() : yapim(SAYFALAR[id]);
