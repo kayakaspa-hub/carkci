@@ -12,6 +12,7 @@ on:
       - 'bak-yaz/js/harfsesleri.js'
       - 'bak-yaz/js/sessize.js'
       - 'bak-yaz/js/kurallar.js'
+      - 'bak-yaz/js/kitaplar.js'
 
 permissions:
   contents: write

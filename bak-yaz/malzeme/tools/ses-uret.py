@@ -1,9 +1,10 @@
 # İngilizce Telaffuz: uygulamadaki sesleri Google Cloud Text-to-Speech ile üretir (yalnızca Amerikan İngilizcesi).
-# Üretilenler: 26 harfin adı (ses/harf/A.mp3 ...) ve uygulamada geçen bütün kelimeler (ses/kelime/cat.mp3 ...).
+# Üretilenler: 26 harfin adı (ses/harf/A.mp3 ...), uygulamada geçen bütün kelimeler (ses/kelime/cat.mp3 ...)
+# ve kitaplardaki her cümle (ses/cumle/<kimlik>-<özet>.mp3).
 # Kelimeler js/ikililer.js, js/harfsesleri.js, js/sessize.js ve js/kurallar.js'ten okunur. Çıktı listesi: js/ses-dosyalari.js
 # GitHub Actions'ta çalışır (.github/workflows/ingilizce-ses.yml); anahtar GOOGLE_TTS_API_KEY sırrından okunur,
 # uygulamaya hiçbir anahtar girmez. Elle: GOOGLE_TTS_API_KEY=... python3 malzeme/tools/ses-uret.py
-import base64, json, os, sys, urllib.request, urllib.error
+import base64, hashlib, json, os, re, sys, urllib.request, urllib.error
 
 UYG = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # bak-yaz
 ANAHTAR = os.environ.get('GOOGLE_TTS_API_KEY', '').strip()
@@ -50,6 +51,10 @@ def kelimeler():
             w.update(x[0] for x in b['k'])
         w.update(x[0] for x in k['kutu'])
     w.add('HI')  # ana sayfadaki penguene dokununca
+    for k in js_veri('js/kitaplar.js'):
+        for sy in k['sayfalar']:
+            for c in sy['c']:
+                w.update(re.sub(r"[^A-Za-z]", '', x[0]) for x in c['k'])
     return sorted(x.lower() for x in w if x.isalpha())
 
 
@@ -71,12 +76,24 @@ for w in kelimeler():
         yaz(yol, iste({'text': w}, 0.85)); uretilen += 1
 
 
+# Kitap cümleleri: dosya adı = cümle kimliği + metnin kısa özeti (metin değişirse ses yeniden üretilir)
+cumle = {}
+for k in js_veri('js/kitaplar.js'):
+    for sy in k['sayfalar']:
+        for c in sy['c']:
+            ad = c['id'] + '-' + hashlib.sha1(c['metin'].encode()).hexdigest()[:6]
+            yol = os.path.join(UYG, 'ses', 'cumle', ad + '.mp3')
+            if YENILE or not os.path.exists(yol):
+                yaz(yol, iste({'text': c['metin']}, 0.9)); uretilen += 1
+            cumle[c['id']] = ad
+
+
 def mevcut(k):
     k = os.path.join(UYG, 'ses', k)
     return sorted(f[:-4] for f in os.listdir(k) if f.endswith('.mp3')) if os.path.isdir(k) else []
 
 
-hazir = {'ses': SES_ADI, 'harf': mevcut('harf'), 'kelime': mevcut('kelime')}
+hazir = {'ses': SES_ADI, 'harf': mevcut('harf'), 'kelime': mevcut('kelime'), 'cumle': cumle}
 with open(os.path.join(UYG, 'js/ses-dosyalari.js'), 'w', encoding='utf-8') as f:
     f.write('// malzeme/tools/ses-uret.py tarafından üretildi (GitHub Actions). Elle değiştirme.\n')
     f.write('// Google Cloud Text-to-Speech ile üretilmiş Amerikan İngilizcesi sesleri (insan kaydı değil).\n')

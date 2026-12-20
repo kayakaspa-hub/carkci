@@ -2,13 +2,13 @@
 // Sayfalar adres çubuğundaki #ana, #alfabe, #kelimeler, #pratik, #ilerleme ile seçilir; telefonun geri tuşu önceki sayfaya döner.
 (() => {
   'use strict';
-  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', kurallar: 'Okuma Kuralları', sinav: 'Kendini Sına', 'sinav-alfabe': 'Kendini Sına', 'sinav-sesler': 'Kendini Sına', 'sinav-ikili': 'Kendini Sına', 'sinav-kurallar': 'Kendini Sına' };
-  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', kurallar: 'ana', sinav: 'ana', 'sinav-alfabe': 'ana', 'sinav-sesler': 'ana', 'sinav-ikili': 'ana', 'sinav-kurallar': 'ana' }; // alt sayfa hangi menü sekmesine ait
+  const SAYFALAR = { ana: 'Ana Sayfa', kelimeler: 'Kelimeler', pratik: 'Pratik', ilerleme: 'İlerleme', alfabe: 'Alfabe', sesler: 'Harflerin Sesleri', ikili: '2 Harfli Hecelerin Okunuşu', sessize: 'Sessiz E Kuralı', kurallar: 'Okuma Kuralları', kitaplar: 'İngilizce Kitaplar', sinav: 'Kendini Sına', 'sinav-alfabe': 'Kendini Sına', 'sinav-sesler': 'Kendini Sına', 'sinav-ikili': 'Kendini Sına', 'sinav-kurallar': 'Kendini Sına' };
+  const MENU_SAYFASI = { alfabe: 'ana', sesler: 'ana', ikili: 'ana', sessize: 'ana', kurallar: 'ana', kitaplar: 'ana', sinav: 'ana', 'sinav-alfabe': 'ana', 'sinav-sesler': 'ana', 'sinav-ikili': 'ana', 'sinav-kurallar': 'ana' }; // alt sayfa hangi menü sekmesine ait
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ekran = document.getElementById('ekran');
   const menu = document.getElementById('altMenu');
 
-  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) || (/^r-[a-z-]+$/.test(h) && (window.KURALLAR || {})[h.slice(2)]) ? h : 'ana'; };
+  const sayfa = () => { const h = location.hash.slice(1); return SAYFALAR[h] || /^k-\d+-\d+$/.test(h) || /^h-[A-Z]$/.test(h) || (/^r-[a-z-]+$/.test(h) && (window.KURALLAR || {})[h.slice(2)]) || (/^kt-[a-z]+$/.test(h) && (window.KITAPLAR || []).some((k) => k.id === h.slice(3))) ? h : 'ana'; };
 
   const yapim = (baslik) => `
     <h1 class="baslik">${baslik}</h1>
@@ -39,6 +39,15 @@
     <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="900" fill="#f27a1a">ey</text>
   </svg>`;
 
+  // İngilizce Kitaplar kartının görseli: açık kitap, iki sayfada renkli kelimeler
+  const KITAP_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
+    <path d="M6 18 q18 -7 37 2 v40 q-19 -9 -37 -2z" fill="#fffdf8" stroke="#f27a1a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M80 18 q-18 -7 -37 2 v40 q19 -9 37 2z" fill="#fffdf8" stroke="#f27a1a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12 28 h10 M24 28 h12 M12 38 h14 M28 38 h8 M12 48 h8 M22 48 h14" stroke-width="3.2" stroke-linecap="round" stroke="#3d8a2c"/>
+    <path d="M12 31.5 h10 M24 31.5 h12" stroke-width="1.6" stroke-linecap="round" stroke="#9fd18f"/>
+    <path d="M50 28 h12 M64 28 h10 M50 38 h8 M60 38 h14 M50 48 h14 M66 48 h8" stroke-width="3.2" stroke-linecap="round" stroke="#3f6fc0"/>
+    <path d="M50 31.5 h12 M64 31.5 h10" stroke-width="1.6" stroke-linecap="round" stroke="#a6c0ec"/>
+  </svg>`;
   // Okuma Kuralları kartının görseli: kitap ve turuncu işaret
   const KURAL_GORSEL = `<svg class="kart-gorsel" viewBox="0 0 86 70" aria-hidden="true">
     <path d="M8 16 q17 -6 35 2 v40 q-18 -8 -35 -2z" fill="#efeafc" stroke="#6a52c9" stroke-width="2.5" stroke-linejoin="round"/>
@@ -293,6 +302,11 @@
         ${KURAL_GORSEL}
         <span class="kart-yazi"><b>OKUMA KURALLARI</b><small>7 kural · HATE, CITY…</small>${ilerlemeHtml(yuzde('kurallar'))}</span>
         <span class="kart-ok" aria-hidden="true">›</span>
+      </button>
+      <button class="kart" data-git="kitaplar">
+        ${KITAP_GORSEL}
+        <span class="kart-yazi"><b class="uzun">İNGİLİZCE KİTAPLAR</b><small>Kısa hikâyeler · dokun ve dinle</small></span>
+        <span class="kart-ok" aria-hidden="true">›</span>
       </button>`,
     sesler: () => `
       <div class="ust">
@@ -336,8 +350,11 @@
   function ciz() {
     const id = sayfa();
     if (window.Penguen) window.Penguen.durdur();
-    const sekme = /^[khr]-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
+    const sekme = /^([khr]|kt)-/.test(id) ? 'ana' : MENU_SAYFASI[id] || id;
     menu.querySelectorAll('button').forEach((b) => b.classList.toggle('aktif', b.dataset.s === sekme));
+    if (window.Ses && window.Ses.sus) window.Ses.sus();
+    if (id.startsWith('kt-')) { window.Kitap.ac(id.slice(3), ekran); return; }
+    if (id === 'kitaplar') { ekran.innerHTML = window.Kitap.kitaplikHtml(); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; }; return; }
     if (id === 'sinav' || id.startsWith('sinav-')) { window.Sinav.baslat(id === 'sinav' ? 'ikili' : id.slice(6)); return; }
     if (id.startsWith('r-')) { ekran.innerHTML = kuralSayfasi(id.slice(2)); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'kurallar'; }; return; }
     if (id === 'sessize') { ekran.innerHTML = sessizESayfasi(); ekran.scrollTop = 0; const g = document.getElementById('geri'); if (g) g.onclick = () => { if (history.length > 1) history.back(); else location.hash = 'ana'; }; return; }

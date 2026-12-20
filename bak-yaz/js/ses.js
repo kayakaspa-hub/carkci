@@ -22,13 +22,19 @@
   const kume = (a) => new Set(a || []);
   const HARF = kume(DOSYA.harf), KELIME = kume(DOSYA.kelime);
   let calan = null;
-  function dosyaCal(yol, yedek) {
+  let bitinceOnceki = null; // yarıda kesilen sesin "bitti" işlevi (cümle vurgusu kalmasın)
+  const kes = () => { if (bitinceOnceki) { const f = bitinceOnceki; bitinceOnceki = null; f(); } };
+  function dosyaCal(yol, yedek, bitince) {
     if (konusma) konusma.cancel();
     if (calan) { calan.pause(); calan = null; }
+    kes();
     const a = new Audio(yol);
     calan = a;
-    a.play().catch(() => { if (calan === a) yedek(); });
-    a.onerror = () => { if (calan === a) yedek(); };
+    bitinceOnceki = bitince || null;
+    const bit = () => { if (calan === a) calan = null; if (bitinceOnceki === bitince) bitinceOnceki = null; if (bitince) bitince(); };
+    a.onended = bit;
+    a.play().catch(() => { if (calan === a) { bitinceOnceki = null; yedek(); } });
+    a.onerror = () => { if (calan === a) { bitinceOnceki = null; yedek(); } };
   }
 
   // metin: İngilizce okunacak metin; hiz: 0.5–1
@@ -38,22 +44,34 @@
     telefonla(metin, hiz);
   }
 
-  function telefonla(metin, hiz) {
-    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); return; }
+  function telefonla(metin, hiz, bitince) {
+    if (!konusma) { bilgi('Bu cihaz seslendirmeyi desteklemiyor.'); if (bitince) bitince(); return; }
     const v = amerikanSesi();
     // Ses listesi boş gelirse (bazı tarayıcılar listeyi vermez) en-US diliyle okunması tarayıcıya bırakılır
     if (!v && sesler().length) {
       bilgi('Bu telefonda Amerikan İngilizcesi sesi yok. Ayarlar → Metin okuma çıkışı bölümünden "English (United States)" sesini yükleyebilirsin.');
+      if (bitince) bitince();
       return;
     }
     if (calan) { calan.pause(); calan = null; }
+    kes();
     konusma.cancel();
     const u = new SpeechSynthesisUtterance(metin);
     u.lang = 'en-US';
     if (v) u.voice = v;
     u.rate = hiz;
+    if (bitince) { bitinceOnceki = bitince; u.onend = u.onerror = () => { if (bitinceOnceki === bitince) bitinceOnceki = null; bitince(); }; }
     konusma.speak(u);
   }
+
+  // Kitap cümlesi: hazır Google sesi (ses/cumle/...) varsa o, yoksa telefonun sesi. bitince: okuma bitince/kesilince
+  function cumle(id, metin, bitince) {
+    const ad = DOSYA.cumle && DOSYA.cumle[id];
+    if (ad) return dosyaCal('ses/cumle/' + ad + '.mp3', () => telefonla(metin, 0.85, bitince), bitince);
+    telefonla(metin, 0.85, bitince);
+  }
+  // Çalan sesi durdurur (sayfa çevrilince)
+  function sus() { if (calan) { calan.pause(); calan = null; } if (konusma) konusma.cancel(); kes(); }
 
   // Harfin adını okur: "A." gibi noktalı yazılınca sesler harfi adıyla okur
   const harfSoyle = (L) => (HARF.has(L)
@@ -79,5 +97,5 @@
   };
   const efekt = (ad) => { if (EFEKT[ad]) EFEKT[ad](); };
 
-  window.Ses = { soyle, harfSoyle, bilgi, efekt };
+  window.Ses = { soyle, harfSoyle, cumle, sus, bilgi, efekt };
 })();
