@@ -1,11 +1,11 @@
 // Pingoli — İngilizce Kitaplar: kitaplık ve yaprak çevirmeli okuyucu. Veri: js/kitaplar.js (tools/kitap-uret.py).
-// Her kelime kendi renginde, altında aynı renkte Türkçe anlamı; kelimeye dokununca Amerikan sesi + okunuş balonu.
-// Her cümlenin sonunda oynatma pini: cümlenin tamamı okunur, kelimeleri vurgulanır. "Türkçesi" düğmesi sayfanın çevirisini açar.
+// Sayfada yalnızca İngilizce metin var. Kelimeye dokununca kelime yavaşça (Amerikan sesi) okunur ve üstünde iki kutu açılır:
+// yeşil = anlamı, turuncu = Türkçe okunuşu (dokununca tekrar okunur). Her cümlenin sonunda oynatma pini: cümlenin tamamı
+// okunur, kelimeleri vurgulanır. "Türkçesi" düğmesi sayfanın çevirisini açar.
 // Kitap kaldığı sayfadan açılır (yalnızca bu telefonda saklanır).
 (() => {
   'use strict';
   const ANAHTAR = 'ingtel-kitap';
-  const RENK = ['#3d8a2c', '#3f6fc0', '#7a52c9', '#b0457f', '#d9670a'];
   const kacis = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const kitaplar = () => window.KITAPLAR || [];
   const bul = (id) => kitaplar().find((k) => k.id === id);
@@ -63,13 +63,10 @@
       return d;
     }
     const s = k.sayfalar[i - 1];
-    let c = 0, h = `<div class="kt-bas">${kacis(k.ad)}</div><div class="kt-metin">`;
+    let h = `<div class="kt-bas">${kacis(k.ad)}</div><div class="kt-metin">`;
     s.c.forEach((cm, si) => {
-      for (const [w, anlam, ok] of cm.k) {
-        const r = RENK[c++ % RENK.length];
-        h += `<span class="kt-k" data-s="${si}" data-w="${kacis(w)}" data-o="${kacis(ok)}"><span style="color:${r}">${kacis(w)}</span><i style="color:${r}">${kacis(anlam)}</i></span>`;
-      }
-      h += `<button class="kt-pin" data-s="${si}" aria-label="Cümleyi dinle">${PIN}</button>`;
+      h += cm.k.map(([w, anlam, ok]) => `<span class="kt-k" data-s="${si}" data-w="${kacis(w)}" data-a="${kacis(anlam)}" data-o="${kacis(ok)}">${kacis(w)}</span>`).join(' ');
+      h += ` <button class="kt-pin" data-s="${si}" aria-label="Cümleyi dinle">${PIN}</button> `;
     });
     h += `</div><div class="kt-cev">${kacis(s.t)}</div>
       <div class="kt-ayak"><button class="kt-tr">Türkçesi</button><span>— ${i} —</span><span class="kt-bos"></span></div>
@@ -78,11 +75,11 @@
     return d;
   }
 
-  // Yazı sayfaya sığan en büyük boyda gösterilir (en fazla %125, sığmazsa en az %80)
+  // Yazı normal boyda (15.5 px); küçük ekrana sığmazsa biraz küçülür (en az %80)
   function sigdir(el) {
     const m = el.querySelector('.kt-metin');
     if (!m) return;
-    let o = 1.25;
+    let o = 1;
     el.style.setProperty('--kt-olcek', o);
     while (el.scrollHeight > el.clientHeight + 1 && o > 0.8) { o -= 0.04; el.style.setProperty('--kt-olcek', o.toFixed(2)); }
   }
@@ -170,8 +167,10 @@
         if (c) { c.classList.toggle('acik'); t.closest('.kt-tr').textContent = c.classList.contains('acik') ? 'Kapat' : 'Türkçesi'; }
         return;
       }
+      if (t.closest('.kt-balon')) return;
       const pin = t.closest('.kt-pin');
       if (pin) {
+        kapat(sahne);
         const si = +pin.dataset.s, cm = k.sayfalar[durum.n - 1].c[si];
         const ks = sahne.querySelectorAll(`.kt-k[data-s="${si}"]`);
         const bit = () => { ks.forEach((x) => x.classList.remove('okunuyor')); pin.classList.remove('caliyor'); };
@@ -181,18 +180,39 @@
         return;
       }
       const kel = t.closest('.kt-k');
-      if (kel) {
-        const w = kel.dataset.w.replace(/[^A-Za-z']/g, '');
-        window.Ses.soyle(w.toLowerCase(), 0.85);
-        sahne.querySelectorAll('.kt-balon').forEach((b) => b.remove());
-        sahne.querySelectorAll('.kt-k.calan').forEach((b) => b.classList.remove('calan'));
-        kel.classList.add('calan');
-        const b = document.createElement('span');
-        b.className = 'kt-balon'; b.textContent = 'okunuşu: ' + (kel.dataset.o || w);
-        kel.appendChild(b);
-        setTimeout(() => { b.remove(); kel.classList.remove('calan'); }, 1600);
-      }
+      if (kel) return kelimeAc(kel, sahne);
+      kapat(sahne);
     });
+  }
+
+  // Kelime balonu: solda anlamı (yeşil), sağda okunuşu (turuncu); kelime yavaş okunur
+  const kelimeOku = (w) => window.Ses.soyle(w.toLowerCase(), 0.7, 0.8);
+  function kapat(sahne) {
+    sahne.querySelectorAll('.kt-balon').forEach((b) => b.remove());
+    sahne.querySelectorAll('.kt-k.sec').forEach((b) => b.classList.remove('sec'));
+  }
+  function kelimeAc(kel, sahne) {
+    const acikti = kel.classList.contains('sec');
+    kapat(sahne);
+    const w = kel.dataset.w.replace(/[^A-Za-z']/g, '');
+    kelimeOku(w);
+    if (acikti) return;
+    const yap = kel.closest('.kt-yaprak');
+    kel.classList.add('sec');
+    const b = document.createElement('div');
+    b.className = 'kt-balon';
+    const anlam = kel.dataset.a && kel.dataset.a !== '—' ? kel.dataset.a : '—';
+    b.innerHTML = `<span class="kt-anlam">${kacis(anlam)}</span><button class="kt-okunus" aria-label="Tekrar dinle">${kacis(kel.dataset.o || w)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`;
+    yap.appendChild(b);
+    const yr = yap.getBoundingClientRect(), wr = kel.getBoundingClientRect(), br = b.getBoundingClientRect();
+    let x = wr.left + wr.width / 2 - yr.left - br.width / 2;
+    x = Math.max(6, Math.min(x, yr.width - br.width - 6));
+    let y = wr.top - yr.top - br.height - 10, yon = 'ust';
+    if (y < 4) { y = wr.bottom - yr.top + 10; yon = 'alt'; }
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    b.classList.add(yon);
+    b.style.setProperty('--ok', (wr.left + wr.width / 2 - yr.left - x) + 'px');
+    b.querySelector('.kt-okunus').onclick = (e) => { e.stopPropagation(); kelimeOku(w); };
   }
 
   window.Kitap = { kitaplikHtml, ac, _cevir: cevir, _durum: () => durum }; // _cevir, _durum: testler için

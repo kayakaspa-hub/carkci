@@ -24,11 +24,12 @@
   let calan = null;
   let bitinceOnceki = null; // yarıda kesilen sesin "bitti" işlevi (cümle vurgusu kalmasın)
   const kes = () => { if (bitinceOnceki) { const f = bitinceOnceki; bitinceOnceki = null; f(); } };
-  function dosyaCal(yol, yedek, bitince) {
+  function dosyaCal(yol, yedek, bitince, oran) {
     if (konusma) konusma.cancel();
     if (calan) { calan.pause(); calan = null; }
     kes();
     const a = new Audio(yol);
+    if (oran && oran !== 1) { a.playbackRate = oran; a.preservesPitch = true; }
     calan = a;
     bitinceOnceki = bitince || null;
     const bit = () => { if (calan === a) calan = null; if (bitinceOnceki === bitince) bitinceOnceki = null; if (bitince) bitince(); };
@@ -37,10 +38,10 @@
     a.onerror = () => { if (calan === a) { bitinceOnceki = null; yedek(); } };
   }
 
-  // metin: İngilizce okunacak metin; hiz: 0.5–1
-  function soyle(metin, hiz = 0.85) {
+  // metin: İngilizce okunacak metin; hiz: telefon sesinin hızı (0.5–1); oran: hazır ses dosyasının çalma hızı (1 = normal)
+  function soyle(metin, hiz = 0.85, oran = 1) {
     const w = String(metin).trim().toLowerCase();
-    if (KELIME.has(w)) return dosyaCal('ses/kelime/' + w + '.mp3', () => telefonla(metin, hiz));
+    if (KELIME.has(w)) return dosyaCal('ses/kelime/' + w + '.mp3', () => telefonla(metin, hiz), null, oran);
     telefonla(metin, hiz);
   }
 
