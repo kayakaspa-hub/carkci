@@ -50,3 +50,7 @@ Telaffuz puanı için Azure belirteç sunucusu: depo kökünde `sunucu/azure-tok
 - Değişiklikler küçük adımlarla ve onayla yapılır.
 - API anahtarları uygulamaya konmaz (GitHub sırları / sunucu tarafında kalır).
 - Gerçek olmayan ses kaydı, test sonucu veya telaffuz puanı gösterilmez.
+
+## İngilizce Kitaplar (şimdilik kaldırıldı)
+Aralık 2026'da denenen kitaplık ve yaprak çevirmeli okuyucu ana sayfadan kaldırıldı; daha iyisi yapılınca yeniden kullanılmak üzere saklanıyor:
+`malzeme/kitap/kitap.js` (okuyucu), `malzeme/kitap/kitaplar.js` (3 hikâye), `malzeme/tools/kitap-uret.py` (üretici). Cümle sesleri `ses/cumle/` altında duruyor.

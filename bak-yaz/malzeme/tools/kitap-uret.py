@@ -196,7 +196,7 @@ for k in KITAPLAR:
     print(k['id'], len(sayfalar), 'sayfa,', sum(len(s['c']) for s in sayfalar), 'cümle')
 if hata:
     print('\n'.join(hata)); sys.exit(f'{len(hata)} hata')
-with open(os.path.join(os.path.dirname(KOK), 'js', 'kitaplar.js'), 'w', encoding='utf-8') as f:
+with open(os.path.join(KOK, 'kitap', 'kitaplar.js'), 'w', encoding='utf-8') as f:
     f.write('// tools/kitap-uret.py tarafından üretildi (bak-yaz/malzeme/tools). Elle değiştirme.\n')
     f.write('// [{ id, ad, tr, renk, simge, seviye, sayfalar: [{ c: [{ id, metin, k: [[kelime, anlam, okunuş]] }], t: sayfanın Türkçesi }] }]\n')
     f.write('window.KITAPLAR = ' + json.dumps(cikti, ensure_ascii=False) + ';\n')

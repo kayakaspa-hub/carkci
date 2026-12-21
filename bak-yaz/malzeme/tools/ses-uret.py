@@ -32,6 +32,12 @@ def js_veri(dosya):
     return json.loads(metin.split('window.', 1)[1].split('= ', 1)[1].strip().rstrip(';'))
 
 
+def kitaplar():
+    # Kitaplık şimdilik kaldırıldı; veri malzeme/kitap/kitaplar.js'te saklanıyor (yoksa atlanır)
+    yol = 'malzeme/kitap/kitaplar.js'
+    return js_veri(yol) if os.path.exists(os.path.join(UYG, yol)) else []
+
+
 def kelimeler():
     w = set()
     for _, liste in js_veri('js/ikililer.js'):
@@ -51,7 +57,7 @@ def kelimeler():
             w.update(x[0] for x in b['k'])
         w.update(x[0] for x in k['kutu'])
     w.add('HI')  # ana sayfadaki penguene dokununca
-    for k in js_veri('js/kitaplar.js'):
+    for k in kitaplar():
         for sy in k['sayfalar']:
             for c in sy['c']:
                 w.update(re.sub(r"[^A-Za-z]", '', x[0]) for x in c['k'])
@@ -78,7 +84,7 @@ for w in kelimeler():
 
 # Kitap cümleleri: dosya adı = cümle kimliği + metnin kısa özeti (metin değişirse ses yeniden üretilir)
 cumle = {}
-for k in js_veri('js/kitaplar.js'):
+for k in kitaplar():
     for sy in k['sayfalar']:
         for c in sy['c']:
             ad = c['id'] + '-' + hashlib.sha1(c['metin'].encode()).hexdigest()[:6]
