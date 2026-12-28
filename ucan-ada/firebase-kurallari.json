@@ -1,0 +1,168 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "match": {
+          ".read": "auth != null",
+          "win": {
+            ".write": "auth != null",
+            ".validate": "newData.hasChildren(['team','at'])",
+            "team": {
+              ".validate": "newData.val() === 0 || newData.val() === 1"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "flags": {
+            "$flag": {
+              ".write": "auth != null && root.child('rooms').child($room).child('players').child(auth.uid).exists()",
+              ".validate": "newData.hasChildren(['down','at'])",
+              "down": {
+                ".validate": "newData.isBoolean()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "hits": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid",
+            "$hit": {
+              ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid",
+              ".validate": "newData.hasChildren(['from','dmg'])",
+              "from": {
+                ".validate": "newData.isString()"
+              },
+              "dmg": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "bot": {
+                ".validate": "newData.isString() && newData.val().length <= 8"
+              },
+              "npc": {
+                ".validate": "newData.isBoolean()"
+              },
+              "ko": {
+                ".validate": "newData.val() === 1 || newData.val() === 2"
+              },
+              "rev": {
+                ".validate": "newData.isBoolean()"
+              }
+            }
+          }
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['x','y','z','r','name','hp','a','n','st','tm'])",
+            "x": {
+              ".validate": "newData.isNumber()"
+            },
+            "y": {
+              ".validate": "newData.isNumber()"
+            },
+            "z": {
+              ".validate": "newData.isNumber()"
+            },
+            "r": {
+              ".validate": "newData.isNumber()"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "tm": {
+              ".validate": "newData.val() === 0 || newData.val() === 1"
+            },
+            "st": {
+              ".validate": "newData.isNumber()"
+            },
+            "hp": {
+              ".validate": "newData.isNumber()"
+            },
+            "a": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "n": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "j": {
+              ".validate": "newData.isNumber()"
+            },
+            "ko": {
+              ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2"
+            },
+            "hl": {
+              ".validate": "newData.isBoolean()"
+            },
+            "rf": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "bots": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms').child($room).child('players').child(auth.uid).exists()",
+          "$bot": {
+            ".validate": "newData.hasChildren(['x','y','z','r','name','hp','a','n','st','tm'])",
+            "x": {
+              ".validate": "newData.isNumber()"
+            },
+            "y": {
+              ".validate": "newData.isNumber()"
+            },
+            "z": {
+              ".validate": "newData.isNumber()"
+            },
+            "r": {
+              ".validate": "newData.isNumber()"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "tm": {
+              ".validate": "newData.val() === 0 || newData.val() === 1"
+            },
+            "st": {
+              ".validate": "newData.isNumber()"
+            },
+            "hp": {
+              ".validate": "newData.isNumber()"
+            },
+            "a": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "n": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "ko": {
+              ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2"
+            },
+            "hl": {
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        }
+      }
+    }
+  }
+}
