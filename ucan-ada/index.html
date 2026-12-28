@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Uçan Ada</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="simge-192.png"><link rel="apple-touch-icon" href="simge-180.png"><meta name="theme-color" content="#10263c">
-<meta name="claude:search" content="Uçan Ada is a Turkish 3D third-person game where a soldier character runs, jumps and fights on a large floating island, collects coins and sees a minimap. It has a demo mode with computer characters and can be set up for online multiplayer with Google sign-in.">
+<title>Cold Front</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="coldfront-192.png"><link rel="apple-touch-icon" href="coldfront-180.png"><meta name="theme-color" content="#10263c">
+<meta name="claude:search" content="Cold Front (formerly Uçan Ada) is a Turkish 3D third-person game where a soldier character runs, jumps and fights on a large floating island, collects coins and sees a minimap. It has a demo mode with computer characters and can be set up for online multiplayer with Google sign-in.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;background:#8fc0ea}
 canvas{display:block}
@@ -86,7 +86,7 @@ canvas{display:block}
 <button id="sc" class="act" aria-label="Dürbün">🔭</button><button id="cam" class="act" aria-label="Kamera değiştir">FPS</button><button id="cr" class="act">Siper<br>Al</button><div id="ouch"></div><div id="state"></div><button id="heal">💉 Enerji iğnesi uygula</button><button id="giveup">Vazgeç, izleyici ol</button><div id="prog"><i></i></div><button id="flagbtn">🚩 Bayrağı indir, kendi bayrağını çek</button><div id="win"></div><div id="count"></div><div id="aim"><i style="--a:45deg"></i><i style="--a:135deg"></i><i style="--a:225deg"></i><i style="--a:315deg"></i></div><div id="msg"></div>
 </div>
 <div id="menu"><main>
-<h1>🏝️ UÇAN ADA</h1>
+<h1>❄️ COLD FRONT</h1>
 <div><button id="prof" style="width:100%"><i id="myav">🪖</i><span id="myname">Oyuncu</span>✏️ Profil</button>
 <button id="gbtn" hidden disabled><b>G</b><span>Google ile giriş yap</span></button>
 <div id="guser" hidden><span id="gname"></span><button id="gout">Çıkış yap</button></div><p id="gnote" role="status"></p>
@@ -97,7 +97,7 @@ canvas{display:block}
 <div id="priv" hidden style="margin-top:8px"><div class="row" id="pk"><button data-v="new" class="sel">Oda kur</button><button data-v="join">Odaya katıl</button></div>
 <div id="made"><p>Oda kodun (arkadaşlarına gönder):</p><div id="code"></div></div>
 <div id="join" hidden style="margin-top:8px"><input id="joincode" maxlength="5" placeholder="5 haneli oda kodu" autocapitalize="characters" autocomplete="off"></div></div></div>
-<div><h2>Bölüm seç</h2><div class="row" id="level"><button data-v="0" class="sel">⛰️ İkiz Ada</button><button data-v="1">🏝️ S Adası</button><button data-v="2">❄️ Karlı Ada</button></div></div>
+<div><h2>Bölüm seç</h2><div class="row" id="level"><button data-v="0">⛰️ İkiz Ada</button><button data-v="1">🏝️ S Adası</button><button data-v="2" class="sel">❄️ Karlı Ada</button></div></div>
 <div><h2>Takım seç</h2><div class="row" id="team"><button data-v="0" class="blue sel">Mavi takım</button><button data-v="1" class="red">Kırmızı takım</button></div></div>
 <div><div class="row"><button id="play">Oyuna gir</button></div><p id="note"></p></div>
 </main></div>
@@ -1644,7 +1644,7 @@ function adapt(dt){
 }
 // ana menü
 const AVS=['🪖','🦅','🐺','🔥','⚡'],store={get(){try{return JSON.parse(localStorage.getItem('ucanada'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('ucanada',JSON.stringify(v))}catch(e){}}};
-const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',kind:'rand',pk:'new',team:'0',level:'0'};
+const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',kind:'rand',pk:'new',team:'0',level:'2'};
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ23456789'[Math.random()*29|0]).join('');
 const myCode=newCode();$('code').textContent=myCode;
 const ONLINE_OFF='Online henüz açık değil: önce ücretsiz Firebase kurulumu yapılmalı. Şimdilik Botlar ile oynayabilirsin.';
