@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Cold Front</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="coldfront-192.png"><link rel="apple-touch-icon" href="coldfront-180.png"><meta name="theme-color" content="#10263c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="theme-color" content="#10263c">
 <meta name="claude:search" content="Cold Front (formerly Uçan Ada) is a Turkish 3D third-person game where a soldier character runs, jumps and fights on a large floating island, collects coins and sees a minimap. It has a demo mode with computer characters and can be set up for online multiplayer with Google sign-in.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;background:#8fc0ea}
@@ -46,6 +46,7 @@ canvas{display:block}
 #menu[hidden],#menu [hidden]{display:none!important}
 #menu main{max-width:460px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:14px}
 #menu h1{margin:0;font:900 30px system-ui;text-align:center;letter-spacing:1px}
+#menu h1 img{display:block;margin:0 auto}
 #menu h2{margin:0 0 6px;font:700 13px system-ui;opacity:.7}
 #menu button,#menu input{font:700 15px system-ui;border-radius:12px;border:2px solid #fff3;background:#ffffff14;color:#fff;padding:12px;min-width:0}
 #menu input{background:#fff;color:#10263c;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
@@ -86,7 +87,7 @@ canvas{display:block}
 <button id="sc" class="act" aria-label="Dürbün">🔭</button><button id="cam" class="act" aria-label="Kamera değiştir">FPS</button><button id="cr" class="act">Siper<br>Al</button><div id="ouch"></div><div id="state"></div><button id="heal">💉 Enerji iğnesi uygula</button><button id="giveup">Vazgeç, izleyici ol</button><div id="prog"><i></i></div><button id="flagbtn">🚩 Bayrağı indir, kendi bayrağını çek</button><div id="win"></div><div id="count"></div><div id="aim"><i style="--a:45deg"></i><i style="--a:135deg"></i><i style="--a:225deg"></i><i style="--a:315deg"></i></div><div id="msg"></div>
 </div>
 <div id="menu"><main>
-<h1>❄️ COLD FRONT</h1>
+<h1><img src="logo-menu.webp" alt="Cold Front" width="168" height="168"></h1>
 <div><button id="prof" style="width:100%"><i id="myav">🪖</i><span id="myname">Oyuncu</span>✏️ Profil</button>
 <button id="gbtn" hidden disabled><b>G</b><span>Google ile giriş yap</span></button>
 <div id="guser" hidden><span id="gname"></span><button id="gout">Çıkış yap</button></div><p id="gnote" role="status"></p>
