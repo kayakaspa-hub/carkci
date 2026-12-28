@@ -2,6 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Uçan Ada</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="simge-192.png"><link rel="apple-touch-icon" href="simge-180.png"><meta name="theme-color" content="#10263c">
 <meta name="claude:search" content="Uçan Ada is a Turkish 3D third-person game where a soldier character runs, jumps and fights on a large floating island, collects coins and sees a minimap. It has a demo mode with computer characters and can be set up for online multiplayer with Google sign-in.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;background:#8fc0ea}
@@ -1898,4 +1899,4 @@ if(firebaseConfig){
   if(code)say('Oda kodu: '+code);
  };
 }
-</script></body></html>
+</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
