@@ -155,7 +155,7 @@ canvas{display:block}
 <section class="pn"><h2>4. BÖLÜM / HARİTA SEÇİMİ</h2><div class="hr"><button id="hsol" aria-label="Önceki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sol"/></svg></button><div id="level">
 <button data-v="2" class="sel" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-karli.webp)">KARLI ADA</button><button data-v="1" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-s.webp)">S ADASI</button><button data-v="0" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-ikiz.webp)">İKİZ ADA</button>
 <button class="bos" data-soon="Kış Üssü">KIŞ ÜSSÜ<em>YAKINDA</em></button><button class="bos" data-soon="Nehir Vadisi">NEHİR VADİSİ<em>YAKINDA</em></button><button class="bos" data-soon="Şehir Harabesi">ŞEHİR HARABESİ<em>YAKINDA</em></button></div><button id="hsag" aria-label="Sonraki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button></div></section></div>
-<div class="alt"><button id="play"><span>OYUNA GİR</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button>
+<div class="alt"><button id="play" disabled><span>YÜKLENİYOR</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button>
 <div id="onl" hidden><div id="oda"><button data-v="rand" class="sel">Rastgele</button><button data-v="new">Oda kur</button><button data-v="join">Odaya katıl</button></div>
 <div id="made" hidden>Oda kodun, arkadaşına gönder<div id="code"></div></div><div id="join" hidden><input id="joincode" maxlength="5" placeholder="Oda kodu" aria-label="5 haneli oda kodu" autocapitalize="characters" autocomplete="off"></div></div>
 <p id="note" role="status"></p></div>
@@ -168,6 +168,9 @@ canvas{display:block}
 <div class="st" id="tamst"><span>Ekran</span><button id="tam">Tam ekrana geç</button></div></div></div>
 <div class="kat" id="bosk" hidden><div class="kutu" role="dialog" aria-label="Yakında" style="width:calc(var(--u)*70)"><div class="bs"><h2 id="bosb"></h2><button data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kapat"/></svg></button></div><p>Bu bölüm henüz hazır değil. Yakında burada olacak.</p></div></div>
 </div><div id="yuk" class="yuk" hidden><img src="logo-yazi.webp" alt=""><span>Harita hazırlanıyor…</span></div>
+<script>// oyun dosyaları inmeden önce de menü doğru boyda ve yatay çizilsin
+{const d=innerHeight>innerWidth,w=d?innerHeight:innerWidth,h=d?innerWidth:innerHeight;document.documentElement.style.setProperty('--u',Math.min(h/100,w/165)+'px');
+for(const i of['menu','yuk']){const m=document.getElementById(i).style;m.width=w+'px';m.height=h+'px';m.transform=d?`translateX(${innerWidth}px) rotate(90deg)`:'none'}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
@@ -1743,7 +1746,7 @@ $('tam').onclick=()=>{tamEkran();$('ayar').hidden=true};
 let gT;new MutationObserver(()=>{clearTimeout(gT);if($('gnote').textContent)gT=setTimeout(()=>$('gnote').textContent='',5000)}).observe($('gnote'),{childList:true});
 function refresh(note){
  const on=pick.mode==='online';$('onl').hidden=!on;$('made').hidden=pick.oda!=='new';$('join').hidden=pick.oda!=='join';
- $('play').disabled=on&&!firebaseConfig;$('note').textContent=note||(on&&!firebaseConfig?ONLINE_OFF:'');
+ $('play').firstElementChild.textContent='OYUNA GİR';$('play').disabled=on&&!firebaseConfig;$('note').textContent=note||(on&&!firebaseConfig?ONLINE_OFF:'');
 }
 for(const id of['mode','oda','team','level']){const all=[...$(id).querySelectorAll('[data-v]')];for(const b of all)b.onclick=()=>{pick[id]=b.dataset.v;all.forEach(o=>o.classList.toggle('sel',o===b));refresh()}}
 // harita ilk kez kurulurken birkaç saniye sürer: önce yükleme ekranı çizilsin
