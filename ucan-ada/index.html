@@ -51,6 +51,8 @@ canvas{display:block}
 #menu button.sel{border-color:#ffd23f;background:#ffd23f2e}
 .row{display:flex;gap:8px}.row>*{flex:1}
 #prof{display:flex;align-items:center;gap:10px;text-align:left}#prof i{font-style:normal;font-size:26px}#prof span{flex:1}
+#menu #gbtn{width:100%;margin-top:8px;background:#fff;color:#1f2937;border-color:#fff;display:flex;align-items:center;justify-content:center;gap:10px}#menu #gbtn:disabled{opacity:.6}#gbtn b{font:900 18px system-ui;color:#4285f4}
+#guser{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:#1f7a3a66}#guser span{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}#menu #gout{padding:8px 12px;font-size:13px}
 #avs button{font-size:24px!important;padding:8px 0!important}
 #menu button.blue{background:#1e6fe0}#menu button.red{background:#d8322a}#menu button.blue.sel,#menu button.red.sel{border-color:#fff;border-width:4px}
 #menu button.blue:not(.sel),#menu button.red:not(.sel){opacity:.45}
@@ -85,6 +87,8 @@ canvas{display:block}
 <div id="menu"><main>
 <h1>🏝️ UÇAN ADA</h1>
 <div><button id="prof" style="width:100%"><i id="myav">🪖</i><span id="myname">Oyuncu</span>✏️ Profil</button>
+<button id="gbtn" hidden disabled><b>G</b><span>Google ile giriş yap</span></button>
+<div id="guser" hidden><span id="gname"></span><button id="gout">Çıkış yap</button></div><p id="gnote" role="status"></p>
 <div id="edit" hidden><h2 style="margin-top:10px">Kullanıcı adı</h2><input id="name" maxlength="16" placeholder="Adını yaz" autocomplete="off">
 <h2 style="margin-top:10px">Simge</h2><div class="row" id="avs"></div><div class="row" style="margin-top:8px"><button id="save">Kaydet</button></div></div></div>
 <div><h2>Oyun tarzı</h2><div class="row" id="mode"><button data-v="bot" class="sel">🤖 Botlar</button><button data-v="online">🌍 Online</button></div></div>
@@ -1675,13 +1679,16 @@ $('play').onclick=async()=>{
  if(code!==null&&code.length!==5){refresh('5 haneli oda kodunu yaz.');return}
  if(!joinOnline){refresh('Bağlanıyor, birkaç saniye sonra tekrar dene.');return}
  $('play').disabled=true;$('note').textContent='Bağlanıyor…';
- try{await joinOnline({team,code,join:pick.pk==='join'&&code!==null})}catch(e){refresh('Bağlanılamadı: '+(e.code||e.message));return}
+ try{await joinOnline({team,code,join:pick.pk==='join'&&code!==null})}catch(e){refresh(String(e.code).startsWith('auth/')?girisHatasi(e):'Bağlanılamadı: '+(e.code||e.message));return}
 };
 $('back').onclick=()=>{
  if(netMode){location.reload();return}
  playing=false;setScope(false);firing=false;jump=false;stickEnd();for(const k in keys)keys[k]=0;clearOthers();$('menu').hidden=false;$('wrap').classList.add('menu');refresh();
 };
 showProfile();refresh();
+// Google girişi: düğme her zaman menüde, botlarla oyun girişsiz de oynanır
+const girisHatasi=e=>({'auth/popup-closed-by-user':'Giriş penceresi kapandı, tekrar deneyebilirsin.','auth/cancelled-popup-request':'Giriş penceresi zaten açık.','auth/popup-blocked':'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip tekrar dene.','auth/network-request-failed':'İnternet bağlantısı yok gibi görünüyor.','auth/unauthorized-domain':'Bu adres Firebase izinli alan adlarında yok.','auth/operation-not-supported-in-this-environment':'Oyunu Chrome gibi bir tarayıcıda aç.'})[e.code]||'Giriş yapılamadı: '+(e.code||e.message);
+$('gbtn').hidden=!firebaseConfig;
 const map=$('map').getContext('2d');
 // zemin, yollar ve siperler (küçük harita ile tam ekran harita ortak kullanır)
 function paintWorld(g,s){
@@ -1821,11 +1828,21 @@ loadSoldier();
 
 if(firebaseConfig){
  const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
- const [A,U,D]=await Promise.all(['app','auth','database'].map(m=>import(base+m+'.js')));
+ const [A,U,D]=await Promise.all(['app','auth','database'].map(m=>import(base+m+'.js'))).catch(e=>{$('gnote').textContent='Google girişi yüklenemedi. İnternetini kontrol edip sayfayı yenile.';throw e});
  const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),db=D.getDatabase(app);
  await auth.authStateReady();
+ const googleGiris=async()=>(await U.signInWithPopup(auth,new U.GoogleAuthProvider())).user;
+ U.onAuthStateChanged(auth,u=>{
+  $('gbtn').hidden=!!u;$('gbtn').disabled=false;$('guser').hidden=!u;
+  if(!u)return;
+  $('gname').textContent='✅ '+(u.displayName||'Giriş yapıldı')+(u.email?' · '+u.email:'');$('gnote').textContent='';
+  // ad hiç değiştirilmediyse Google hesabındaki ilk ad kullanılır
+  const ilk=(u.displayName||'').trim().split(/\s+/)[0];if(prof.name==='Oyuncu'&&ilk){prof.name=ilk.slice(0,16);store.set(prof);showProfile()}
+ });
+ $('gbtn').onclick=async()=>{$('gbtn').disabled=true;$('gnote').textContent='';try{await googleGiris()}catch(e){$('gnote').textContent=girisHatasi(e)}$('gbtn').disabled=false};
+ $('gout').onclick=()=>U.signOut(auth).catch(e=>{$('gnote').textContent='Çıkış yapılamadı: '+(e.code||e.message)});
  joinOnline=async({team,code,join})=>{
-  const user=auth.currentUser||(await U.signInWithPopup(auth,new U.GoogleAuthProvider())).user;
+  const user=auth.currentUser||await googleGiris();
   const playersIn=async r=>(await D.get(D.ref(db,'rooms/'+r+'/players'))).val()||{};
   const full=list=>Object.entries(list).filter(([id,q])=>id!==user.uid&&(q.tm?1:0)===team).length>=4;
   const L='L'+level+'-';let room=code&&L+code;
