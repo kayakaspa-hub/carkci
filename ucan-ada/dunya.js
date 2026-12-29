@@ -212,4 +212,6 @@ const W={H,kar,yolD,D,ob,group:G,map,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls
   const g=(1-ks)*ss;dusen.visible=g>.25&&seh.tavan(p.x,p.z)>1e8&&p.y-H(p.x,p.z)<25;if(dusen.visible){const a=yg.attributes.position,o=a.array,t=performance.now()/1000,sar=(v,m,w)=>m-w/2+((v-m+w/2)%w+w)%w;for(let i=0;i<YN;i++){const j=i*3;yd[j+1]-=yv[i][0]*dt;yd[j]+=.5*dt;o[j]=sar(yd[j]+Math.sin(t*1.3+yv[i][1])*1.1,p.x,44);o[j+1]=sar(yd[j+1],p.y+3,16);o[j+2]=sar(yd[j+2]+Math.cos(t*1.1+yv[i][1])*1.1,p.z,44)}a.needsUpdate=true;yg.setDrawRange(0,Math.round(YN*g))}},
  olc(){const p=cam.position,a=performance.now();for(let i=0;i<10;i++)agacKur();const b=performance.now();for(let i=0;i<10;i++)ortuKur(p.x,p.z);return[(b-a)/10,(performance.now()-b)/10]},
  sifirla(){ilk=true;ox=ax=1e9}};
+ilerle(95);await bekle();
+W.halk=await(await import('./halk.js')).halkKur({T,scene,cam,W,D,H,G,oyun:c.oyun});
 return W}

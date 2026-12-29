@@ -161,7 +161,7 @@ canvas{display:block}
 <section class="pn"><h2>2. OYUN TÜRÜ</h2><div class="sr" id="tur"><button data-v="takim" class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-takim"/></svg>TAKIM HAREKATI</button><button data-v="dunya"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-harita"/></svg>AÇIK DÜNYA</button></div></section></div>
 <section class="pn"><h2>3. KARAKTER SEÇİMİ</h2><div class="ulkeler" id="ulke" role="radiogroup" aria-label="Karakter seçimi"><button role="radio" data-ulke="0" class="ulk ald"><img src="alderon-yuz.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg><span><b>ALDERON</b><small>ÜLKE: ALDERON</small><em>SEÇİLDİ</em></span></button><button role="radio" data-ulke="1" class="ulk sib"><img src="siberia-yuz.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg><span><b>SIBERIA</b><small>ÜLKE: SIBERIA</small><em>SEÇİLDİ</em></span></button></div></section>
 <section class="pn"><h2>4. BÖLÜM / HARİTA SEÇİMİ</h2><div id="dnykart" hidden><b>ALDERON — SIBERIA</b><small>Sonbahar ormanları · Merkezî Dağ · Karlı ülke</small></div><div class="hr" id="haritalar"><button id="hsol" aria-label="Önceki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sol"/></svg></button><div id="level">
-<button data-v="2" class="sel" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-karli.webp)">KARLI ADA</button><button data-v="1" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-s.webp)">S ADASI</button><button data-v="0" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-ikiz.webp)">İKİZ ADA</button>
+<button data-v="1" class="sel" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-s.webp)">S ADASI</button><button data-v="0" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-ikiz.webp)">İKİZ ADA</button>
 <button class="bos" data-soon="Kış Üssü">KIŞ ÜSSÜ<em>YAKINDA</em></button><button class="bos" data-soon="Nehir Vadisi">NEHİR VADİSİ<em>YAKINDA</em></button><button class="bos" data-soon="Şehir Harabesi">ŞEHİR HARABESİ<em>YAKINDA</em></button></div><button id="hsag" aria-label="Sonraki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button></div></section></div>
 <div class="alt"><button id="play" disabled><span>YÜKLENİYOR</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button>
 <div id="onl" hidden><div id="oda"><button data-v="rand" class="sel">Rastgele</button><button data-v="new">Oda kur</button><button data-v="join">Odaya katıl</button></div>
@@ -1158,12 +1158,12 @@ function attack(type){
  if(type==='ates'){
   me.r=yaw+Math.PI;mine.root.rotation.y=me.r;animate(mine,0,!me.ground);scene.updateMatrixWorld();
   ray.setFromCamera({x:0,y:0},cam);
-  const targets=[...blockers];for(const id in others)if(others[id].ko!==2)targets.push(...others[id].man.hits);
+  const targets=[...blockers];for(const id in others)if(others[id].ko!==2)targets.push(...others[id].man.hits);if(level===3){targets.push(...W.halk.hedefler());me.ates=1}
   const near=scoped||me.fps?.6:cam.position.distanceTo(mine.root.position)-1;
   const all=ray.intersectObjects(targets,false).filter(h=>h.distance>near);let hit=all[0];
   if(hit?.object.userData.part){const same=all.filter(h=>h.object.userData.root===hit.object.userData.root);
    hit=same.find(h=>h.object.userData.part==='kafa')||same.find(h=>h.object.userData.part==='govde')||hit}
-  let end=hit?hit.point:ray.ray.at(150,new T.Vector3());
+  let end=hit?hit.point:ray.ray.at(level===3?320:150,new T.Vector3());
   // mermi silahtan çıkar: arada barikat varsa ona saplanır
   const peek=me.st===1&&nearCover(),from=scoped||me.fps?eyePos():new T.Vector3(me.x,me.y+(peek?gunHeight(0,0):gunHeight(mine.c,mine.p)),me.z);if(!scoped&&!me.fps&&!level&&me.y>0){from.x+=Math.sin(me.r)*.9;from.z+=Math.cos(me.r)*.9}
   const stop=blocked(from,end);
@@ -1171,7 +1171,8 @@ function attack(type){
   const fpsShot=me.fps&&!scoped;if(fpsShot){vmKick=1;vmFlash=.05}
   shot(mine,end,hit&&(hit.object.userData.part?'beden':'yer'),scoped||fpsShot,fpsShot?vmMuzzle():null);
   if(scoped)pitch-=.012; // geri tepme
-  if(hit?.object.userData.part){const id=Object.keys(others).find(i=>others[i].man.root===hit.object.userData.root),part=hit.object.userData.part;if(others[id].team!==me.team){say(NAME[part]+' vurdun');damage(id,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part])}}
+  if(hit?.object.userData.asker){const p=hit.object.userData.asker,part=hit.object.userData.part;if(p.team!==me.team){say(NAME[part]+' vurdun');p.angry=8;credit(strike(p,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part]))}}
+  else if(hit?.object.userData.part){const id=Object.keys(others).find(i=>others[i].man.root===hit.object.userData.root),part=hit.object.userData.part;if(others[id].team!==me.team){say(NAME[part]+' vurdun');damage(id,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part])}}
   return;
  }
 }
@@ -1706,7 +1707,9 @@ function setLevel(n){
 // Açık Dünya ayrı dosyadadır; ilk girişte iner ve kurulur
 let dunyaYuk=null;
 const kayaSekli=(r,sd,ay=2)=>{const geo=new T.IcosahedronGeometry(r,ay),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,q=1+Math.sin(x*3.1+sd)*Math.sin(y*4.3+sd*2)*.22+Math.sin(z*7.7+x*5+sd)*.09;p.setXYZ(i,x*r*q,y*r*q,z*r*q)}geo.computeVertexNormals();return geo};
-const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
+// halk.js'in kullandığı oyun işlevleri
+const oyun={me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,temas(o,r){for(const w of W?.walls||[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
+const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
 vmScene.add(new T.HemisphereLight(0xeaf3ff,0x6b5a40,.85));{const l=new T.DirectionalLight(0xfff1d6,.7);l.position.set(2,3,1);vmScene.add(l)}
@@ -1749,7 +1752,7 @@ function adapt(dt){
 }
 // ana menü
 const AVS=['🪖','🦅','🐺','🔥','⚡'],store={get(){try{return JSON.parse(localStorage.getItem('ucanada'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('ucanada',JSON.stringify(v))}catch(e){}}};
-const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',oda:'rand',level:'2',tur:'takim'};
+const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',oda:'rand',level:'1',tur:'takim'};
 const ulkem=()=>prof.ulke===1?1:0;
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ23456789'[Math.random()*29|0]).join('');
 const myCode=newCode();$('code').textContent=myCode;
@@ -1791,7 +1794,7 @@ for(const b of $('ulke').children)b.onclick=()=>{prof.ulke=+b.dataset.ulke;store
 ulkeGoster();askerYukle();
 // harita ilk kez kurulurken birkaç saniye sürer: önce yükleme ekranı çizilsin
 const yukle=()=>{$('yuk').lastElementChild.textContent='Harita hazırlanıyor…';$('yuk').hidden=false;return Promise.all([askerYukle(),new Promise(r=>setTimeout(r,80))])},yuklendi=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>$('yuk').hidden=true));
-function clearOthers(){for(const id in others){scene.remove(others[id].man.root);delete others[id]}}
+function clearOthers(){W?.halk?.temizle();for(const id in others){scene.remove(others[id].man.root);delete others[id]}}
 // seçilen takımla, temiz bir maça başlar
 function enter(team,online){
  netMode=online;clearOthers();setScope(false);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
@@ -1799,7 +1802,7 @@ function enter(team,online){
  scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
  Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
  yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;cool=0;me.hp=HPMAX;setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
- if(!online&&level!==3)makeBots(team);
+ if(!online&&level!==3)makeBots(team);if(level===3)W.halk.sifirla();
  mine.root.position.set(me.x,0,me.z);mine.root.rotation.y=me.r;
  $('menu').hidden=true;$('wrap').classList.remove('menu');playing=true;
 }
@@ -1849,7 +1852,7 @@ function trackTrails(dt){
   if(!l||Math.hypot(p.x-l.x,p.z-l.z)>.6){t.push({x:p.x,z:p.z});if(t.length>24)t.shift()}else if(t.length>1)t.shift()} // duranın izi giderek kaybolur
  for(const id of trails.keys())if(!live.has(id))trails.delete(id);
 }
-const dunyaYeri=()=>W.ob;
+const dunyaYeri=()=>W.ob,askerler=()=>level===3?W.halk.S:Object.values(others);
 function drawBigMap(){
  if(!bigOpen)return;
  const W=bigMap.clientWidth,H=bigMap.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
@@ -1863,7 +1866,8 @@ function drawBigMap(){
  const dot=(x,z,c,r,ring)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r*u,0,7);g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2*u;g.stroke()}};
  if(level!==3)for(const f of flags){g.fillStyle=TEAMS[f.team].css;g.strokeStyle='#fff';g.lineWidth=2*u;g.beginPath();g.rect(f.x-7*u,f.z-7*u,14*u,14*u);g.fill();g.stroke()}
  const trail=(id,c)=>{const t=trails.get(id)||[];t.forEach((q,i)=>{g.globalAlpha=.15+.65*(i+1)/t.length;dot(q.x,q.z,c,2.2)});g.globalAlpha=1};
- for(const id in others){const p=others[id],c=TEAMS[p.team].css;if(!p.ko){trail(id,c);dot(p.x,p.z,c,5.5,'#fff')}else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',6);dot(p.x,p.z,'#d8322a',3.5)}}
+ if(level===3)for(const p of askerler()){if(!p.ko&&(p.team===me.team||Math.hypot(p.x-me.x,p.z-me.z)<120))dot(p.x,p.z,TEAMS[p.team].css,3.4,'rgba(255,255,255,.8)')}
+ else for(const id in others){const p=others[id],c=TEAMS[p.team].css;if(!p.ko){trail(id,c);dot(p.x,p.z,c,5.5,'#fff')}else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',6);dot(p.x,p.z,'#d8322a',3.5)}}
  trail('ben',TEAMS[me.team].css);dot(me.x,me.z,'#ffe14a',7,'#000');
  // açık dünya: yer adları harita döndürülse de düz yazılır
  const adlar=[];if(level===3){const m=g.getTransform(),ob_=dunyaYeri();for(const[x,z,t,c]of[[ob_.A0[0]-20,770,'ALDERON','#ffd9a0'],[ob_.S0[0]+20,-770,'SIBERIA','#dbe8ff'],[...ob_.zirve,'▲ ZİRVE','#fff'],[ob_.gol[0],ob_.gol[1],'Alderon Gölü','#cfeaf5'],[ob_.buz[0],ob_.buz[1],'Buz Gölü','#2b4a66']])adlar.push([(m.a*x+m.c*z+m.e)/d,(m.b*x+m.d*z+m.f)/d,t,c])}
@@ -1878,7 +1882,7 @@ function drawMap(){
  paintWorld(map,s);
  const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(x*s,z*s,r,0,7);map.fill()};
  for(const k of coins)if(k.visible)dot(k.position.x,k.position.z,'#e0a800',4);
- for(const id in others){const p=others[id];if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
+ for(const p of askerler()){if(level===3&&(Math.abs(p.x-me.x)>78||Math.abs(p.z-me.z)>78))continue;if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
  // bayraklar haritanın dışındaysa kenarında gösterilir
  if(level!==3)for(const f of flags){let dx=(f.x-me.x)*s,dz=(f.z-me.z)*s;const d=Math.hypot(dx,dz);if(d>88){dx*=88/d;dz*=88/d}
   map.fillStyle=TEAMS[f.team].css;map.strokeStyle='#fff';map.lineWidth=3;map.beginPath();map.rect(me.x*s+dx-8,me.z*s+dz-8,16,16);map.fill();map.stroke()}
@@ -1933,8 +1937,9 @@ function loop(now){
  if(me.y<-60){Object.assign(me,{x:0,y:12,z:0,vy:0});damageMe(25);}
  mine.root.position.set(me.x,me.y,me.z);mine.root.rotation.y=me.r;me.peek=me.st===1&&(scoped||mine.act==='ates'&&mine.t>0)&&nearCover();
  mine.raft=riding&&!me.ko;mine.ready=scoped;mine.stance=riding?1:swimming(me.x,me.z,me.y)?2:me.peek?0:me.st;animate(mine,dt,!me.ground);
+ if(level===3)W.halk.step(dt);
  for(const id in others){const p=others[id];
-  const own=!netMode||p.bot&&isHost;if(own&&p.bot)botThink(id,p,dt);
+  const own=!netMode||p.bot&&isHost;if(own&&p.bot&&!p.dny)botThink(id,p,dt);
   const q=p.man.root.position,k=own?1:Math.min(1,dt*10);
   q.x+=(p.x-q.x)*k;q.y+=(p.y-q.y)*k;q.z+=(p.z-q.z)*k;p.man.root.rotation.y=angle(p.man.root.rotation.y,p.r,k);
   p.man.stance=p.st||0;p.man.raft=!!p.rf&&!p.ko;animate(p.man,dt,!p.rf&&Math.abs((p.y||0)-surfaceY(p.x,p.z))>.3);
