@@ -150,7 +150,10 @@ const yolda=(ad,uc,geri)=>{const p=D.yol.find(y=>y.ad===ad).p,i=uc?p.length-1-ge
 {let l=yolda('ana yol alderon',1,6);levha(l.x,l.z,l.a,[['← ZİRVE',-1],['SIBERIA →',1],['ALDERON',0]]);l=yolda('ana yol siberia',1,6);levha(l.x,l.z,l.a,[['← ZİRVE',-1],['ALDERON →',1],['SIBERIA',0]]);
  const[tx,tz]=ob.zirve;levha(tx+5,tz-5,.6,[['ZİRVE',0],['ALDERON →',1],['← SIBERIA',-1]]);
  for(const k of['zirve','KD','KB','KG','KO']){const[x,z]=[ob[k][0]+3.5,ob[k][1]+4];let y=H(x,z);for(let i=0;i<6;i++){const s=(k==='zirve'?1.15:.8)*(1-i*.14),m=new T.Mesh(yumru(s,i*2.3+x,1),tasMat);m.scale.y=.55;m.position.set(x+Math.sin(i*2)*.12,y+s*.3,z+Math.cos(i*3)*.12);y+=s*.85;m.rotation.y=i;m.castShadow=true;G.add(m)}ekle({x,z,r:1,y:H(x,z),top:H(x,z)+2.6})}}
-ilerle(80);await bekle();
+// ---------- şehirler ----------
+ilerle(72);await bekle();
+const seh=(await import('./sehir.js')).sehirKur({T,G,H,D,ANISO,katiMat,ekle,TX,softTex:c.softTex,rock});
+ilerle(82);await bekle();
 // ---------- yer örtüsü: yalnız oyuncunun çevresinde, yere bağlı sabit rastlantıyla ----------
 const bl=[],bn=[];for(let i=0;i<17;i++){const a=i*2.4,o=.08+(i%5)*.07,x=Math.cos(a)*o,z=Math.sin(a)*o,dx=Math.cos(a+1.6)*.017,dz=Math.sin(a+1.6)*.017;bl.push(x-dx,0,z-dz,x+dx,0,z+dz,x*1.9,.26+(i%5)*.085,z*1.9);bn.push(0,1,0,0,1,0,0,1,0)}
 const ot=new T.BufferGeometry();ot.setAttribute('position',new T.Float32BufferAttribute(bl,3));ot.setAttribute('normal',new T.Float32BufferAttribute(bn,3));
@@ -183,16 +186,17 @@ function agacKur(){const x0=cam.position.x,z0=cam.position.z;cam.getWorldDirecti
 const YN=150,yd=new Float32Array(YN*3),yv=[],yg=new T.BufferGeometry(),yc=new Float32Array(YN*3);for(let i=0;i<YN;i++){yd.set([Math.random()*44,Math.random()*16,Math.random()*44],i*3);yv.push([.9+Math.random()*.9,Math.random()*7]);C.set(YAP[i%6]).offsetHSL(0,0,.08).toArray(yc,i*3)}
 yg.setAttribute('position',new T.BufferAttribute(yd.slice(),3));yg.setAttribute('color',new T.BufferAttribute(yc,3));const dusen=new T.Points(yg,new T.PointsMaterial({size:.22,map:ytx,alphaTest:.4,vertexColors:true}));dusen.frustumCulled=false;G.add(dusen);
 // küçük harita
-const map=document.createElement('canvas');map.width=864;map.height=1404;map.getContext('2d').drawImage(zemin,0,0,864,1404);
+const map=document.createElement('canvas');map.width=864;map.height=1404;{const g=map.getContext('2d');g.drawImage(zemin,0,0,864,1404);const k=864/((NX-1)*GS),kz=1404/((NZ-1)*GS);for(const S of D.seh){g.lineCap=g.lineJoin='round';g.strokeStyle=S.s>0?'#c9b596':'#8f949c';for(const[,w,p]of S.sok){g.lineWidth=w*k;g.beginPath();p.forEach(([x,z],i)=>g[i?'lineTo':'moveTo']((x-X0)*k,(z-Z0)*kz));g.stroke()}g.fillStyle=g.strokeStyle;for(const[x,z,r]of S.mey){g.beginPath();g.arc((x-X0)*k,(z-Z0)*kz,r*k,0,7);g.fill()}
+ for(const e of[...S.ev,S.yon]){g.save();g.translate((e[0]-X0)*k,(e[1]-Z0)*kz);g.rotate(-e[4]);g.fillStyle=e===S.yon?(S.s>0?'#7a2f1c':'#1f3158'):S.s>0?'#a8472e':'#4a3a30';g.strokeStyle='rgba(20,14,10,.8)';g.lineWidth=.8;g.fillRect(-e[2]/2*k,-e[3]/2*k,e[2]*k,e[3]*k);g.strokeRect(-e[2]/2*k,-e[3]/2*k,e[2]*k,e[3]*k);g.restore()}}}
 ilerle(92);await bekle();
 let ox=1e9,oz=1e9,ax=1e9,az=1e9,ay=9,sure=0,ks=0,ss=0,ky=0,ilk=true;const F=new T.Color(),yeni=new T.Color();
-const W={H,kar,yolD,D,ob,group:G,map,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls:[],boxes:[],blockers:[],coins:[],kars:0,
+const W={H,kar,yolD,D,ob,group:G,map,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls:seh.walls,boxes:seh.boxes,seh,kamera:seh.kamera,tavan:seh.tavan,blockers:[],coins:[],kars:0,
  inside(o,pad=0){let d=false;if(Math.abs(o.z)>918-pad){o.z=Math.sign(o.z)*(918-pad);d=true}const m=220*Math.sin(Math.PI*Math.max(-800,Math.min(800,o.z))/800);for(let k=0;k<200&&H(o.x,o.z)<-6.6;k++){o.x+=Math.sign(m-o.x)*1;d=true}return d},
  spawn(t){const[x,z]=t?ob.S0:ob.A0,s=t?-1:1;return{x:x+(Math.random()-.5)*8,z:z+s*(10+Math.random()*8)}},
- bakis:t=>{const[x,z]=t?ob.S0:ob.A0;return Math.atan2(x-ob.zirve[0],z-ob.zirve[1])},
+ bakis:t=>{const[x,z]=t?ob.S0:ob.A0;return t?0:Math.PI},
  yuzey(x,y,z){const g=H(x,z);if(g<WL-.05&&y<WL+.2)return'su';if(kar(x,g,z)>.5&&egim(x,z)<1.1)return'kar';if(egim(x,z)>.9)return'kaya';return yolD(x,z)<3?'patika':'cim'},
  bolge(x,z){const y=H(x,z),z0=Math.hypot(x-ob.zirve[0],z-ob.zirve[1]);if(z0<22)return'Zirve';for(const[k,a]of[['KD','Doğu Omzu'],['KB','Kuzey Omzu'],['KG','Batı Omzu'],['KO','Güneş Tepesi']])if(Math.hypot(x-ob[k][0],z-ob[k][1])<26)return a;
-  if(Math.hypot(x-ob.gol[0],z-ob.gol[1])<ob.gol[2]+26)return'Alderon Gölü';if(Math.hypot(x-ob.buz[0],z-ob.buz[1])<ob.buz[2]+20)return'Buz Gölü';if(Math.hypot(x-220*Math.sin(Math.PI*.9375)*Math.sign(z),Math.abs(z)-750)<150)return z>0?'Alderon şehir alanı':'Siberia şehir alanı';
+  if(Math.hypot(x-ob.gol[0],z-ob.gol[1])<ob.gol[2]+26)return'Alderon Gölü';if(Math.hypot(x-ob.buz[0],z-ob.buz[1])<ob.buz[2]+20)return'Buz Gölü';if(Math.hypot(x-220*Math.sin(Math.PI*.9375)*Math.sign(z),Math.abs(z)-750)<150){const S=D.seh[z>0?0:1];if(seh.tavan(x,z)<1e8)return z>0?'Alderon Yönetim Sarayı':'Siberia Yönetim Kalesi';for(const[a,b,r]of S.mey)if(Math.hypot(a-x,b-z)<r)return(z>0?'Alderon · ':'Siberia · ')+(b===S.mey[0][1]?(z>0?'Çeşme Meydanı':'Ateş Meydanı'):'Saray Meydanı');let en=9,ad='';for(const[n,w,q]of S.sok)for(const[a,b]of q){const d=Math.hypot(a-x,b-z);if(d<en){en=d;ad=n}}return(z>0?'Alderon şehri':'Siberia şehri')+(ad?' · '+ad:'')}
   if(z0<360&&y>58)return'Merkezî Dağ';return Math.abs(z)<330?'Dağ eteği':z>0?'Alderon sonbahar ormanı':'Siberia karlı ormanı'},
  // havayı bulunulan yere göre ayarlar
  hava(dt,firtina){const p=cam.position,y=H(p.x,p.z),hk=kar(p.x,Math.min(p.y,y+6),p.z),k=ilk?1:Math.min(1,dt*1.2);ks+=(hk-ks)*k;ss+=(sm(-120,190,p.z)-ss)*k;ky+=(sm(55,150,p.y)-ky)*k;ilk=false;W.kars=ks;
@@ -203,9 +207,9 @@ const W={H,kar,yolD,D,ob,group:G,map,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls
   c.hemi.intensity=.62+.06*ks;c.sun.intensity=lerp(.68,.52,puslu);c.rim.intensity=.3;c.sun.color.setHex(0xffe6bd).lerp(yeni.setHex(0xfff4e4),ks);uzak.material.uniforms.isik.value=lerp(1.02,.95,ks);
   dalga.offset.x=(dalga.offset.x+dt*.01)%1;dalga.offset.y=(dalga.offset.y+dt*.022)%1},
  ciz(dt,yaw,zorla){const p=cam.position;for(const q of parca){const d=Math.max(0,Math.hypot(q.x-p.x,q.z-p.z)-102),l=d<95?0:d<430?1:2;for(let k=0;k<3;k++)q.lod[k].visible=k===l&&d<scene.fog.far+120}
-  sure+=dt;const don=Math.abs(Math.atan2(Math.sin(yaw-ay),Math.cos(yaw-ay)));if(zorla||Math.hypot(p.x-ax,p.z-az)>5||don>.3||sure>1){ax=p.x;az=p.z;ay=yaw;sure=0;agacKur()}
+  seh.ciz(dt,p);sure+=dt;const don=Math.abs(Math.atan2(Math.sin(yaw-ay),Math.cos(yaw-ay)));if(zorla||Math.hypot(p.x-ax,p.z-az)>5||don>.3||sure>1){ax=p.x;az=p.z;ay=yaw;sure=0;agacKur()}
   if(zorla||Math.hypot(p.x-ox,p.z-oz)>6){ox=p.x;oz=p.z;ortuKur(p.x,p.z)}
-  const g=(1-ks)*ss;dusen.visible=g>.25&&p.y-H(p.x,p.z)<25;if(dusen.visible){const a=yg.attributes.position,o=a.array,t=performance.now()/1000,sar=(v,m,w)=>m-w/2+((v-m+w/2)%w+w)%w;for(let i=0;i<YN;i++){const j=i*3;yd[j+1]-=yv[i][0]*dt;yd[j]+=.5*dt;o[j]=sar(yd[j]+Math.sin(t*1.3+yv[i][1])*1.1,p.x,44);o[j+1]=sar(yd[j+1],p.y+3,16);o[j+2]=sar(yd[j+2]+Math.cos(t*1.1+yv[i][1])*1.1,p.z,44)}a.needsUpdate=true;yg.setDrawRange(0,Math.round(YN*g))}},
+  const g=(1-ks)*ss;dusen.visible=g>.25&&seh.tavan(p.x,p.z)>1e8&&p.y-H(p.x,p.z)<25;if(dusen.visible){const a=yg.attributes.position,o=a.array,t=performance.now()/1000,sar=(v,m,w)=>m-w/2+((v-m+w/2)%w+w)%w;for(let i=0;i<YN;i++){const j=i*3;yd[j+1]-=yv[i][0]*dt;yd[j]+=.5*dt;o[j]=sar(yd[j]+Math.sin(t*1.3+yv[i][1])*1.1,p.x,44);o[j+1]=sar(yd[j+1],p.y+3,16);o[j+2]=sar(yd[j+2]+Math.cos(t*1.1+yv[i][1])*1.1,p.z,44)}a.needsUpdate=true;yg.setDrawRange(0,Math.round(YN*g))}},
  olc(){const p=cam.position,a=performance.now();for(let i=0;i<10;i++)agacKur();const b=performance.now();for(let i=0;i<10;i++)ortuKur(p.x,p.z);return[(b-a)/10,(performance.now()-b)/10]},
  sifirla(){ilk=true;ox=ax=1e9}};
 return W}

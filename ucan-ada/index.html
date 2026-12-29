@@ -1674,7 +1674,7 @@ function track(man){
  const m=snowFx.prints;m.setMatrixAt(printAt,printObj.matrix);printAt=(printAt+1)%PRINTS;m.count=Math.max(m.count,printAt||PRINTS);m.instanceMatrix.needsUpdate=true;
 }
 function stepSnow(dt){
- if(!snowFx)return;const kk=level===2?1:level===3?W.kars:0,on=kk>.04;if(level!==2&&level!==3)windU.value=0;snowFx.flakes.visible=on&&!inCave(cam.position.x,cam.position.z,0);snowFx.prints.visible=level===2||level===3;
+ if(!snowFx)return;const kk=level===2?1:level===3?W.kars:0,on=kk>.04;if(level!==2&&level!==3)windU.value=0;snowFx.flakes.visible=on&&!inCave(cam.position.x,cam.position.z,0)&&!(level===3&&W.tavan(cam.position.x,cam.position.z)<1e8);snowFx.prints.visible=level===2||level===3;
  if(level===3&&!on){windT.value=(windT.value+dt)%3600;windU.value+=(.16-windU.value)*Math.min(1,dt);storm.k=0;track(mine);return}
  if(!on)return;
  track(mine);for(const p of Object.values(others))track(p.man);
@@ -1706,7 +1706,7 @@ function setLevel(n){
 // Açık Dünya ayrı dosyadadır; ilk girişte iner ve kurulur
 let dunyaYuk=null;
 const kayaSekli=(r,sd,ay=2)=>{const geo=new T.IcosahedronGeometry(r,ay),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,q=1+Math.sin(x*3.1+sd)*Math.sin(y*4.3+sd*2)*.22+Math.sin(z*7.7+x*5+sd)*.09;p.setXYZ(i,x*r*q,y*r*q,z*r*q)}geo.computeVertexNormals();return geo};
-const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
+const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
 vmScene.add(new T.HemisphereLight(0xeaf3ff,0x6b5a40,.85));{const l=new T.DirectionalLight(0xfff1d6,.7);l.position.set(2,3,1);vmScene.add(l)}
@@ -1948,7 +1948,8 @@ function loop(now){
  // kamera dağın, mağara tavanının ya da suyun içine girmez: engele gelince oyuncuya yaklaşır
  if(level){const want=cam.position.clone(),from=new T.Vector3(me.x,Math.max(fy,me.y+1.2),me.z),q=new T.Vector3();let ok=from.clone();
   for(let i=1;i<=14;i++){q.lerpVectors(from,want,i/14);if(inCave(q.x,q.z,2))q.y=Math.min(q.y,4.1);if(groundH(q.x,q.z)>q.y-.45||inCave(from.x,from.z,0)&&!inCave(q.x,q.z,-.4)&&inCave(q.x,q.z,12))break;ok.copy(q)}
-  ok.y=Math.max(ok.y,groundH(ok.x,ok.z)+.7,WL+.45);cam.position.copy(ok)}if(inTunnel(cam.position)||inTunnel(me))cam.position.y=Math.min(cam.position.y,5.8);if(level&&cam.position.distanceTo(new T.Vector3(fx,fy,fz))<.5)cam.position.y+=.6;cam.lookAt(fx,fy,fz);cam.updateMatrixWorld();
+  if(level===3){const t=W.kamera(from,ok);if(t<1)ok.lerpVectors(from,ok.clone(),Math.max(.04,t-.03));ok.y=Math.min(ok.y,W.tavan(ok.x,ok.z))}
+  ok.y=Math.max(ok.y,groundH(ok.x,ok.z)+.7,WL+.45);cam.position.copy(ok)}if(inTunnel(cam.position)||inTunnel(me))cam.position.y=Math.min(cam.position.y,5.8);if(level&&level!==3&&cam.position.distanceTo(new T.Vector3(fx,fy,fz))<.5)cam.position.y+=.6;cam.lookAt(fx,fy,fz);cam.updateMatrixWorld();
  if(ghost){cam.position.set(ghost.x,ghost.y,ghost.z);cam.lookAt(ghost.x-Math.sin(yaw)*Math.cos(pitch),ghost.y-Math.sin(pitch),ghost.z-Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld()}
  else if((scoped||me.fps)&&!me.ko){const e=eyePos();cam.position.copy(e);cam.lookAt(e.x-Math.sin(yaw)*Math.cos(pitch),e.y-Math.sin(pitch),e.z-Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld()}
  {const tx=52/2048,at=ghost||me,sx=Math.round(at.x/tx)*tx,sz=Math.round(at.z/tx)*tx;const sy=level?Math.round(at.y/4)*4:0;sun.position.set(sx+20,sy+35,sz+10);sun.target.position.set(sx,sy,sz)}
