@@ -753,8 +753,10 @@ function animate(man,dt,air){
 const me={team:0,x:0,y:0,z:CZ+22,r:Math.PI,vy:0,hp:30,ko:0,money:0,kills:0,dead:false,a:'',n:0,st:0,vx:0,vz:0,strike:0,safe:4,ground:true};
 let send=null,cool=0,firing=false,scoped=false,playing=false,netMode=false,joinOnline=null,isHost=false,hostId=null,msgT;
 const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',1400)};
+// online açık dünya durumu: iki ülkede de oyuncu varsa 'savas'
+const dny={savas:false,sayac:0,yazi:0,skor:[0,0],olum:0,bos:0,sn:0,ping:false,fark:0,kalan:0,HEDEF:10};
 const UNIFORM=0x3d4232,side=t=>t?-1:1;
-const spawn=t=>{const o=level===3?W.spawn(t):level?{x:(Math.random()-.5)*14,z:side(t)*(BASE-2+Math.random()*7)}:{x:(Math.random()-.5)*30,z:side(t)*(CZ+16+Math.random()*8)};collide(o);return o};
+const spawn=t=>{const o=level===3?dny.savas?W.halk.savasYeri(t):W.spawn(t):level?{x:(Math.random()-.5)*14,z:side(t)*(BASE-2+Math.random()*7)}:{x:(Math.random()-.5)*30,z:side(t)*(CZ+16+Math.random()*8)};collide(o);return o};
 let mine=stickman(UNIFORM,'Sen',0),others={};
 const BOT_NAMES=['Ali','Ece','Can','Efe','Naz','Mert','Su'];
 function newBot(id,i,team,name){
@@ -845,7 +847,7 @@ function damageMe(d,from){
  if(me.ko===2||over)return;
  $('ouch').style.opacity=1;setTimeout(()=>$('ouch').style.opacity=0,120);
  const before=me.ko;me.hp-=d;if(me.hp>0)return;
- const ko=before+1;me.hp=ko===1?HPMAX:0;setMine(ko);
+ const ko=before+1;if(ko===1&&dny.savas)dny.olum++;me.hp=ko===1?HPMAX:0;setMine(ko);
  say(ko===1?'Bayıldın!':'Öldün! Artık hayaletsin');
  if(from)send?.(from,0,{ko});
 }
@@ -1126,11 +1128,36 @@ function drawCountdown(){
 }
 $('flagbtn').onpointerdown=takeFlag;
 // t: 0→1 rakip bayrağı iner, 1→2 kazanan takımın bayrağı çekilir
+function dnyBitti(){dny.savas=false;dny.skor=[0,0];dny.olum=0;dny.bos=0;dny.sayac=0}
+function dnyDogur(){Object.assign(me,{...spawn(me.team),y:0,vy:0,hp:HPMAX,safe:4});setMine(0)}
+let hostSec=()=>{};
+function dnyStep(dt){
+ if(!netMode)return;
+ const an=performance.now(),ins=Object.values(others).filter(p=>!p.bot);
+ for(const p of ins){p.yok=an-p.gordu>6000;p.man.root.visible=!p.yok}
+ if((dny.sn-=dt)<=0){dny.sn=.5;hostSec();
+  if(dny.savas&&isHost){const n=[0,0];for(const p of insanlar())n[p.team]++;W.halk.denge(n[0]&&n[1]?[Math.max(0,n[1]-n[0]),Math.max(0,n[0]-n[1])]:[0,0])}}
+ const rakip=ins.some(p=>!p.yok&&p.team!==me.team);
+ if(!dny.savas){
+  if(!rakip)dny.sayac=0;
+  else{if(!dny.sayac){dny.sayac=10;dny.yazi=0}dny.sayac-=dt;const k=Math.ceil(dny.sayac);if(k!==dny.yazi&&k>0){dny.yazi=k;say('Rakip geldi! Savaş '+k+' saniye sonra')}
+   if(dny.sayac<=0){dnyBitti();dny.savas=true;W.halk.savas(true);dnyDogur();if(!me.fps)yaw=me.team?Math.PI:0;say('Savaş başladı! '+dny.HEDEF+' öldüren kazanır')}}
+ }else if(!rakip){if((dny.bos+=dt)>3){dnyBitti();over=0;$('win').style.display='none';W.halk.savas(false);say('Rakip çıktı. Askerler geri geldi')}}
+ else dny.bos=0;
+ // ölümleri kurucu sayar, sonucu herkese bildirir
+ for(const p of ins){const o=p.sy%1000;if(p.sonOlum!=null&&o>p.sonOlum&&dny.savas&&isHost&&!over)dny.skor[1-p.team]+=o-p.sonOlum;p.sonOlum=o}
+ {const o=dny.olum;if(dny.benOlum!=null&&o>dny.benOlum&&dny.savas&&isHost&&!over)dny.skor[1-me.team]+=o-dny.benOlum;dny.benOlum=o}
+ if(!isHost&&others[hostId]&&dny.savas){const v=others[hostId].sy;dny.skor=[Math.floor(v/1e3)%1000,Math.floor(v/1e6)%1000]}
+ if(isHost&&dny.savas&&!over)for(const t of[0,1])if(dny.skor[t]>=dny.HEDEF){send?.win(t);win(t);break}
+ if(over){over-=dt;if(over<=0){over=0;$('win').style.display='none';dny.skor=[0,0];dny.olum=0;dnyDogur()}}
+ // rakibin yeri 30 saniyede bir 4 saniye görünür
+ const ph=(Date.now()+dny.fark)%30000,pg=dny.savas&&ph<4000;if(pg&&!dny.ping&&!over)say('Rakip haritada göründü');dny.ping=pg;dny.kalan=Math.ceil((30000-ph)/1000);
+}
 function stepFlags(dt){
- if(level===3){ // açık dünya: bayrak ve tur yok; saf dışı kalan bir süre sonra kendi ülkesinde yeniden başlar
+ if(level===3){dnyStep(dt); // açık dünya: bayrak ve tur yok; saf dışı kalan bir süre sonra kendi ülkesinde yeniden başlar
   if($('count').innerHTML){$('count').innerHTML='';countKey=''}$('flagbtn').style.display='none';
-  if(me.ko){dogus-=dt;if(dogus<=0){Object.assign(me,{...spawn(me.team),y:0,vy:0,hp:HPMAX,safe:4});setMine(0);dogus=6}}else dogus=6;
-  $('info').textContent=me.ko?`Yeniden başlıyorsun: ${Math.ceil(dogus)}`:`${TEAMS[me.team].name} askeri · ${W.bolge(me.x,me.z)}`;return}
+  const es=netMode&&!dny.savas&&insanlar().some(p=>p!==me&&p.team===me.team&&!p.ko);if(me.ko){if(me.ko===2)dogus=Math.min(dogus,6);dogus-=dt;if(dogus<=0&&!over){dnyDogur();dogus=6}}else dogus=es?25:6;
+  $('info').textContent=me.ko?`Yeniden başlıyorsun: ${Math.max(0,Math.ceil(dogus))}`:dny.savas?`Alderon ${dny.skor[0]} – ${dny.skor[1]} Siberia · ${dny.HEDEF} olan kazanır · ${dny.ping?'Rakip haritada!':'Rakip '+dny.kalan+' sn sonra görünür'}`:`${TEAMS[me.team].name} askeri · ${netMode?insanlar().length+' oyuncu · ':''}${W.bolge(me.x,me.z)}`;return}
  if(over){drawCountdown();over-=dt;if(over<=0){over=0;restart()}return}
  const list=alive();
  // bir takımda ayakta kimse kalmazsa tur diğer takımındır
@@ -1171,7 +1198,7 @@ function attack(type){
   const fpsShot=me.fps&&!scoped;if(fpsShot){vmKick=1;vmFlash=.05}
   shot(mine,end,hit&&(hit.object.userData.part?'beden':'yer'),scoped||fpsShot,fpsShot?vmMuzzle():null);
   if(scoped)pitch-=.012; // geri tepme
-  if(hit?.object.userData.asker){const p=hit.object.userData.asker,part=hit.object.userData.part;if(p.team!==me.team){say(NAME[part]+' vurdun');p.angry=8;credit(strike(p,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part]))}}
+  if(hit?.object.userData.asker){const p=hit.object.userData.asker,part=hit.object.userData.part;if(p.team!==me.team){say(NAME[part]+' vurdun');const d=scoped&&part==='kafa'?SCOPE_HEAD:DMG[part];if(netMode&&!isHost)send(hostId,d,{bot:p.id});else{p.angry=8;credit(strike(p,d))}}}
   else if(hit?.object.userData.part){const id=Object.keys(others).find(i=>others[i].man.root===hit.object.userData.root),part=hit.object.userData.part;if(others[id].team!==me.team){say(NAME[part]+' vurdun');damage(id,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part])}}
   return;
  }
@@ -1708,7 +1735,8 @@ function setLevel(n){
 let dunyaYuk=null;
 const kayaSekli=(r,sd,ay=2)=>{const geo=new T.IcosahedronGeometry(r,ay),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,q=1+Math.sin(x*3.1+sd)*Math.sin(y*4.3+sd*2)*.22+Math.sin(z*7.7+x*5+sd)*.09;p.setXYZ(i,x*r*q,y*r*q,z*r*q)}geo.computeVertexNormals();return geo};
 // halk.js'in kullandığı oyun işlevleri
-const oyun={me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,temas(o,r){for(const w of W?.walls||[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
+const insanlar=()=>[me,...Object.values(others).filter(p=>!p.bot&&!p.yok)];
+const oyun={insanlar,yonetici:()=>!netMode||isHost,yolla:(id,d)=>send?.(id,d,{npc:true}),avciOldu(t){if(dny.savas&&!over)dny.skor[1-t]++},me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,temas(o,r){for(const w of W?.walls||[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
 const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
@@ -1782,7 +1810,7 @@ addEventListener('click',e=>{ // giriş penceresi açacak dokunuşlar atlanır: 
 $('tam').onclick=()=>{tamEkran();$('ayar').hidden=true};
 let gT;new MutationObserver(()=>{clearTimeout(gT);if($('gnote').textContent)gT=setTimeout(()=>$('gnote').textContent='',5000)}).observe($('gnote'),{childList:true});
 function refresh(note){
- const dny=pick.tur==='dunya';if(dny&&pick.mode==='online'){pick.mode='bot';[...$('mode').children].forEach(b=>b.classList.toggle('sel',b.dataset.v==='bot'));note=note||'Açık Dünya şimdilik tek oyunculu.'}
+ const dny=pick.tur==='dunya';
  $('dnykart').hidden=!dny;$('haritalar').hidden=dny;
  const on=pick.mode==='online';$('onl').hidden=!on;$('made').hidden=pick.oda!=='new';$('join').hidden=pick.oda!=='join';
  $('play').firstElementChild.textContent='OYUNA GİR';$('play').disabled=on&&!firebaseConfig;$('note').textContent=note||(on&&!firebaseConfig?ONLINE_OFF:'');
@@ -1797,24 +1825,24 @@ const yukle=()=>{$('yuk').lastElementChild.textContent='Harita hazırlanıyor…
 function clearOthers(){W?.halk?.temizle();for(const id in others){scene.remove(others[id].man.root);delete others[id]}}
 // seçilen takımla, temiz bir maça başlar
 function enter(team,online){
- netMode=online;clearOthers();setScope(false);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
+ netMode=online;clearOthers();dnyBitti();setScope(false);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
  scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
  Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
  yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;cool=0;me.hp=HPMAX;setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
- if(!online&&level!==3)makeBots(team);if(level===3)W.halk.sifirla();
+ if(!online&&level!==3)makeBots(team);if(level===3){W.halk.savas(false);W.halk.sifirla();if(online)W.halk.hepsiPasif()}
  mine.root.position.set(me.x,0,me.z);mine.root.rotation.y=me.r;
  $('menu').hidden=true;$('wrap').classList.remove('menu');playing=true;
 }
 $('play').onclick=async()=>{
  saveName();unlock();const team=ulkem();
- if(pick.tur==='dunya'){$('play').disabled=true;try{await yukle();await dunyaKur();enter(team,false)}catch(e){$('yuk').hidden=true;refresh('Açık dünya açılamadı. İnternetini kontrol edip tekrar dene.');console.warn('dünya',e);return}refresh();yuklendi();return}
+ if(pick.tur==='dunya'&&pick.mode==='bot'){$('play').disabled=true;try{await yukle();await dunyaKur();enter(team,false)}catch(e){$('yuk').hidden=true;refresh('Açık dünya açılamadı. İnternetini kontrol edip tekrar dene.');console.warn('dünya',e);return}refresh();yuklendi();return}
  if(pick.mode==='bot'){await yukle();enter(team,false);yuklendi();return}
  const code=pick.oda==='rand'?null:pick.oda==='new'?myCode:$('joincode').value.trim().toUpperCase();
  if(code!==null&&code.length!==5){refresh('5 haneli oda kodunu yaz.');return}
  if(!joinOnline){refresh('Bağlanıyor, birkaç saniye sonra tekrar dene.');return}
  $('play').disabled=true;$('note').textContent='Bağlanıyor…';
- try{await joinOnline({team,code,join:pick.oda==='join'})}catch(e){refresh(String(e.code).startsWith('auth/')?girisHatasi(e):'Bağlanılamadı: '+(e.code||e.message));return}
+ try{await joinOnline({team,code,join:pick.oda==='join'})}catch(e){$('yuk').hidden=true;refresh(String(e.code).startsWith('auth/')?girisHatasi(e):'Bağlanılamadı: '+(e.code||e.message));return}
 };
 $('back').onclick=()=>{
  if(netMode){location.reload();return}
@@ -1852,7 +1880,7 @@ function trackTrails(dt){
   if(!l||Math.hypot(p.x-l.x,p.z-l.z)>.6){t.push({x:p.x,z:p.z});if(t.length>24)t.shift()}else if(t.length>1)t.shift()} // duranın izi giderek kaybolur
  for(const id of trails.keys())if(!live.has(id))trails.delete(id);
 }
-const dunyaYeri=()=>W.ob,askerler=()=>level===3?W.halk.S:Object.values(others);
+const dunyaYeri=()=>W.ob,askerler=()=>level===3?[...W.halk.S.filter(p=>!p.pas),...insanlar().filter(p=>p!==me&&(p.team===me.team||dny.ping))]:Object.values(others);
 function drawBigMap(){
  if(!bigOpen)return;
  const W=bigMap.clientWidth,H=bigMap.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
@@ -1866,7 +1894,7 @@ function drawBigMap(){
  const dot=(x,z,c,r,ring)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r*u,0,7);g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2*u;g.stroke()}};
  if(level!==3)for(const f of flags){g.fillStyle=TEAMS[f.team].css;g.strokeStyle='#fff';g.lineWidth=2*u;g.beginPath();g.rect(f.x-7*u,f.z-7*u,14*u,14*u);g.fill();g.stroke()}
  const trail=(id,c)=>{const t=trails.get(id)||[];t.forEach((q,i)=>{g.globalAlpha=.15+.65*(i+1)/t.length;dot(q.x,q.z,c,2.2)});g.globalAlpha=1};
- if(level===3)for(const p of askerler()){if(!p.ko&&(p.team===me.team||Math.hypot(p.x-me.x,p.z-me.z)<120))dot(p.x,p.z,TEAMS[p.team].css,3.4,'rgba(255,255,255,.8)')}
+ if(level===3)for(const p of askerler()){if(!p.ko&&(p.uid||p.team===me.team||Math.hypot(p.x-me.x,p.z-me.z)<120))dot(p.x,p.z,TEAMS[p.team].css,p.uid?6.5:3.4,p.uid?'#fff':'rgba(255,255,255,.8)')}
  else for(const id in others){const p=others[id],c=TEAMS[p.team].css;if(!p.ko){trail(id,c);dot(p.x,p.z,c,5.5,'#fff')}else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',6);dot(p.x,p.z,'#d8322a',3.5)}}
  trail('ben',TEAMS[me.team].css);dot(me.x,me.z,'#ffe14a',7,'#000');
  // açık dünya: yer adları harita döndürülse de düz yazılır
@@ -1882,7 +1910,7 @@ function drawMap(){
  paintWorld(map,s);
  const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(x*s,z*s,r,0,7);map.fill()};
  for(const k of coins)if(k.visible)dot(k.position.x,k.position.z,'#e0a800',4);
- for(const p of askerler()){if(level===3&&(Math.abs(p.x-me.x)>78||Math.abs(p.z-me.z)>78))continue;if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
+ for(const p of askerler()){if(level===3&&(Math.abs(p.x-me.x)>70||Math.abs(p.z-me.z)>70)){if(p.uid&&!p.ko){const a=Math.atan2(p.x-me.x,p.z-me.z);map.strokeStyle='#fff';dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,'#fff',9);dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,TEAMS[p.team].css,6.5)}continue}if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
  // bayraklar haritanın dışındaysa kenarında gösterilir
  if(level!==3)for(const f of flags){let dx=(f.x-me.x)*s,dz=(f.z-me.z)*s;const d=Math.hypot(dx,dz);if(d>88){dx*=88/d;dz*=88/d}
   map.fillStyle=TEAMS[f.team].css;map.strokeStyle='#fff';map.lineWidth=3;map.beginPath();map.rect(me.x*s+dx-8,me.z*s+dz-8,16,16);map.fill();map.stroke()}
@@ -1939,7 +1967,7 @@ function loop(now){
  mine.raft=riding&&!me.ko;mine.ready=scoped;mine.stance=riding?1:swimming(me.x,me.z,me.y)?2:me.peek?0:me.st;animate(mine,dt,!me.ground);
  if(level===3)W.halk.step(dt);
  for(const id in others){const p=others[id];
-  const own=!netMode||p.bot&&isHost;if(own&&p.bot&&!p.dny)botThink(id,p,dt);
+  const own=!netMode||p.dny||p.bot&&isHost;if(own&&p.bot&&!p.dny)botThink(id,p,dt);
   const q=p.man.root.position,k=own?1:Math.min(1,dt*10);
   q.x+=(p.x-q.x)*k;q.y+=(p.y-q.y)*k;q.z+=(p.z-q.z)*k;p.man.root.rotation.y=angle(p.man.root.rotation.y,p.r,k);
   p.man.stance=p.st||0;p.man.raft=!!p.rf&&!p.ko;animate(p.man,dt,!p.rf&&Math.abs((p.y||0)-surfaceY(p.x,p.z))>.3);
@@ -1987,33 +2015,36 @@ if(firebaseConfig){
  joinOnline=async({team,code,join})=>{
   const user=auth.currentUser||await googleGiris();
   const playersIn=async r=>(await D.get(D.ref(db,'rooms/'+r+'/players'))).val()||{};
-  const full=list=>Object.entries(list).filter(([id,q])=>id!==user.uid&&(q.tm?1:0)===team).length>=4;
-  const L='L'+pick.level+'-';let room=code&&L+code;
+  const full=list=>Object.entries(list).filter(([id,q])=>id!==user.uid&&(pick.tur==='dunya'||(q.tm?1:0)===team)).length>=4;
+  const D3=pick.tur==='dunya',L='L'+(D3?3:pick.level)+'-';let room=code&&L+code;
   if(!room){for(let i=1;i<=20&&!room;i++)if(!full(await playersIn(L+'R'+i)))room=L+'R'+i;if(!room){refresh('Bütün odalar dolu, birazdan tekrar dene.');return}}
   else{const list=await playersIn(room);if(join&&!Object.keys(list).length){refresh('Bu odada kimse yok. Kodu ve bölümü kontrol et; kuran kişi önce oyuna girmeli.');return}
-   if(full(list)){refresh('Bu odada '+TEAMS[team].name+' dolu. Diğer karakteri seç ya da başka odaya gir.');return}}
-  await yukle();enter(team,true);yuklendi();
+   if(full(list)){refresh(D3?'Bu oda dolu (en fazla 4 oyuncu).':'Bu odada '+TEAMS[team].name+' dolu. Diğer karakteri seç ya da başka odaya gir.');return}}
+  await yukle();if(D3)await dunyaKur();enter(team,true);yuklendi();
   const at=path=>D.ref(db,'rooms/'+room+'/'+path),myName=prof.name,mine_=at('players/'+user.uid);
   D.onValue(D.ref(db,'.info/connected'),s=>{if(s.val())D.onDisconnect(mine_).remove()});
-  let offset=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
+  let offset=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>dny.fark=offset=s.val()||0);
   const joinedAt=Date.now()+offset;
   // başka birinin yönettiği karakterin (oyuncu ya da bot) son durumunu uygular
   const apply=(id,q,bot)=>{
    if(!others[id]){const name=String(q.name||'Oyuncu').slice(0,16);others[id]={bot,n:+q.n||0,team:q.tm?1:0,man:stickman(UNIFORM,name,q.tm?1:0),hp:HPMAX,ko:0,angry:0,cool:1,lane:+id.slice(3)%3||0}}
-   const p=others[id];Object.assign(p,{st:+q.st||0,x:+q.x||0,y:+q.y||0,z:+q.z||0,r:+q.r||0,hp:+q.hp||0,ko:+q.ko||0,j:+q.j||0,rf:+q.rf||0});p.man.ko=p.ko;p.man.dead=p.ko>0;p.man.hl=!!q.hl;
+   const p=others[id];Object.assign(p,{st:+q.st||0,x:+q.x||0,y:+q.y||0,z:+q.z||0,r:+q.r||0,hp:+q.hp||0,ko:+q.ko||0,j:+q.j||0,rf:D3?0:+q.rf||0});if(D3&&!bot){p.uid=id;if(p.sy!==+q.rf){p.sy=+q.rf||0;p.gordu=performance.now()}}p.man.ko=p.ko;p.man.dead=p.ko>0;p.man.hl=!!q.hl;
    if(+q.n!==p.n){p.n=+q.n;p.man.act=String(q.a);p.man.t=q.a==='tekme'?KICK_TIME:.3;
-    if(q.a==='ates'){p.man.root.position.set(p.x,p.y,p.z);p.man.root.rotation.y=p.r;p.man.stance=p.st||0;animate(p.man,0,false);p.man.root.updateMatrixWorld(true);
+    if(q.a==='ates'){if(D3)W.halk.sesEkle(p.x,p.z);p.man.root.position.set(p.x,p.y,p.z);p.man.root.rotation.y=p.r;p.man.stance=p.st||0;animate(p.man,0,false);p.man.root.updateMatrixWorld(true);
      const o=p.man.muzzle.getWorldPosition(new T.Vector3());shot(p.man,o.add(new T.Vector3(Math.sin(p.r)*60,0,Math.cos(p.r)*60)))}}
   };
-  D.onValue(at('players'),s=>{
+  let oyuncular={};
+  hostSec=()=>{const once=isHost;hostId=Object.keys(oyuncular).filter(id=>id!==user.uid&&!others[id]?.yok).map(id=>[+oyuncular[id].j||0,id]).concat([[joinedAt,user.uid]]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
+   isHost=hostId===user.uid;if(!D3){if(isHost)syncBots()}else if(isHost&&!once)W.halk.devral();else if(!isHost&&once&&askerler_)W.halk.al(askerler_)};
+  let askerler_=null;D.onValue(at('players'),s=>{
    const all=s.val()||{};
    for(const id in others)if(!others[id].bot&&!all[id])removeOther(id);
    for(const id in all)if(id!==user.uid)apply(id,all[id],false);
    // odaya en önce giren botları yönetir; o çıkarsa sıradaki devralır
-   hostId=Object.keys(all).filter(id=>id!==user.uid).map(id=>[+all[id].j||0,id]).concat([[joinedAt,user.uid]]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
-   isHost=hostId===user.uid;if(isHost)syncBots();
+   oyuncular=all;hostSec();
   });
   D.onValue(at('bots'),s=>{
+   if(D3){askerler_=s.val()||{};if(!isHost)W.halk.al(askerler_);return}
    if(isHost)return;const all=s.val()||{};
    for(const id in others)if(others[id].bot&&!all[id])removeOther(id);
    for(const id in all)apply(id,all[id],true);
@@ -2025,18 +2056,19 @@ if(firebaseConfig){
   const winRef=at('match/win'),joined=Date.now();
   send.win=t=>D.set(winRef,{team:t,at:Date.now()});
   D.onValue(winRef,w=>{const v=w.val();if(v&&v.at>joined&&Date.now()-v.at<5000)win(v.team?1:0)});
-  const inbox=at('hits/'+user.uid);
+  const botBul=id=>D3?W.halk.bul(id):others[id],inbox=at('hits/'+user.uid);let sonAn=performance.now();
   D.onDisconnect(inbox).remove();
   D.remove(inbox).then(()=>D.onChildAdded(inbox,h=>{const v=h.val();
    const dmg=Math.min(100,+v.dmg);
-   if(v.rev){if(!v.bot)revive('me');else if(isHost&&others[v.bot]?.ko===1)standUp(others[v.bot])}
-   else if(v.bot){const p=others[v.bot];if(isHost&&p?.bot){const ko=strike(p,dmg);if(ko)send(v.from,0,{ko})}}
-   else if(dmg>0)damageMe(dmg,v.npc?null:v.from);else credit(+v.ko)
+   if(v.rev){if(!v.bot)revive('me');else if(isHost&&botBul(v.bot)?.ko===1)standUp(botBul(v.bot))}
+   else if(v.bot){const p=botBul(v.bot);if(isHost&&p?.bot){p.angry=8;const ko=strike(p,dmg);if(ko)send(v.from,0,{ko})}}
+   else if(dmg>0){if(!(D3&&me.safe>0))damageMe(dmg,v.npc?null:v.from)}else credit(+v.ko)
    D.remove(h.ref)}));
   const n=v=>Math.round(v*100)/100;
   setInterval(()=>{
-   D.set(mine_,{x:n(me.x),y:n(me.y),z:n(me.z),r:n(me.r),name:myName,hp:me.hp,ko:me.ko,hl:!!mine.hl,a:me.a,n:me.n,st:mine.stance,tm:me.team,j:joinedAt,rf:me.raft!=null?me.raft+1:0});
-   if(isHost){const list={};for(const id in others){const p=others[id];if(p.bot)list[id]={x:n(p.x),y:n(p.y||0),z:n(p.z),r:n(p.r),name:(BOT_NAMES[+id.slice(3)%7]+' 🤖'),hp:p.hp,ko:p.ko,hl:!!p.man.hl,a:p.a||'',n:p.n||0,st:p.st||0,tm:p.team}}D.set(at('bots'),list)}
+   D.set(mine_,{x:n(me.x),y:n(me.y),z:n(me.z),r:n(me.r),name:myName,hp:me.hp,ko:me.ko,hl:!!mine.hl,a:me.a,n:me.n,st:mine.stance,tm:me.team,j:joinedAt,rf:D3?dny.olum%1000+dny.skor[0]*1e3+dny.skor[1]*1e6+(Math.floor(performance.now()/1000)%8)*1e9:me.raft!=null?me.raft+1:0});
+   if(D3){const an=performance.now();if(an-sonAn>3000)for(const id in others)if(others[id].uid)others[id].gordu=an;sonAn=an;if(isHost){const g=W.halk.gonder();if(g)D.update(at('bots'),g)}}
+   else if(isHost){const list={};for(const id in others){const p=others[id];if(p.bot)list[id]={x:n(p.x),y:n(p.y||0),z:n(p.z),r:n(p.r),name:(BOT_NAMES[+id.slice(3)%7]+' 🤖'),hp:p.hp,ko:p.ko,hl:!!p.man.hl,a:p.a||'',n:p.n||0,st:p.st||0,tm:p.team}}D.set(at('bots'),list)}
   },100);
   if(code)say('Oda kodu: '+code);
  };
