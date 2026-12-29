@@ -80,6 +80,7 @@ canvas{display:block}
 #menu .bos{border-style:dashed;color:#aebccb;background:#0b1420b3}
 .bos em{font-style:normal;font-size:calc(var(--u)*2.1);letter-spacing:.06em;color:#f2c14e}.bos .dik{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .krk{display:flex;align-items:center;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*1.4)}.krk h2{margin:0;width:calc(var(--u)*19);flex:none;line-height:1.15;font-size:calc(var(--u)*2.8)}
+.krk .yuz{padding:0;overflow:hidden;align-items:flex-end;background:linear-gradient(#3b5068,#18263a)}.krk .yuz img{height:118%;margin-bottom:-6%;display:block}#ozk em{font-style:normal;font-size:calc(var(--u)*2.1);letter-spacing:.06em;color:#f2c14e}#ozk .dik{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .krk button{flex:1 1 0;height:calc(var(--u)*8.800);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5)}
 .hr{display:flex;align-items:center;gap:calc(var(--u)*.8)}#menu .hr>button{border:0;background:none;width:calc(var(--u)*6);height:calc(var(--u)*15);flex:none;font-size:calc(var(--u)*5);padding:0;display:flex;align-items:center;justify-content:center}
 #level{flex:1;min-width:0;display:flex;gap:calc(var(--u)*1.4);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;touch-action:pan-x pan-y}#level::-webkit-scrollbar{display:none}
@@ -150,8 +151,8 @@ canvas{display:block}
 <div class="sol">
 <div class="iki"><section class="pn"><h2>1. OYUN MODU</h2><div class="sr" id="mode"><button data-v="online"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dunya"/></svg>ONLINE</button><button data-v="bot" class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kisi"/></svg>TEK OYUNCU</button></div></section>
 <section class="pn"><h2>2. OYUN TÜRÜ</h2><div class="sr" id="tur"><button class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-takim"/></svg>TAKIM HAREKATI</button><button class="bos" data-soon="Açık Dünya"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-harita"/></svg><span class="dik">AÇIK DÜNYA<em>YAKINDA</em></span></button></div></section></div>
-<section class="pn"><h2>3. TAKIM SEÇİMİ</h2><div class="sr" id="team"><button data-v="0" class="mavi sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg>MAVİ TAKIM</button><button class="bos" data-soon="Özel karakter"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg><span class="dik">ÖZEL KARAKTER<em>YAKINDA</em></span></button><button data-v="1" class="kir"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg>KIRMIZI TAKIM</button></div>
-<div class="krk"><h2>ÖZEL KARAKTER SEÇİMİ</h2><button class="bos" data-soon="Özel karakter 1" aria-label="Özel karakter 1, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 2" aria-label="Özel karakter 2, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 3" aria-label="Özel karakter 3, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 4" aria-label="Özel karakter 4, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 5" aria-label="Özel karakter 5, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button></div></section>
+<section class="pn"><h2>3. TAKIM SEÇİMİ</h2><div class="sr" id="team"><button data-v="0" class="mavi sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg>MAVİ TAKIM</button><button id="ozk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg><span class="dik">ÖZEL KARAKTER<em></em></span></button><button data-v="1" class="kir"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg>KIRMIZI TAKIM</button></div>
+<div class="krk"><h2>ÖZEL KARAKTER SEÇİMİ</h2><button class="yuz" data-kar="1" aria-label="Özel karakter 1"><img src="karakter-1-yuz.webp" alt=""></button><button class="bos" data-soon="Özel karakter 2" aria-label="Özel karakter 2, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 3" aria-label="Özel karakter 3, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 4" aria-label="Özel karakter 4, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button><button class="bos" data-soon="Özel karakter 5" aria-label="Özel karakter 5, yakında"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-asker"/></svg></button></div></section>
 <section class="pn"><h2>4. BÖLÜM / HARİTA SEÇİMİ</h2><div class="hr"><button id="hsol" aria-label="Önceki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sol"/></svg></button><div id="level">
 <button data-v="2" class="sel" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-karli.webp)">KARLI ADA</button><button data-v="1" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-s.webp)">S ADASI</button><button data-v="0" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-ikiz.webp)">İKİZ ADA</button>
 <button class="bos" data-soon="Kış Üssü">KIŞ ÜSSÜ<em>YAKINDA</em></button><button class="bos" data-soon="Nehir Vadisi">NEHİR VADİSİ<em>YAKINDA</em></button><button class="bos" data-soon="Şehir Harabesi">ŞEHİR HARABESİ<em>YAKINDA</em></button></div><button id="hsag" aria-label="Sonraki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button></div></section></div>
@@ -380,19 +381,48 @@ function loadSoldier(){
  window.createImageBitmap=undefined; // dokular normal resim olarak yüklensin
  new T.GLTFLoader().parse(buf.buffer,'',g=>{soldier=g;teamMaps=DARK_TEAM.map(()=>new Map());undressed.splice(0).forEach(dress)},e=>console.warn('model',e));
 }
+// --- özel karakterler: askerin iskeletini kullanan ayrı modeller; dosyası seçilince iner ---
+const OZEL=[null,{dosya:'karakter-1',kol:0x141619,el:0xb4765a}],ozel={};
+function ozelYukle(k){
+ const o=OZEL[k];if(!o)return Promise.resolve();
+ return o.yuk||(o.yuk=Promise.all([fetch(o.dosya+'.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=o.dosya+'.webp'})]).then(([b,img])=>{
+  const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),N=h.v,g=new T.BufferGeometry();let at=4+n;
+  const al=(C,m)=>{const a=new C(b,at,m);at+=Math.ceil(a.byteLength/4)*4;return a},p=al(Uint16Array,N*3),P=new Float32Array(N*3);
+  for(let i=0;i<N*3;i++)P[i]=p[i]*h.s+h.lo[i%3];
+  g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('uv',new T.BufferAttribute(al(Uint16Array,N*2),2,true));
+  g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(al(Int8Array,N*4),4),3,0,true));
+  g.setAttribute('skinIndex',new T.BufferAttribute(al(Uint8Array,N*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(al(Uint8Array,N*4),4,true));
+  g.setIndex(new T.BufferAttribute(al(Uint16Array,h.i),1));
+  ozel[k]={h,g,img,mat:[]};undressed.splice(0).forEach(dress)}).catch(e=>{o.yuk=null;undressed.splice(0).forEach(m=>{if(m.kar===k)m.kar=0;dress(m)});console.warn('karakter',e)}));
+}
+// takım belli olsun diye iki kola takım renginde bant çizilir
+function ozelMat(o,team){
+ if(o.mat[team])return o.mat[team];
+ const c=document.createElement('canvas');c.width=c.height=o.img.width;const x=c.getContext('2d');x.drawImage(o.img,0,0);
+ const[R,G,B]=DARK_TEAM[team].map(v=>Math.min(255,v*1.25|0));x.fillStyle=`rgb(${R},${G},${B})`;x.fillRect(768,88,256,27);x.fillStyle='rgba(255,255,255,.75)';x.fillRect(768,100,256,3);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(768,86,256,2);x.fillRect(768,115,256,2);
+ const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=ANISO;
+ return o.mat[team]=new T.MeshPhongMaterial({map:t,emissiveMap:t,emissive:0x4a4a4a,specular:0x14171b,shininess:18,skinning:true,side:T.DoubleSide});
+}
+function ozelGiydir(man,model,bones){
+ const o=ozel[man.kar],eski=[];model.traverse(m=>{if(m.isMesh)eski.push(m)});const ust=eski[0].parent;eski.forEach(m=>m.parent.remove(m));
+ for(const n in bones)if(/Hand(Thumb|Index|Middle|Ring|Pinky)/.test(n))bones[n].position.multiplyScalar(o.h.fk);
+ const m=new T.SkinnedMesh(o.g,ozelMat(o,man.team));m.castShadow=true;m.frustumCulled=false;ust.add(m);
+ m.bind(new T.Skeleton(o.h.bones.map(n=>bones[n]),o.h.inv.map(a=>new T.Matrix4().fromArray(a))),new T.Matrix4());
+}
 const unit=new T.CylinderGeometry(1,1,1,7),ball=new T.SphereGeometry(1,8,8);
 function dress(man){
- if(!soldier){undressed.push(man);return}
+ if(!soldier||man.kar&&!ozel[man.kar]){undressed.push(man);if(man.kar)ozelYukle(man.kar);return}
  const model=T.SkeletonUtils.clone(soldier.scene),holder=new T.Group();holder.add(model);holder.rotation.y=Math.PI;
  const bones={},order=[];
  const mixer=new T.AnimationMixer(model);mixer.clipAction(soldier.animations.find(a=>a.name==='TPose')).play();mixer.update(0);mixer.uncacheRoot(model);
  model.traverse(o=>{if(o.name.startsWith('mixamorig')){const n=o.name.replace(/^mixamorig:?/,'');bones[n]=o;order.push([n,o])}
-  if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const map=o.material.map,cache=teamMaps[man.team];
+  if(o.isMesh&&!man.kar){o.castShadow=true;o.frustumCulled=false;const map=o.material.map,cache=teamMaps[man.team];
    if(map&&!cache.has(map))cache.set(map,tint(map,DARK_TEAM[man.team]));
    const old=o.material,skinMap=map?cache.get(map):null;if(skinMap)skinMap.anisotropy=ANISO;
    o.material=new T.MeshPhongMaterial({map:skinMap,emissiveMap:skinMap,emissive:skinMap?0x3a3a3a:0,color:skinMap?0xffffff:0x222831,specular:0x2c333c,shininess:18,normalMap:old.normalMap,skinning:true});
    if(old.normalMap)old.normalMap.anisotropy=ANISO;
    if(old.normalScale)o.material.normalScale.copy(old.normalScale)}});
+ if(man.kar)ozelGiydir(man,model,bones);
  // ölçek: modelin boyu eski karaktere eşitlenir
  const probe=new T.Group();probe.add(holder);probe.updateMatrixWorld(true);
  const at=n=>bones[n].getWorldPosition(new T.Vector3());
@@ -561,7 +591,7 @@ function skin(man){
   if(g.ball)g.m.scale.setScalar(g.r);else{const d=B.sub(A);g.m.scale.set(g.r,d.length(),g.r);g.m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}}
  root.updateMatrixWorld(true);
 }
-function stickman(color,name,team=0){
+function stickman(color,name,team=0,kar=0){
  const root=new T.Group();root.rotation.order='YXZ';
  const base=new T.Color(color),pm=(c,sh=8)=>new T.MeshPhongMaterial({color:c,shininess:sh,specular:0x222222});
  const uni=pm(base),gear=pm(base.clone().multiplyScalar(.65)),dark=pm(0x17181a,20),skin=pm(0xb98262),metal=pm(0x2b2f35,90);
@@ -620,7 +650,7 @@ function stickman(color,name,team=0){
   part(.05,.24,0x8dffc0,0,0x1f7a4a);part(.012,.16,0xdfe6ee,.2);part(.065,.03,0xffffff,-.13);part(.018,.09,0xbbbbbb,-.18)}
  const cross=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#d8322a';g.fillRect(26,12,12,40);g.fillRect(12,26,40,12);
   const m=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));m.scale.set(.7,.7,1);m.visible=false;root.add(m);return m})();
- const man={ko:0,wound:0,heal:0,hl:false,syringe,cross,team,handT:[V(0,.5,0),V(0,.5,0)],root,pelvis,spine,neck,tag,probes,soles,limbs,gun,muzzle,eject,kick:0,hits,phase:0,act:'',t:0,down:0,stance:0,c:0,p:0,aim:0,pw:0,air:0,land:0,spd:0,mf:1,ms:0,turn:0,clock:0,last:null,yaw:0};animate(man,0,false);dress(man);return man;
+ const man={kar,ko:0,wound:0,heal:0,hl:false,syringe,cross,team,handT:[V(0,.5,0),V(0,.5,0)],root,pelvis,spine,neck,tag,probes,soles,limbs,gun,muzzle,eject,kick:0,hits,phase:0,act:'',t:0,down:0,stance:0,c:0,p:0,aim:0,pw:0,air:0,land:0,spd:0,mf:1,ms:0,turn:0,clock:0,last:null,yaw:0};animate(man,0,false);dress(man);return man;
 }
 // iki kemikli ters kinematik: el hedefe uzanır, dirsek 'pole' yönüne kırılır
 function reach(l,hand,pole){
@@ -1677,12 +1707,12 @@ function setLevel(n){
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
 vmScene.add(new T.HemisphereLight(0xeaf3ff,0x6b5a40,.85));{const l=new T.DirectionalLight(0xfff1d6,.7);l.position.set(2,3,1);vmScene.add(l)}
-let vmGun=null,vmTeam=-1,vmKick=0,vmFlash=0,vmBob=0,vmSprite=null;
+let vmMan=null,vmGun=null,vmTeam=-1,vmKick=0,vmFlash=0,vmBob=0,vmSprite=null;
 function buildViewmodel(){
- vmTeam=me.team;vmRoot.clear();
+ vmTeam=me.team;vmMan=mine;vmRoot.clear();const oz=OZEL[mine.kar];
  vmGun=mine.gun.clone(true);vmGun.traverse(o=>{o.visible=true;o.castShadow=false});
  vmGun.quaternion.setFromEuler(new T.Euler(Math.PI/2,0,0)).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI));vmGun.position.set(0,0,0);vmGun.scale.setScalar(.85);
- const glove=new T.MeshPhongMaterial({color:0x222831,shininess:20}),sleeve=new T.MeshPhongMaterial({color:new T.Color(`rgb(${DARK_TEAM[me.team].join(',')})`),shininess:25,map:grainTex});
+ const glove=new T.MeshPhongMaterial({color:oz?oz.el:0x222831,shininess:20}),sleeve=new T.MeshPhongMaterial({color:oz?new T.Color(oz.kol):new T.Color(`rgb(${DARK_TEAM[me.team].join(',')})`),shininess:25,map:grainTex});
  const arm=(x,y,z,dx,dy,dz)=>{const h=new T.Mesh(new T.SphereGeometry(.085,16,12),glove);h.position.set(x,y,z);h.scale.set(1,1.25,1);vmGun.add(h);
   const d=new T.Vector3(dx,dy,dz).normalize(),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d);
   for(const[len,at,r0,r1,m]of[[.22,.14,.075,.065,glove],[.75,.6,.11,.085,sleeve]]){const c=new T.Mesh(new T.CylinderGeometry(r0,r1,len,16),m);c.position.set(x,y,z).addScaledVector(d,at);c.quaternion.copy(q);vmGun.add(c)}};
@@ -1695,7 +1725,7 @@ function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.s
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
 function drawViewmodel(dt){
  if(!me.fps||scoped||me.dead||!playing)return;
- if(!vmGun||vmTeam!==me.team)buildViewmodel();
+ if(!vmGun||vmTeam!==me.team||vmMan!==mine)buildViewmodel();
  const sp=Math.min(1,Math.hypot(me.vx,me.vz)/6);vmBob+=dt*(4+sp*6);vmKick=Math.max(0,vmKick-dt*9);vmFlash-=dt;
  const hitT=mine.t>0&&(mine.act==='yumruk'||mine.act==='tekme')?Math.sin(Math.min(1,mine.t/.3)*Math.PI):0;
  const narrow=Math.min(1,cam.aspect/2);
@@ -1717,6 +1747,8 @@ function adapt(dt){
 // ana menü
 const AVS=['🪖','🦅','🐺','🔥','⚡'],store={get(){try{return JSON.parse(localStorage.getItem('ucanada'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('ucanada',JSON.stringify(v))}catch(e){}}};
 const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',oda:'rand',team:'0',level:'2'};
+// seçilen özel karakter internette adın sonuna eklenen görünmez bir işaretle taşınır (veritabanı kuralları değişmeden)
+const KARIZ=/[\u2060-\u2064]/g,karYaz=n=>OZEL[prof.kar]?n.replace(KARIZ,'').slice(0,15)+String.fromCharCode(0x2060+prof.kar-1):n.replace(KARIZ,''),karOku=n=>{const m=n.match(KARIZ),k=m?m[0].charCodeAt(0)-0x2060+1:0;return OZEL[k]?k:0};
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ23456789'[Math.random()*29|0]).join('');
 const myCode=newCode();$('code').textContent=myCode;
 const ONLINE_OFF='Online henüz açık değil: önce ücretsiz Firebase kurulumu yapılmalı. Şimdilik Botlar ile oynayabilirsin.';
@@ -1749,14 +1781,20 @@ function refresh(note){
  $('play').firstElementChild.textContent='OYUNA GİR';$('play').disabled=on&&!firebaseConfig;$('note').textContent=note||(on&&!firebaseConfig?ONLINE_OFF:'');
 }
 for(const id of['mode','oda','team','level']){const all=[...$(id).querySelectorAll('[data-v]')];for(const b of all)b.onclick=()=>{pick[id]=b.dataset.v;all.forEach(o=>o.classList.toggle('sel',o===b));refresh()}}
+// özel karakter: seçili olana tekrar dokununca askere dönülür
+function karGoster(){const k=OZEL[prof.kar]?prof.kar:0;for(const b of document.querySelectorAll('[data-kar]')){b.classList.toggle('sel',+b.dataset.kar===k);b.setAttribute('aria-pressed',+b.dataset.kar===k)}
+ $('ozk').classList.toggle('sel',!!k);$('ozk').querySelector('em').textContent=k?'SEÇİLDİ':'KAPALI'}
+const karSec=k=>{prof.kar=k;store.set(prof);karGoster();ozelYukle(k)};
+for(const b of document.querySelectorAll('[data-kar]'))b.onclick=()=>karSec(prof.kar===+b.dataset.kar?0:+b.dataset.kar);
+$('ozk').onclick=()=>karSec(prof.kar?0:1);karGoster();ozelYukle(prof.kar);
 // harita ilk kez kurulurken birkaç saniye sürer: önce yükleme ekranı çizilsin
-const yukle=()=>{$('yuk').hidden=false;return new Promise(r=>setTimeout(r,80))},yuklendi=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>$('yuk').hidden=true));
+const yukle=()=>{$('yuk').hidden=false;return Promise.all([ozelYukle(prof.kar),new Promise(r=>setTimeout(r,80))])},yuklendi=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>$('yuk').hidden=true));
 function clearOthers(){for(const id in others){scene.remove(others[id].man.root);delete others[id]}}
 // seçilen takımla, temiz bir maça başlar
 function enter(team,online){
  netMode=online;clearOthers();setScope(false);setLevel(+pick.level);over=0;$('win').style.display='none';
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
- scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
+ scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team,OZEL[prof.kar]?prof.kar:0);
  Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
  yaw=team?Math.PI:0;cool=0;me.hp=HPMAX;setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
  if(!online)makeBots(team);
@@ -1941,13 +1979,13 @@ if(firebaseConfig){
   else{const list=await playersIn(room);if(join&&!Object.keys(list).length){refresh('Bu odada kimse yok. Kodu ve bölümü kontrol et; kuran kişi önce oyuna girmeli.');return}
    if(full(list)){refresh('Bu takım dolu, diğer takımı seç.');return}}
   await yukle();enter(team,true);yuklendi();
-  const at=path=>D.ref(db,'rooms/'+room+'/'+path),myName=prof.name,mine_=at('players/'+user.uid);
+  const at=path=>D.ref(db,'rooms/'+room+'/'+path),myName=karYaz(prof.name),mine_=at('players/'+user.uid);
   D.onValue(D.ref(db,'.info/connected'),s=>{if(s.val())D.onDisconnect(mine_).remove()});
   let offset=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
   const joinedAt=Date.now()+offset;
   // başka birinin yönettiği karakterin (oyuncu ya da bot) son durumunu uygular
   const apply=(id,q,bot)=>{
-   if(!others[id]){const name=String(q.name||'Oyuncu').slice(0,16);others[id]={bot,n:+q.n||0,team:q.tm?1:0,man:stickman(UNIFORM,name,q.tm?1:0),hp:HPMAX,ko:0,angry:0,cool:1,lane:+id.slice(3)%3||0}}
+   if(!others[id]){const name=String(q.name||'Oyuncu').slice(0,16);others[id]={bot,n:+q.n||0,team:q.tm?1:0,man:stickman(UNIFORM,name.replace(KARIZ,''),q.tm?1:0,karOku(name)),hp:HPMAX,ko:0,angry:0,cool:1,lane:+id.slice(3)%3||0}}
    const p=others[id];Object.assign(p,{st:+q.st||0,x:+q.x||0,y:+q.y||0,z:+q.z||0,r:+q.r||0,hp:+q.hp||0,ko:+q.ko||0,j:+q.j||0,rf:+q.rf||0});p.man.ko=p.ko;p.man.dead=p.ko>0;p.man.hl=!!q.hl;
    if(+q.n!==p.n){p.n=+q.n;p.man.act=String(q.a);p.man.t=q.a==='tekme'?KICK_TIME:.3;
     if(q.a==='ates'){p.man.root.position.set(p.x,p.y,p.z);p.man.root.rotation.y=p.r;p.man.stance=p.st||0;animate(p.man,0,false);p.man.root.updateMatrixWorld(true);
