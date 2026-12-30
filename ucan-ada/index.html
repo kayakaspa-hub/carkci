@@ -2026,7 +2026,7 @@ $('gbtn').hidden=!firebaseConfig;
 const map=$('map').getContext('2d');
 // zemin, yollar ve siperler (küçük harita ile tam ekran harita ortak kullanır)
 function paintWorld(g,s){
- if(level===3){const E=W.ek;g.drawImage(W.map,W.X0*s,W.Z0*s,W.GW*s,W.GH*s);if(me.x>E.xe-150)g.drawImage(E.map,E.x0*s,W.Z0*s,E.w*s,E.h*s);return}
+ if(level===3){const E=W.ek;g.drawImage(W.map,W.X0*s,W.ZE*s,W.GW*s,W.GHE*s);if(me.x>E.xe-150)g.drawImage(E.map,E.x0*s,W.Z0*s,E.w*s,E.h*s);return}
  if(level){g.drawImage(forest.map,GX0*s,GZ0*s,(GNX-1)*GS*s,(GNZ-1)*GS*s);if(level===2){g.fillStyle='rgba(230,238,246,.45)';g.fillRect(GX0*s,GZ0*s,(GNX-1)*GS*s,(GNZ-1)*GS*s)}
   g.fillStyle='#8a5a2a';for(const r of rafts)g.fillRect(r.x*s-4,r.z*s-4,8,8);
  }else{
