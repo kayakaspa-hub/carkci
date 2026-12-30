@@ -1,6 +1,7 @@
 // URFA CITY: Balıklıgöl ve çevresinin yol ağı. Yol çizgileri © OpenStreetMap katkıda bulunanlar (ODbL), 1/4 ölçekle uyarlandı.
 // Arazi dunya.bin ve urfa-zemin.webp içindedir; burada asfalt, şeritler, refüj, dönel kavşaklar, tabelalar kurulur.
-export async function urfaKur({T,G,H,ANISO,walls,ekle}){
+import{balikliKur}from'./balikli.js';
+export async function urfaKur({T,G,H,ANISO,walls,ekle,dalga,rock,lambalar,softTex}){
 const V=await fetch('urfa.json').then(r=>{if(!r.ok)throw Error('urfa '+r.status);return r.json()});
 const S0=600,HUC=160,tuval=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');f(g,w,h);const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANISO;return t};
 let th=77;const R=()=>(th=th*16807%2147483647)/2147483647;
@@ -66,9 +67,10 @@ const lt=new T.CanvasTexture(lv);lt.anisotropy=ANISO;const lb=new T.BufferGeomet
 const levhaM=new T.MeshPhongMaterial({map:lt,emissiveMap:lt,emissive:0x2a2a2a,shininess:20,specular:0x222222}),lm=new T.Mesh(lb,levhaM);lm.matrixAutoUpdate=false;G.add(lm);
 // ---------- sorgular ----------
 const enYakin=(x,z,m=24)=>{let b=null,bd=m*m;const i0=Math.floor(x/24),j0=Math.floor(z/24);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of kIx.get((i0+i)*4096+j0+j)||[]){const d=(o.x-x)**2+(o.z-z)**2;if(d<bd){bd=d;b=o}}return b&&{y:b.y,d:Math.sqrt(bd)}};
-return{V,ag:V.ag,merkez:{x:1390,z:20},S0,levhaM,uclar,
+const site=balikliKur({T,G,H,ANISO,walls,ekle,dalga,rock,lambalar,softTex});
+return{site,V,ag:V.ag,merkez:{x:1390,z:20},S0,levhaM,uclar,
  baris:(x,z)=>x>S0,
  asfalt(x,z){const o=enYakin(x,z,16);return!!o&&o.d<o.y.w/2+.8||V.donel.some(d=>Math.abs(d[0]-x)<27&&uzk(x,z,d[0],d[1])<d[2])},
- bolge(x,z){const o=enYakin(x,z);if(x<=S0)return o&&o.d<14&&o.y.bag?'Urfa Yolu':'';const ad=o&&o.d<o.y.w/2+9&&o.y.ad;return ad&&o.y.bag?'Urfa Yolu':'Urfa City'+(ad?' · '+ad:uzk(x,z,1116,136)<70?' · Balıklıgöl':'')},
+ bolge(x,z){const s_=site.yer(x,z);if(s_)return'Urfa City · '+s_;const o=enYakin(x,z);if(x<=S0)return o&&o.d<14&&o.y.bag?'Urfa Yolu':'';const ad=o&&o.d<o.y.w/2+9&&o.y.ad;return ad&&o.y.bag?'Urfa Yolu':'Urfa City'+(ad?' · '+ad:'')},
  ciz(p,sis){for(const q of parca){const v=Math.hypot(q.x-p.x,q.z-p.z)<Math.min(sis,720)+115;for(const o of q.l)o.visible=v}},
  ucgen:parca.reduce((t,q)=>t+q.l.reduce((a,o)=>a+o.geometry.index.count/3,0),0)}}

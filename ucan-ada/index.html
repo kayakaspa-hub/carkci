@@ -351,7 +351,7 @@ function caveWall(o,r){const[u,v]=toUZ(o.x,o.z);if(v<=CZ0||v>=CZ1)return;const d
 function collide(o,r=.55,y=0){
  if(level&&level!==3)caveWall(o,r);
  if(level)for(const t of trunksNear(o.x,o.z)){const dx=o.x-t.x,dz=o.z-t.z,m=t.r+r*.7;if(Math.abs(dx)>=m||Math.abs(dz)>=m||y>t.top||y<t.y-2)continue;const d=Math.hypot(dx,dz)||1;if(d<m){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m}}
- for(const w of walls){if(y>(level?Math.max(groundH(w.x,w.z),WL-.6):0)+(w.h||WALL_H)-.25)continue;const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+ for(const w of walls){const dx=o.x-w.x,dz=o.z-w.z,m=w.R??=Math.hypot(w.w,w.d)/2+4;if(dx>m||dx<-m||dz>m||dz<-m)continue;if(y>(level?Math.max(groundH(w.x,w.z),WL-.6):0)+(w.h||WALL_H)-.25)continue;const c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
   const ex=w.w/2+r,ez=w.d/2+r;if(Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;
   if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;
   o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}

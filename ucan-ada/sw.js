@@ -1,5 +1,5 @@
 // Önce internetteki güncel dosya; internet yoksa son indirilen kopya
-const DEPO='ucan-ada-15';
+const DEPO='ucan-ada-16';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
