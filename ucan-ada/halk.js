@@ -3,7 +3,7 @@
 export async function halkKur(c){
 const{T,scene,cam,W,D,H,G,oyun}=c,{me,others,TEAMS,HPMAX,DMG}=oyun;
 const oku=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()};
-const[hb,ub,govde]=await Promise.all([oku('halk.bin'),oku('asker-uzak.bin'),oyun.govdeAl()]);
+const[hb,ub,govde,hu]=await Promise.all([oku('halk.bin'),oku('asker-uzak.bin'),oyun.govdeAl(),oku('halk-urfa.bin')]);
 const sf=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},R=Math.random,sec=l=>l[R()*l.length|0],uz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const don=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 // ---------- kalabalık çizici ----------
@@ -17,21 +17,21 @@ function kalabalik(geo,doku,mat,cok,renkli,golge){
  const g=new T.InstancedBufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);
  const al=(n,b)=>{const a=new T.InstancedBufferAttribute(new Float32Array(cok*b),b);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a);return a},yer=al('yer',4),ek=al('ek',3),ra=renkli&&al('ra',3),rb=renkli&&al('rb',3);
  const u={kemik:{value:doku},kB:{value:new T.Vector2(doku.image.width,doku.image.height)}};
- mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);let v=s.vertexShader.replace('#include <common>','#include <common>\n'+KAFA+(renkli?'attribute vec3 ra;attribute vec3 rb;attribute float bolge;attribute vec3 boya;varying vec3 vBoya;varying vec3 vDin;':''))
+ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);let v=s.vertexShader.replace('#include <common>','#include <common>\n'+KAFA+(renkli?'attribute vec3 ra;attribute vec3 rb;attribute float bolge;vec3 ortuR(){float i=ek.z+.5;if(i>2.&&i<3.)return mix(vec3(.93,.92,.9),vec3(.09,.09,.1),step(.0,sin(position.x*95.)*sin((position.y+position.z*.6)*95.)));return i<1.?vec3(.3,.17,.58):i<2.?vec3(.9,.89,.86):i<4.?vec3(.55,.08,.14):i<5.?vec3(.1,.42,.46):i<6.?vec3(.07,.07,.08):i<7.?vec3(.72,.62,.48):vec3(.62,.3,.42);}attribute vec3 boya;varying vec3 vBoya;varying vec3 vDin;':''))
   .replace('#include <beginnormal_vertex>','mat4 kms=kS();vec3 objectNormal=mat3(kms)*normal;{float cs=cos(yer.w),sn=sin(yer.w);objectNormal=vec3(objectNormal.x*cs+objectNormal.z*sn,objectNormal.y,objectNormal.z*cs-objectNormal.x*sn);}')
-  .replace('#include <begin_vertex>',YER+(renkli?'vDin=position;vBoya=boya*(bolge>1.5?rb:bolge>.5?ra:vec3(1.));':''));
+  .replace('#include <begin_vertex>',YER+(renkli?'vDin=position;vBoya=boya*(bolge>2.5?ortuR():bolge>1.5?rb:bolge>.5?ra:vec3(1.));':''));
   s.vertexShader=v;if(renkli)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBoya;varying vec3 vDin;').replace('#include <color_fragment>','{float d=.95+.05*sin(vDin.y*150.)*sin((vDin.x+vDin.z)*150.);diffuseColor.rgb*=vBoya*d;}')};
  mat.customProgramCacheKey=()=>'halk'+(renkli?1:0);
  const m=new T.Mesh(g,mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.castShadow=!!golge;m.receiveShadow=true;g.instanceCount=0;m.visible=false;G.add(m);
  if(golge){const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});d.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+KAFA).replace('#include <begin_vertex>','mat4 kms=kS();'+YER)};m.customDepthMaterial=d}
- let n=0;return{m,bas(){n=0},koy(x,y,z,yaw,kare,olcek,A,B){if(n>=cok)return;yer.setXYZW(n,x,y,z,yaw);ek.setXYZ(n,kare,olcek,0);if(renkli){ra.setXYZ(n,A.r,A.g,A.b);rb.setXYZ(n,B.r,B.g,B.b)}n++},son(){g.instanceCount=n;m.visible=n>0;if(n){yer.needsUpdate=ek.needsUpdate=true;if(renkli)ra.needsUpdate=rb.needsUpdate=true}},get n(){return n}}}
+ let n=0;return{m,bas(){n=0},koy(x,y,z,yaw,kare,olcek,A,B,o=0){if(n>=cok)return;yer.setXYZW(n,x,y,z,yaw);ek.setXYZ(n,kare,olcek,o);if(renkli){ra.setXYZ(n,A.r,A.g,A.b);rb.setXYZ(n,B.r,B.g,B.b)}n++},son(){g.instanceCount=n;m.visible=n>0;if(n){yer.needsUpdate=ek.needsUpdate=true;if(renkli)ra.needsUpdate=rb.needsUpdate=true}},get n(){return n}}}
 // ---------- sivil modelleri ----------
-const n0=new DataView(hb).getUint32(0,true),HB=JSON.parse(new TextDecoder().decode(new Uint8Array(hb,4,n0)));let at=4+n0;
-const SK=HB.kare,sivilCiz=HB.m.map(o=>{const al=(C,m)=>{const a=new C(hb,at,m);at+=Math.ceil(a.byteLength/4)*4;return a},p=al(Uint16Array,o.v*3),P=new Float32Array(o.v*3);for(let i=0;i<P.length;i++)P[i]=p[i]*o.s+o.lo[i%3];
- const nb=al(Int8Array,o.v*4),cb=al(Uint8Array,o.v*4),ix=al(Uint8Array,o.v*4),wg=al(Uint8Array,o.v*4),near=al(Uint16Array,o.i),far=al(Uint16Array,o.f),K=al(Int16Array,o.kare*HB.kemik*12),kf=new Float32Array(K.length);for(let i=0;i<K.length;i++)kf[i]=K[i]/(i%4===3?8000:30000);
+const basl=b=>{const n=new DataView(b).getUint32(0,true);return[JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),4+n]},[HB,at0]=basl(hb),[HU,atU]=basl(hu),dokular=[];let at=at0,tampon=hb;
+const SK=HB.kare,sivilCiz=[...HB.m,...HU.m].map((o,mi)=>{if(o===HU.m[0]){tampon=hu;at=atU}const al=(C,m)=>{const a=new C(tampon,at,m);at+=Math.ceil(a.byteLength/4)*4;return a},p=al(Uint16Array,o.v*3),P=new Float32Array(o.v*3);for(let i=0;i<P.length;i++)P[i]=p[i]*o.s+o.lo[i%3];
+ const nb=al(Int8Array,o.v*4),cb=al(Uint8Array,o.v*4),ix=al(Uint8Array,o.v*4),wg=al(Uint8Array,o.v*4),near=al(Uint16Array,o.i),far=al(Uint16Array,o.f);let d;if(o.poz==null){const K=al(Int16Array,o.kare*HB.kemik*12),kf=new Float32Array(K.length);for(let i=0;i<K.length;i++)kf[i]=K[i]/(i%4===3?8000:30000);dokular[mi]=d=kemikDoku(kf,HB.kemik*3,o.kare)}else d=dokular[o.poz];
  const N=new Float32Array(o.v*3),C=new Float32Array(o.v*3),bl=new Float32Array(o.v);for(let i=0;i<o.v;i++){for(let k=0;k<3;k++){N[i*3+k]=nb[i*4+k]/127;C[i*3+k]=cb[i*4+k]/127}bl[i]=nb[i*4+3]}
  const geo=i=>{const g=new T.BufferGeometry();g.setAttribute('position',ps);g.setAttribute('normal',ns);g.setAttribute('boya',cs);g.setAttribute('bolge',bs);g.setAttribute('kIx',is);g.setAttribute('kAg',ws);g.setIndex(new T.BufferAttribute(i,1));return g},ps=new T.BufferAttribute(P,3),ns=new T.BufferAttribute(N,3),cs=new T.BufferAttribute(C,3),bs=new T.BufferAttribute(bl,1),is=new T.BufferAttribute(Float32Array.from(ix),4),ws=new T.BufferAttribute(wg,4,true);
- const d=kemikDoku(kf,HB.kemik*3,o.kare),mt=()=>new T.MeshPhongMaterial({shininess:4,specular:0x0c0c0c,emissive:0x0a0a0a});return[kalabalik(geo(near),d,mt(),14,true,true),kalabalik(geo(far),d,mt(),24,true,false)]});
+ const mt=()=>new T.MeshPhongMaterial({shininess:4,specular:0x0c0c0c,emissive:0x0a0a0a});return[kalabalik(geo(near),d,mt(),o.poz==null?14:16,true,true),kalabalik(geo(far),d,mt(),o.poz==null?24:40,true,false)]});
 // ---------- uzaktaki askerler: hareketler oyunun kendi asker modelinden kaydedilir ----------
 const AK={};let askerCiz=null;
 {const man=oyun.stickman(0,'',0);for(let i=0;i<200&&!man.skin;i++)await new Promise(r=>setTimeout(r,50));if(!man.skin)throw Error('asker modeli');
@@ -59,7 +59,9 @@ const dugEkle=(x,z,y,tur)=>{const i=dug.length;dug.push({x,z,k:[],tur});const q=
 const bag=(a,b)=>{if(a===b||dug[a].k.some(q=>q[0]===b))return;const d=uz(dug[a],dug[b]);dug[a].k.push([b,d]);dug[b].k.push([a,d])};
 const cizgi=(p,tur)=>{let e=-1,r=[];p.forEach(([x,z],i)=>{const s=dug[e];if(s&&Math.hypot(s.x-x,s.z-z)<2.5&&i<p.length-1)return;const j=dugEkle(x,z,0,tur);if(e>=0)bag(e,j);r.push(j);e=j});return r};
 const sokak=D.seh.map((S,t)=>S.sok.map(([ad,,p])=>cizgi(p,t+1))),patika={};for(const y of D.yol)patika[y.ad]=cizgi(y.p,0);
-for(const p of W.urfa.ag)cizgi(p,0); // Urfa yolları: yalnız navigasyon için
+{const E=new Set(W.urfa.V.age);sokak[2]=[];W.urfa.ag.forEach((p,i)=>{const q=cizgi(p,E.has(i)?3:0);if(E.has(i))sokak[2].push(q)})} // Urfa yolları: 3 yayaların taş sokakları, ötekiler yalnız navigasyon
+// Gölbaşı Parkı'nın gezi yolları
+sokak[3]=W.urfa.site.gezi.map(p=>cizgi(p,4));
 
 for(let i=0;i<dug.length;i++){const d=dug[i];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const j of kova.get(kk(d.x+a*8,d.z+b*8))||[])if(j>i&&uz(d,dug[j])<6.5)bag(i,j)}
 const yakin=(x,z,f)=>{let b=-1,bd=1e9;for(let i=0;i<dug.length;i++){if(f&&!f(dug[i],i))continue;const d=(dug[i].x-x)**2+(dug[i].z-z)**2;if(d<bd){bd=d;b=i}}return b};
@@ -168,27 +170,37 @@ for(const t of[0,1]){const E=W.seh.esya.filter(e=>e.t===t),bn=E.filter(e=>e.tur=
  const[mx,mz,mr]=D.seh[t].mey[0];for(let g=0;g<2;g++){let x,z;for(let i=0;i<40;i++){const n=sec(sec(sokak[t])),d=dug[n];const a=R()*6.28;x=d.x+Math.sin(a)*4.6;z=d.z+Math.cos(a)*4.6;const q={x,z};oyun.temas(q,1.6);if(Math.hypot(q.x-x,q.z-z)<.01)break}const a=R()*6;for(let i=0;i<2;i++)ekle('sohbet',(i+g)%2,{px:x+Math.sin(a+i*3.14)*.75,pz:z+Math.cos(a+i*3.14)*.75,pr:a+(1-i)*3.14159+0,kon:i})}
  if(at_)for(let i=0;i<3;i++){const a=i*1.7+2.6;ekle('isinan',i%2,{px:at_.x+Math.sin(a)*3.3,pz:at_.z+Math.cos(a)*3.3,pr:a+Math.PI})}
  for(let i=0;siv.filter(s=>s.t===t).length<SAYI;i++)ekle('gezen',i%2)}
+// ---------- Urfa City sivilleri: günlük giysili, puşili şalvarlı, uzun elbiseli, fistanlı ----------
+const EVL=[...D.seh,{ev:W.urfa.V.ev.map(e=>[e[0],e[1],e[3],e[4],e[2]])}];EVL[3]=EVL[2];
+{const U=l=>l.map(renk),MR=[[U([0xc9ced4,0x5a6e86,0x8a8d90,0x37424e,0xd8cdb8,0x6f3a34]),U([0x1a2438,0x24262a,0x4a4438,0x33405a])],[U([0x1c1c1e,0x3a3228,0x2a3040,0x4a3a2c]),U([0x57503f,0x33302c,0x6a6250,0x2b3038])],[U([0x3a4a5e,0x4a3a44,0x5a5a50,0x2f3a34,0x6a5648,0x22262e]),U([0x222222])],[U([0x8a1236,0x4a1f7a,0x0f5a5e,0xa8641a,0x1f3f86,0x8a2a6a]),U([0x1a0f30,0x3a0a14,0x0c2a26,0x101010])]],OR=[[0],[0,0,1,2,2,0],[1,6,5,3,7,4],[1,0,7,1,4]],yr=t=>R()<.5?(R()<.55?1:0):(R()<.5?3:2);
+ const ek_=(t,is,m,o={})=>siv.push({t,k:m>>1,m:4+m,or:sec(OR[m]),is,x:0,y:0,z:0,r:0,v:0,faz:R(),kare:'dur',A:sec(MR[m][0]),B:sec(MR[m][1]),olcek:.95+R()*.09,yan:(R()<.5?-1:1)*(.7+R()*1.1),korku:0,...o});
+ for(let i=0;i<40;i++)ek_(2,'gezen',yr());for(let i=0;i<14;i++)ek_(3,'gezen',yr());
+ // Gümrük Hanı'nda çay içenler, çarşıda satıcılar, avluda ve hanın kapısında sohbet edenler
+ W.urfa.eski.oturak.forEach((q,i)=>{if((i*7)%10<6)ek_(2,'oturan',(i*3)%5<3?1:0,{px:q.x,pz:q.z,pr:q.r,kalir:true,oy:-.13})});
+ W.urfa.eski.satici.forEach((q,i)=>ek_(2,'satici',i%3?1:0,{px:q.x,pz:q.z,pr:q.r,kalir:true}));
+ for(const[x,z,a,p]of[[1287.5,-8,.4,[1,0]],[1300,-2,1.6,[2,3]],[1319.4,97,0,[1,1]],[1276,127,1,[3,2]],[1240,36.6,.3,[1,0]],[1322,206,.8,[3,3]]])p.forEach((m,i)=>ek_(2,'sohbet',m,{px:x+Math.sin(a+i*3.14)*.72,pz:z+Math.cos(a+i*3.14)*.72,pr:a+(1-i)*3.14159,kon:i,kalir:true}))}
 function gez(s){const a=s.dg??yakin(s.x,s.z,q=>q.tur===s.t+1);let b;for(let i=0;i<8;i++){b=sec(sec(sokak[s.t]));if(uz(dug[a],dug[b])>30)break}const y=rota(a,b,q=>q.tur===s.t+1?1:9);if(y&&y.length>1){yolKoy(s,y)}else s.yol=null}
 function sivBasla(s,ilk){s.korku=0;s.bekle=0;if(ilk&&uykuda(s)){eve(s);s.x=s.kapi.x;s.z=s.kapi.z;s.durum='ev';otur_(s);return}s.kare='dur';s.kos=0;if(s.px!=null){s.x=s.px;s.z=s.pz;s.r=s.pr;s.durum='is'}else{s.dg=sec(sec(sokak[s.t]));s.x=dug[s.dg].x;s.z=dug[s.dg].z;gez(s);if(s.yol)s.s=R()*s.L;s.durum='gez';if(s.yol){const q=nokta(s,s.s);s.x=q.x+Math.cos(q.a)*s.yan;s.z=q.z-Math.sin(q.a)*s.yan;s.r=q.a}}otur_(s)}
 function kac(s,k){s.korku=9+R()*5;if(s.durum==='kac'&&s.yol&&s.s<s.L)return;const a=yakin(s.x,s.z,q=>q.tur===s.t+1),uy=Math.atan2(s.x-k.x,s.z-k.z);let b=-1,bs=-1e9;for(let i=0;i<26;i++){const n=sec(sec(sokak[s.t])),q=dug[n],d=uz(q,s);if(d<22||d>95)continue;const p=uz(q,k)*1.1+Math.cos(Math.atan2(q.x-s.x,q.z-s.z)-uy)*38-d*.25;if(p>bs){bs=p;b=n}}
  const y=b>=0&&rota(a,b,q=>(q.tur===s.t+1?1:4)*(uz(q,k)<11?7:1));if(y&&y.length>1){while(y.length>2&&uz(dug[y[0]],k)<uz(dug[y[1]],k)&&uz(dug[y[0]],s)<5)y.shift();yolKoy(s,y);s.durum='kac'}else s.durum='sin'}
-siv.forEach((s,i)=>{s.sr=i*7+3;s.uy=(i*.618)%1*1.5});for(const t of[0,1]){let n=0;for(const s of siv)if(s.t===t&&(s.is==='isinan'||s.is==='gezen'&&n++<2))s.kalir=true}
+siv.forEach((s,i)=>{s.sr=i*7+3;s.uy=(i*.618)%1*1.5});for(const t of[0,1,2]){let n=0;for(const s of siv)if(s.t===t&&(s.is==='isinan'||s.is==='gezen'&&n++<(t>1?9:2)))s.kalir=true}
 let sivK=0;
 // gece: çoğu evine girer, sabah kapısından çıkıp işine döner; şehir başına birkaç kişi dışarıda kalır
-function eve(s){const E=D.seh[s.t].ev,e=s.ev??=E[s.sr%E.length],kx=e[0]+Math.sin(e[4])*(e[3]/2+.9),kz=e[1]+Math.cos(e[4])*(e[3]/2+.9);s.kapi={x:kx,z:kz};const y=rota(yakin(s.x,s.z,q=>q.tur===s.t+1),yakin(kx,kz,q=>q.tur===s.t+1),q=>q.tur===s.t+1?1:9);if(y&&y.length>1)yolKoy(s,y);else s.yol=null;s.durum='eve';s.bekle=0}
+function eve(s){const E=EVL[s.t].ev,e=s.ev??=E[s.sr%E.length],kx=e[0]+Math.sin(e[4])*(e[3]/2+.9),kz=e[1]+Math.cos(e[4])*(e[3]/2+.9);s.kapi={x:kx,z:kz};const y=rota(yakin(s.x,s.z,q=>q.tur===s.t+1),yakin(kx,kz,q=>q.tur===s.t+1),q=>q.tur===s.t+1?1:9);if(y&&y.length>1)yolKoy(s,y);else s.yol=null;s.durum='eve';s.bekle=0}
 const uykuda=s=>{if(s.kalir||!W.gun)return false;const h=(W.gun.saat+12)%24;return h>8.3+s.uy&&h<17.9+s.uy*.8};
 function cik(s,yolda){if(!yolda){s.x=s.kapi.x;s.z=s.kapi.z}s.durum='gez';s.korku=0;if(s.px!=null){s.yol=rota(yakin(s.x,s.z,q=>q.tur===s.t+1),yakin(s.px,s.pz,q=>q.tur===s.t+1));if(s.yol&&s.yol.length>1)yolKoy(s,s.yol);else s.yol=null;s.durum='don'}else{s.dg=yakin(s.x,s.z,q=>q.tur===s.t+1);gez(s);s.durum='gez'}otur_(s)}
 function sivil(s,dt){
  if(s.durum==='ev'){s.v=0;if(!uykuda(s))cik(s);return}
  if((s.durum==='is'||s.durum==='gez'||s.durum==='don')&&uykuda(s))eve(s);else if(s.durum==='eve'&&!uykuda(s))cik(s,true);
- let k_=me,dm=Math.hypot(s.x-me.x,s.z-me.z);for(const o of insan){const d=Math.hypot(s.x-o.x,s.z-o.z);if(d<dm){dm=d;k_=o}}
+ if(s.t<2){let k_=me,dm=Math.hypot(s.x-me.x,s.z-me.z);for(const o of insan){const d=Math.hypot(s.x-o.x,s.z-o.z);if(d<dm){dm=d;k_=o}}
  if(dm<17&&k_.ko!==2&&!(s.durum==='kac'&&s.korku>7)){const on=Math.cos(Math.atan2(k_.x-s.x,k_.z-s.z)-s.r);if(dm<7||on>.1){if(s.durum!=='sin'||dm>5)kac(s,k_)}}
  for(const q of sesler)if(!(s.korku>5)&&Math.hypot(q.x-s.x,q.z-s.z)<48){kac(s,q);break}
  if(s.durum==='kac'){s.korku-=dt;if(!s.yol||s.s>=s.L){if(dm<13){kac(s,k_);if(s.s>=s.L)s.durum='sin'}else{s.durum='sin'}}
-  else{s.s+=6.3*dt;const q=nokta(s,s.s),k=Math.min(1,dt*5),x=q.x+Math.cos(q.a)*s.yan*.6,z=q.z-Math.sin(q.a)*s.yan*.6,bx=s.x,bz=s.z,d=Math.hypot(x-s.x,z-s.z),m=Math.min(d,7*dt);if(d>.01){s.x+=(x-s.x)/d*m;s.z+=(z-s.z)/d*m}if(d>3)s.s-=5*dt;if(d>2.4)oyun.temas(s,.5);s.r=don(s.r,Math.atan2(s.x-bx,s.z-bz),k*2);s.kare='kos';s.v=6.3}otur_(s);return}
+  else{s.s+=6.3*dt;const q=nokta(s,s.s),k=Math.min(1,dt*5),x=q.x+Math.cos(q.a)*s.yan*.6,z=q.z-Math.sin(q.a)*s.yan*.6,bx=s.x,bz=s.z,d=Math.hypot(x-s.x,z-s.z),m=Math.min(d,7*dt);if(d>.01){s.x+=(x-s.x)/d*m;s.z+=(z-s.z)/d*m}if(d>3)s.s-=5*dt;if(d>2.4)oyun.temas(s,.5);s.r=don(s.r,Math.atan2(s.x-bx,s.z-bz),k*2);s.kare='kos';s.v=6.3}otur_(s);return}}
  if(s.durum==='sin'){s.korku-=dt;s.kare='sin';s.v=0;if(s.korku<=0){if(s.px!=null){s.yol=rota(yakin(s.x,s.z,q=>q.tur===s.t+1),yakin(s.px,s.pz,q=>q.tur===s.t+1));if(s.yol&&s.yol.length>1)yolKoy(s,s.yol);else s.yol=null;s.durum='don'}else{s.dg=null;s.durum='gez';gez(s);if(!s.yol)sivBasla(s)}}return}
  if(s.durum==='is'){s.v=0;s.kare=s.is==='oturan'?'otur':s.is==='sohbet'?(((sivK*.12+s.faz*.2|0)+s.kon)%2?'konus':'dur'):s.is==='satici'?((sivK*.1+s.faz*3|0)%3?'dur':'konus'):'dur';s.r=don(s.r,s.pr,Math.min(1,dt*3));return}
  // gezen ya da işine dönen
+ if(s.t>1){const a=me.x-s.x,b=me.z-s.z,d=Math.hypot(a,b);if(d<1.5&&(a*Math.sin(s.r)+b*Math.cos(s.r))>d*.4){s.kare='dur';s.v=0;return}} // önünde oyuncu varsa durur
  if(s.bekle>0){s.bekle-=dt;s.kare='dur';s.v=0;return}
  let x,z,v=2.05;if(s.yol&&s.s<s.L){s.s+=v*dt;const q=nokta(s,s.s);x=q.x+Math.cos(q.a)*s.yan;z=q.z-Math.sin(q.a)*s.yan}else if(s.durum==='eve'){x=s.kapi.x;z=s.kapi.z;if(Math.hypot(x-s.x,z-s.z)<.5){s.durum='ev';return}}else if(s.durum==='don'){x=s.px;z=s.pz;if(Math.hypot(x-s.x,z-s.z)<.3){s.x=x;s.z=z;s.durum='is';otur_(s);return}}
  else{s.dg=s.yol?s.yol[s.yol.length-1]:null;s.bekle=1+R()*7;gez(s);return}
@@ -202,7 +214,7 @@ function ciz(dt){for(const k of tum)k.bas();cam.getWorldDirection(yn);const z=ca
  const gorunur=(p,d)=>{if(d<9)return true;const dx=p.x-p0.x,dz=p.z-p0.z;return(dx*yn.x+dz*yn.z)>-6||d<26};
  for(const p of S){p.faz=(p.faz+dt*(p.v>4?p.v/4.6:p.v>.4?p.v/2.3:.2))%1;if(p.pas||p.man||p.ko===2&&p.olum>8)continue;const d=Math.hypot(p.x-p0.x,p.z-p0.z);if(d>Math.min(620,sis)||!gorunur(p,d))continue;
   let k;if(p.ko)k=AK.yat[0];else if(p.hedef&&p.v<1)k=(p.st===1?AK.comel:AK.nisan)[0];else{const[b,n]=p.v>4?AK.kos:p.v>.4?AK.yuru:AK.dur;k=b+(p.v>.4?p.faz*n|0:Math.abs(p.faz*2-1)*(n-1)|0)}askerCiz[p.team][d*z<48?0:1].koy(p.x,p.y,p.z,p.r,k,1)}
- for(const s of siv){if(s.durum==='ev')continue;s.faz=(s.faz+dt*(s.kare==='kos'?s.v/4.6:s.kare==='yuru'?s.v/2.5:s.kare==='konus'?.3:.22))%1;const d=Math.hypot(s.x-p0.x,s.z-p0.z);if(d>Math.min(380,sis)||!gorunur(s,d))continue;const[b,n]=SK[s.kare];sivilCiz[s.t*2+s.k][d*z<30?0:1].koy(s.x,s.y+(s.kare==='otur'?s.oy||0:0),s.z,s.r,b+(s.faz*n|0),s.olcek,s.A,s.B)}
+ for(const s of siv){if(s.durum==='ev')continue;s.faz=(s.faz+dt*(s.kare==='kos'?s.v/4.6:s.kare==='yuru'?s.v/2.5:s.kare==='konus'?.3:.22))%1;const d=Math.hypot(s.x-p0.x,s.z-p0.z);if(d>Math.min(s.m==null?380:170,sis)||!gorunur(s,d))continue;const[b,n]=SK[s.kare];{const c_=sivilCiz[s.m??s.t*2+s.k];c_[d*z<(s.m==null?30:13)&&(s.m==null||c_[0].n<6)?0:1].koy(s.x,s.y+(s.kare==='otur'?s.oy||0:0),s.z,s.r,b+(s.faz*n|0),s.olcek,s.A,s.B,s.or)}}
  for(const k of tum)k.son()}
 // ---------- online: oda kurucusu askerleri yönetir, ötekiler izler ----------
 let barissiz=false,tik=0;const bul=id=>S[+String(id).slice(1)],yv=v=>Math.round(v*10)/10;
@@ -230,7 +242,7 @@ let sira=0;
 function step(dt){sivK+=dt;bakis=5;oyuncuya=Math.max(0,oyuncuya-dt*2.2);me.gurultu=Math.max(0,(me.gurultu||0)-dt);if(me.ates){me.ates=0;me.gurultu=3;ses(me.x,me.z)}
  insan=oyun.insanlar();for(const o of insan)if(o!==me&&o.gurultu>0)o.gurultu-=dt;secim(dt);sira=(sira+1)%6;const yon_=oyun.yonetici();if(yon_)birlikler(dt);else izle(dt);
  if(yon_)for(let i=0;i<S.length;i++){const p=S[i];p.bk=(p.bk||0)+dt;if((p.uzk??0)>260&&i%6!==sira)continue;dusun(p,Math.min(p.bk,.4));p.bk=0}
- for(let i=0;i<siv.length;i++){const s=siv[i];s.bk=(s.bk||0)+dt;if(Math.abs(s.z-me.z)>420&&i%6!==sira)continue;sivil(s,Math.min(s.bk,.4));s.bk=0}
+ for(let i=0;i<siv.length;i++){const s=siv[i];s.bk=(s.bk||0)+dt;if((Math.abs(s.z-me.z)>420||Math.abs(s.x-me.x)>420)&&i%6!==sira)continue;sivil(s,Math.min(s.bk,.4));s.bk=0}
  sesler.length=0;ciz(dt)}
 function temizle(){for(const p of S)birak(p)}
 return{parlak:tum.map(k=>k.m.material),bul,savas,denge,gonder,al:al_,devral,savasYeri,SY,sesEkle:ses,hepsiPasif(){for(const p of S)pasif(p)},S,siv,birlik,ekip,step,sifirla,hedefler,temizle,ciz,dug,rota,tum,olc(){const a=performance.now();for(let i=0;i<30;i++)step(.016);return(performance.now()-a)/30}}}

@@ -348,10 +348,15 @@ for(const w of walls){
 // mağara duvarları
 function caveWall(o,r){const[u,v]=toUZ(o.x,o.z);if(v<=CZ0||v>=CZ1)return;const d=u-interp(CAVE,v),lim=CW-.4-r;if(Math.abs(d)>lim&&Math.abs(d)<CW+5)o.x+=(Math.sign(d)*lim-d)*(o.z<0?-1:1)}
 // barikatın içine girmeyi engeller
+// Açık Dünya'da duvar çoktur: yalnız bulunulan 16 birimlik karenin duvarlarına bakılır (araçlar yer değiştirir, ayrı tutulur)
+const izg={n:-1,w:null,m:null,oynak:[]};
+function duvarlar(x,z,L=walls){if(level!==3||L.length<200)return L;
+ if(izg.n!==L.length||izg.w!==L[0]){izg.n=L.length;izg.w=L[0];izg.m=new Map();izg.oynak=[];for(const w of L){if(w.arac){izg.oynak.push(w);continue}const q=Math.hypot(w.w,w.d)/2+4;for(let i=Math.floor((w.x-q)/16);i<=Math.floor((w.x+q)/16);i++)for(let j=Math.floor((w.z-q)/16);j<=Math.floor((w.z+q)/16);j++){const k=i*4096+j;izg.m.has(k)?izg.m.get(k).push(w):izg.m.set(k,[w])}}for(const l of izg.m.values())l.push(...izg.oynak)}
+ return izg.m.get(Math.floor(x/16)*4096+Math.floor(z/16))||izg.oynak}
 function collide(o,r=.55,y=0){
  if(level&&level!==3)caveWall(o,r);
  if(level)for(const t of trunksNear(o.x,o.z)){const dx=o.x-t.x,dz=o.z-t.z,m=t.r+r*.7;if(Math.abs(dx)>=m||Math.abs(dz)>=m||y>t.top||y<t.y-2)continue;const d=Math.hypot(dx,dz)||1;if(d<m){o.x=t.x+dx/d*m;o.z=t.z+dz/d*m}}
- for(const w of walls){const dx=o.x-w.x,dz=o.z-w.z,m=w.R??=Math.hypot(w.w,w.d)/2+4;if(dx>m||dx<-m||dz>m||dz<-m||w.kat!=null&&w.kat!==!!W?.kat)continue;if(y>(level?Math.max(groundH(w.x,w.z),WL-.6):0)+(w.h||WALL_H)-.25)continue;const c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+ for(const w of duvarlar(o.x,o.z)){const dx=o.x-w.x,dz=o.z-w.z,m=w.R??=Math.hypot(w.w,w.d)/2+4;if(dx>m||dx<-m||dz>m||dz<-m||w.kat!=null&&w.kat!==!!W?.kat)continue;if(y>(level?Math.max(groundH(w.x,w.z),WL-.6):0)+(w.h||WALL_H)-.25)continue;const c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;
   const ex=w.w/2+r,ez=w.d/2+r;if(Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;
   if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;
   o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}
@@ -1825,7 +1830,7 @@ let dunyaYuk=null;
 const kayaSekli=(r,sd,ay=2)=>{const geo=new T.IcosahedronGeometry(r,ay),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,q=1+Math.sin(x*3.1+sd)*Math.sin(y*4.3+sd*2)*.22+Math.sin(z*7.7+x*5+sd)*.09;p.setXYZ(i,x*r*q,y*r*q,z*r*q)}geo.computeVertexNormals();return geo};
 // halk.js'in kullandığı oyun işlevleri
 const insanlar=()=>[me,...Object.values(others).filter(p=>!p.bot&&!p.yok)];
-const oyun={insanlar,yonetici:()=>!netMode||isHost,yolla:(id,d)=>send?.(id,d,{npc:true}),avciOldu(t){if(dny.savas&&!over)dny.skor[1-t]++},me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,DEGIS:2.2,temas(o,r){for(const w of W?.walls||[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
+const oyun={insanlar,yonetici:()=>!netMode||isHost,yolla:(id,d)=>send?.(id,d,{npc:true}),avciOldu(t){if(dny.savas&&!over)dny.skor[1-t]++},me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,DEGIS:2.2,temas(o,r){for(const w of W?duvarlar(o.x,o.z,level===3?walls:W.walls):[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
 const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,lantern,vmIsik,kar:()=>snowFx?.flakes,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(async w=>{const{surusKur}=await import('./surus.js');arac=surusKur({T,scene,cam,me,others,W:w,$,say,groundH:(x,z)=>w.H(x,z),collide,walls,WL,oyun,keys,setScope,applyView,harita,over:()=>over,uid:()=>benUid,
  yaw:v=>v===undefined?yaw:yaw=v,pitch:v=>v===undefined?pitch:pitch=v,bakiyor:()=>!!look,fpsTercih:()=>!!prof.fps,kokKoy(){mine.root.position.set(me.x,me.y,me.z);mine.root.rotation.y=me.r;mine.last=null;stickEnd()},ses:()=>ac&&ac.state==='running'?{ac,out,noise}:null,
  duman:(p,renk,ates)=>sprite(ates?flashTex:softTex,p,ates?2.6:1.5,ates?.45:1.7,ates?renk:new T.Color(renk).multiplyScalar(W.gun.par),{grow:ates?5:2.6,vel:new T.Vector3(rv(1),ates?1:2.2,rv(1))},ates?T.AdditiveBlending:T.NormalBlending),
