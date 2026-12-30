@@ -989,6 +989,8 @@ function hearing(pos){
  const dx=pos.x-me.x,dz=pos.z-me.z,d=Math.hypot(dx,dz);
  return{d,vol:.9/(1+Math.pow(d/14,1.5)),freq:Math.max(450,9000/(1+d/18)),delay:d/340,pan:d<1?0:(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d*.85};
 }
+// trafikteki araçların kornası: iki notalı, büyük araçta daha kalın
+function korna(pos,tip){if(!ac||ac.state!=='running')return;const h=hearing(pos),t=ac.currentTime,g=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=Math.min(2600,h.freq);let u=g;if(ac.createStereoPanner){u=ac.createStereoPanner();u.pan.value=h.pan;g.connect(u)}l.connect(g);u.connect(out);g.gain.value=0;const v=h.vol*.16,s=tip>1?.62:.28,k=tip===3?.62:tip===2?.8:1;for(const b of Math.random()<.5?[0]:[0,s+.12]){g.gain.setValueAtTime(0,t+b);g.gain.linearRampToValueAtTime(v,t+b+.02);g.gain.setValueAtTime(v,t+b+s);g.gain.linearRampToValueAtTime(0,t+b+s+.05)}for(const f of[415,523]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f*k;o.connect(l);o.start(t);o.stop(t+s*2+.4)}}
 function gunSound(pos){
  if(!ac||ac.state!=='running')return;
  const h=hearing(pos),t=ac.currentTime+h.delay,bus=ac.createGain();bus.gain.value=h.vol;
@@ -1835,7 +1837,7 @@ const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,
  yaw:v=>v===undefined?yaw:yaw=v,pitch:v=>v===undefined?pitch:pitch=v,bakiyor:()=>!!look,fpsTercih:()=>!!prof.fps,kokKoy(){mine.root.position.set(me.x,me.y,me.z);mine.root.rotation.y=me.r;mine.last=null;stickEnd()},ses:()=>ac&&ac.state==='running'?{ac,out,noise}:null,
  duman:(p,renk,ates)=>sprite(ates?flashTex:softTex,p,ates?2.6:1.5,ates?.45:1.7,ates?renk:new T.Color(renk).multiplyScalar(W.gun.par),{grow:ates?5:2.6,vel:new T.Vector3(rv(1),ates?1:2.2,rv(1))},ates?T.AdditiveBlending:T.NormalBlending),
  toz:(p,renk)=>sprite(softTex,p,.8,.7,new T.Color(renk).multiplyScalar(W.gun.par),{grow:2.6,vel:new T.Vector3(rv(1.5),.8,rv(1.5))},T.NormalBlending),
- ez(p){if(netMode&&!isHost)send(hostId,100,{bot:p.id});else credit(strike(p,HPMAX));say('Araçla çarptın!')},ezOyuncu(p){const id=Object.keys(others).find(i=>others[i]===p);if(id){say('Araçla çarptın!');damage(id,HPMAX)}}});w.gun.arac=arac;return W=w}).catch(e=>{dunyaYuk=null;throw e}));
+ ez(p){if(netMode&&!isHost)send(hostId,100,{bot:p.id});else credit(strike(p,HPMAX));say('Araçla çarptın!')},ezOyuncu(p){const id=Object.keys(others).find(i=>others[i]===p);if(id){say('Araçla çarptın!');damage(id,HPMAX)}}});w.gun.arac=arac;const{trafikKur}=await import('./trafik.js');w.trafik=trafikKur({T,G:w.group,H:w.H,V:w.urfa.V,cam,W:w,oyun,arac,softTex,korna});return W=w}).catch(e=>{dunyaYuk=null;throw e}));
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
 const vmIsik=[[new T.HemisphereLight(0xeaf3ff,0x6b5a40,.85),.85],[new T.DirectionalLight(0xfff1d6,.7),.7]];vmIsik[1][0].position.set(2,3,1);for(const[l]of vmIsik)vmScene.add(l);
@@ -2126,7 +2128,7 @@ function loop(now){
   if(p.fire){p.burst=3;p.burstFoe=p.fire;p.burstT=0;p.fire=null}
   if(p.burst>0&&!p.ko){p.burstT-=dt;if(p.burstT<=0){p.burstT=.12;p.burst--;botShot(id,p,p.burstFoe)}}
  }
- if(level===3)arac.step(dt);
+ if(level===3){arac.step(dt);W.trafik.step(dt)}
  for(const k of coins){k.rotation.z+=dt*3;if(k.visible&&!me.ko&&Math.hypot(k.position.x-me.x,k.position.z-me.z)<1.3&&Math.abs(me.y+1-k.position.y)<1.6){k.visible=false;me.money+=100;setTimeout(()=>k.visible=true,20000)}}
  const dist=5.8-mine.p*.4,fx=me.x+Math.cos(yaw)*1.1,fz=me.z-Math.sin(yaw)*1.1,fy=me.y+(me.ko===1?1:2.55-mine.c*.6-mine.p*1.5);
  cam.position.set(fx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.max(groundH(me.x+Math.sin(yaw)*dist*Math.cos(pitch),me.z+Math.cos(yaw)*dist*Math.cos(pitch))<=me.y+1?.4:me.y+2,fy+Math.sin(pitch)*dist),fz+Math.cos(yaw)*Math.cos(pitch)*dist);
