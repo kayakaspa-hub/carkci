@@ -1,7 +1,7 @@
 // Büyük harita (parmakla büyütme, net çizim), navigasyon ve şehir pusulası
 export function haritaKur(c){
 const{$,me,others,TEAMS,flags,trails,groundH,tooSteep,walls,trunksNear,say,WL}=c,ORT=.665; // 1 birim ≈ 0,665 m
-const uz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),aci=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),metre=u=>{const m=u*ORT;return m<950?Math.max(5,Math.round(m/5)*5)+' m':(m/1000).toFixed(1).replace('.',',')+' km'},sure=u=>{const d=u/(c.arac?.()?.ben?15:5.4);return d<50?Math.max(5,Math.round(d/5)*5)+' sn':Math.round(d/60)+' dk'};
+const uz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),aci=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),metre=u=>{const m=u*ORT;return m<950?Math.max(5,Math.round(m/5)*5)+' m':(m/1000).toFixed(1).replace('.',',')+' km'},sure=u=>{const d=u/(c.arac?.()?.ben||c.W?.()?.trafik?.yolcu?12:5.4);return d<50?Math.max(5,Math.round(d/5)*5)+' sn':Math.round(d/60)+' dk'};
 const kap=$('bigmap'),tuval=kap.querySelector('canvas'),g=tuval.getContext('2d'),kat=document.createElement('canvas'),kg=kat.getContext('2d');
 let acik=false,W=1,H=1,D=1,gor={cx:0,cz:0,z:1,r:0,s0:1},kGor=null,kZaman=0,gecerli='',secili=null,hesap=null;
 const ZMAX=()=>c.level()===0?6:Math.max(6,7/gor.s0);
@@ -98,7 +98,7 @@ function adim(dt){if(!nav)return;if(c.level()!==3)return bitir();if((navT-=dt)<=
    disT=d>13?disT+.2:0;if(disT>1.2){const ad=nav.ad;try{basla(yolBul(me,nav.hedef),ad)}catch(e){console.error(e)}disT=-2}
    // sıradaki dönüş
    const yon=s=>{const a=konum(nav,s-3),b=konum(nav,s+5);return Math.atan2(b.x-a.x,b.z-a.z)};let don='Düz git',ok='';for(let t=6;t<75&&nav.s+t+8<nav.L;t+=3){const f=aci(yon(nav.s+t-5),yon(nav.s+t+6));if(Math.abs(f)>.75){don=metre(t)+' sonra '+(f>0?'sola':'sağa')+' dön';if(t<11)don=(f>0?'Sola':'Sağa')+' dön';break}}if(nav.L-nav.s<30)don='Hedefe yaklaştın';{const p=konum(nav,nav.s+9),f=aci(c.yaw()+Math.PI,Math.atan2(p.x-me.x,p.z-me.z));if(Math.abs(f)>2.2)don='Arkana dön';else if(Math.abs(f)>1)don=f>0?'Sola yönel':'Sağa yönel'}
-   panel.querySelector('b').textContent=metre(nav.L-nav.s);panel.querySelector('i').textContent=' · '+sure(nav.L-nav.s);panel.querySelector('small').textContent=don}}
+   panel.querySelector('b').textContent=metre(nav.L-nav.s);panel.querySelector('i').textContent=' · '+sure(nav.L-nav.s);if(c.W()?.trafik?.yolcu)don='Yolcusun, keyfine bak';panel.querySelector('small').textContent=don}}
  if(nav){const p=konum(nav,nav.s+9),h=Math.atan2(p.x-me.x,p.z-me.z);panel.querySelector('svg').style.transform=`rotate(${-aci(c.yaw()+Math.PI,h)}rad)`}}
 // yol çizgisi: g, birim → piksel dönüşümü yapılmış tuval; u = 1 pikselin birim karşılığı
 function yolCiz(G,n,u,k=1){G.save();G.lineCap=G.lineJoin='round';const ciz=()=>{G.beginPath();const p=konum(n,n.s);G.moveTo(p.x*k,p.z*k);n.yol.forEach((q,i)=>{if(n.q[i]>n.s)G.lineTo(q.x*k,q.z*k)});G.stroke()};G.strokeStyle='rgba(6,30,60,.9)';G.lineWidth=7*u;ciz();G.strokeStyle='#28c8ff';G.lineWidth=4*u;ciz();G.restore()}
@@ -134,7 +134,7 @@ tuval.onpointerup=tuval.onpointercancel=tuval.onlostpointercapture=kalk;tuval.on
 function dokun(px,py){if(c.level()!==3)return;const t=duzelt(yer(px,py));secili=t;hesap=null;if(nav)nav=null,panel.hidden=true;kart('Yol hesaplanıyor…');setTimeout(()=>{if(secili!==t)return;try{hesap=yolBul(me,t);secili=hesap.hedef}catch(e){console.error(e);secili=null}kart()},30)}
 const kt=$('hkart'),yaz=(a,b,d,ip)=>{kt.hidden=false;kt.querySelector('b').textContent=a;kt.querySelector('span').textContent=b;$('hgit').hidden=!d;$('hgit').textContent=d||'';$('hiptal').textContent=ip||'Vazgeç'};
 function kart(bek){if(c.level()!==3){kt.hidden=true;return}if(bek)yaz(bek,'');else if(nav)yaz(nav.ad,metre(nav.L-nav.s)+' · '+sure(nav.L-nav.s)+' kaldı','','Navigasyonu bitir');else if(secili&&hesap)yaz(c.W().bolge(secili.x,secili.z),metre(hesap.L)+' · yaklaşık '+sure(hesap.L),'Buraya git');else yaz('Gideceğin yere dokun','İki parmakla büyüt','','');$('hiptal').hidden=!nav&&!secili}
-$('hgit').onclick=()=>{if(!hesap)return;basla(hesap,c.W().bolge(secili.x,secili.z));ac(false)};$('hiptal').onclick=()=>{secili=hesap=null;if(nav)bitir();else kart()};
+$('hgit').onclick=()=>{if(!hesap)return;const tr=c.W().trafik;if(tr?.yolcu){const h={x:secili.x,z:secili.z},a=c.W().bolge(h.x,h.z);if(tr.git(h,a))ac(false);return}basla(hesap,c.W().bolge(secili.x,secili.z));ac(false)};$('hiptal').onclick=()=>{secili=hesap=null;if(nav)bitir();else kart()};
 $('hx').onclick=()=>ac(false);$('hart').onclick=()=>buyut(1.6);$('heks').onclick=()=>buyut(1/1.6);$('hben').onclick=()=>{gor.z=Math.max(gor.z,2.4/gor.s0);gor.cx=me.x;gor.cz=me.z;kis()};
 $('map').onclick=()=>ac(true);panel.querySelector('button').onclick=e=>{e.stopPropagation();bitir()};panel.onclick=()=>ac(true);
 // ---------- küçük haritanın çevresindeki pusula ----------
@@ -146,4 +146,4 @@ function pusula(){const d=Math.min(3,window.devicePixelRatio||1);if(pt.width!==M
  const kon=[],kes=(a,b,w,h,q)=>a<q[2]&&q[0]<a+w&&b<q[3]&&q[1]<b+h;for(const[p,r,ad]of L){const u=uz(p,me)||1,[a,b]=don((p.x-me.x)/u,(p.z-me.z)/u),x=MX+a*57,y=MY+b*57;G.save();G.translate(x,y);G.rotate(Math.atan2(a,-b));G.fillStyle=r;G.strokeStyle='#fff';G.lineWidth=1.6;G.beginPath();G.moveTo(0,-11);G.lineTo(7.5,3.5);G.lineTo(0,.5);G.lineTo(-7.5,3.5);G.closePath();G.fill();G.stroke();G.restore();
   G.font='800 9.5px system-ui';const t2=metre(u),w=Math.max(G.measureText(ad).width,G.measureText(t2).width)+8;let kx=Math.max(1,Math.min(PW-w-1,MX+a*66-w/2+a*w/2*.9)),ky=Math.max(0,Math.min(alt,MY+b*76-11));{const bos=(Y)=>Y>=0&&Y<=alt&&![[x-9,y-9,x+9,y+9],...kon].some(q=>kes(kx,Y,w,23,q));if(!bos(ky))for(let i=4;i<120;i+=4){if(bos(ky+i)){ky+=i;break}if(bos(ky-i)){ky-=i;break}}}kon.push([kx,ky,kx+w,ky+23],[x-9,y-9,x+9,y+9]);
   G.fillStyle='rgba(8,16,28,.78)';G.beginPath();G.roundRect?G.roundRect(kx,ky,w,23,5):G.rect(kx,ky,w,23);G.fill();G.fillStyle=r;G.fillText(ad,kx+w/2,ky+7);G.fillStyle='#fff';G.fillText(t2,kx+w/2,ky+17)}}
-return{kalan:()=>nav?{m:metre(nav.L-nav.s),t:panel.querySelector('small').textContent}:null,ac,ciz,adim,pusula,yolCiz,get acik(){return acik},get nav(){return nav},sifirla(){nav=null;panel.hidden=true;secili=hesap=null;ac(false);gecerli=''},yolBul,duzelt,gor,yer,ekran,basla,bitir}}
+return{kalan:()=>nav?{m:metre(nav.L-nav.s),t:panel.querySelector('small').textContent}:null,ac,ciz,adim,pusula,yolCiz,get acik(){return acik},get nav(){return nav},sifirla(){nav=null;panel.hidden=true;secili=hesap=null;ac(false);gecerli=''},yolBul,git(h){try{basla(yolBul(me,h),c.W().bolge(h.x,h.z))}catch(e){console.error(e)}},duzelt,gor,yer,ekran,basla,bitir}}
