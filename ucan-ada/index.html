@@ -661,7 +661,8 @@ function reach(l,hand,pole){
 }
 const mix=(a,b,k)=>a+(b-a)*k,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
 const Q=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
-const CARRY={p:V(-.08,.44,.46),q:Q(-1.15,.75,0)},AIM={p:V(-.16,.88,.52),q:Q(-1.5708,0,0)},PRONE={p:V(-.12,.94,.24),q:Q(Math.PI+.3,0,0)},READY={p:V(-.14,.8,.5),q:Q(-1.36,.22,0)},SLING={p:V(.05,.51,-.56),q:Q(0,0,.7)};
+// CARRY: ateşe hazır taşıma, dipçik sağ omuzda ve namlu yere paralel
+const CARRY={p:V(-.28,.8,.53),q:Q(-1.5708,-.06,0)},AIM={p:V(-.16,.88,.52),q:Q(-1.5708,0,0)},PRONE={p:V(-.12,.94,.24),q:Q(Math.PI+.3,0,0)},READY={p:V(-.14,.8,.5),q:Q(-1.36,.22,0)},SLING={p:V(.05,.51,-.56),q:Q(0,0,.7)};
 // tekme anahtar kareleri: [saniye, kalça, diz, gövde eğimi, gövde dönüşü, destek dizi]
 const KICK=[[0,0,0,0,0,0],[.2,-1.15,1.9,-.08,.3,.25],[.32,-1.7,.08,-.4,-.35,.18],[.42,-1.62,.15,-.36,-.3,.18],[.56,-1,1.6,-.12,.05,.22],[.75,0,0,0,0,0]],KICK_TIME=.75,KICK_HIT=.3;
 function kickPose(t){let i=1;while(i<KICK.length-1&&t>KICK[i][0])i++;const A=KICK[i-1],B_=KICK[i],k=ease((t-A[0])/(B_[0]-A[0]));return A.map((v,j)=>mix(v,B_[j],k))}
@@ -731,7 +732,9 @@ function animate(man,dt,air){
  if(man.ko){ // nefes alıp başını çeviren yaralı
   const w=man.wound;man.spine.rotation.set(Math.sin(man.clock*2.6)*.04*w,0,0);man.neck.rotation.set(-.12*w,mix(.55,Math.sin(man.clock*.9)*.55,w),0)}
  // silah: yürürken/koşarken gövdeye göre sabit taşınır
- const g=man.gun;g.position.copy(CARRY.p).lerp(AIM.p,man.aim);g.quaternion.copy(CARRY.q).slerp(AIM.q,man.aim);
+ const g=man.gun;g.position.copy(CARRY.p).lerp(AIM.p,man.aim);g.quaternion.copy(CARRY.q);
+ if(!man.ko&&!kk)g.quaternion.premultiply(new T.Quaternion().setFromEuler(man.spine.rotation).invert()); // gövde eğilse de namlu düz kalır
+ g.quaternion.slerp(AIM.q,man.aim);
  g.position.lerp(READY.p,c*up*(1-man.aim));g.quaternion.slerp(READY.q,c*up*(1-man.aim));
  g.position.lerp(PRONE.p,p);g.quaternion.slerp(PRONE.q,p);g.position.lerp(SLING.p,man.pw*up);g.quaternion.slerp(SLING.q,man.pw*up);
  g.position.lerp(SLING.p,man.heal);g.quaternion.slerp(SLING.q,man.heal);
