@@ -1,6 +1,6 @@
 // AÇIK DÜNYA araçları: park, binme, sürme, çarpma, hasar, kamera, ses, kayıt ve online eşitleme. Model arac.js dosyasındadır.
 import{aracYap,icYap,ARAC,GOZ}from'./arac.js';
-const B=1/.665,KM=.665*3.6,CAN=150,DINGIL=(ARAC.on-ARAC.arka)*B,YENI=45;
+const B=1/.665,KM=.665*3.6,CAN=150,DINGIL=(ARAC.on-ARAC.arka)*B,ARD=-ARAC.arka*B,TEKER=.6,YENI=45;
 // meydanlardaki park yerleri: ülke, x, z, yön
 const PARK=[[0,35.1,732.7,4.09],[0,50.9,737.1,.1],[1,-45.9,-747.5,0],[1,-39.4,-766.4,4.2]];
 export function surusKur(c){
@@ -24,6 +24,7 @@ export function surusKur(c){
   a.y+=(y-a.y)*k;a.yuk+=(duz(yu,-.75,.75)-a.yuk)*k;a.yat+=(duz(ya,-.5,.5)-a.yat)*k;
   a.kok.position.set(a.x,a.y,a.z);a.kok.rotation.set(a.yuk,a.r,a.yat);a.duvar.x=a.x;a.duvar.z=a.z;a.duvar.a=a.r}
  function parkEt(a){const[,x,z,r]=PARK[a.i];Object.assign(a,{x,z,r,v:0,hp:CAN,bozuk:0,surucu:null,yon:0});kabuk(a,true);yerles(a)}
+ const donus=(v,dt)=>{const d=v*dt/(ARAC.yaricap*B),e=.12;return e*Math.tanh(d/e)};
  // yol mu: sokak ve patika noktalarına uzaklık
  const nk=new Map(),an=(x,z)=>Math.floor(x/9)*4096+Math.floor(z/9);for(const d of W.halk.dug){const k=an(d.x,d.z);nk.has(k)?nk.get(k).push(d):nk.set(k,[d])}
  function yolda(x,z){for(const S of W.D.seh)for(const[a,b,r]of S.mey)if((a-x)**2+(b-z)**2<r*r)return true;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const d of nk.get(an(x+i*9,z+j*9))||[])if((d.x-x)**2+(d.z-z)**2<(d.tur?30:20))return true;return false}
@@ -42,9 +43,17 @@ export function surusKur(c){
  function boz(a){if(a.bozuk)return;a.bozuk=su();a.hp=0;for(let i=0;i<9;i++)c.duman(new V3(a.x+(Math.random()-.5)*4,a.y+1.5+Math.random()*1.5,a.z+(Math.random()-.5)*4),i<4?0xffb050:0x34302c,i<4);gumb(.7,90)}
  function gumb(g,f=140){const s=c.ses();if(!s)return;const t=s.ac.currentTime,n=s.ac.createBufferSource(),b=s.ac.createBiquadFilter(),v=s.ac.createGain();n.buffer=s.noise;b.type='lowpass';b.frequency.value=f*3;v.gain.setValueAtTime(Math.min(.9,g),t);v.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(b);b.connect(v);v.connect(s.out);n.start(t);n.stop(t+.4)}
  // ---------- motor sesi ----------
- function motor(ac_){const s=c.ses();if(!ac_){if(ses){const e=ses;ses=null;try{e.v.gain.setTargetAtTime(0,e.ac.currentTime,.12);setTimeout(()=>{e.o.stop();e.p.stop()},700)}catch(_){}}return}
-  if(!s||ses)return;const o=s.ac.createOscillator(),p=s.ac.createOscillator(),f=s.ac.createBiquadFilter(),v=s.ac.createGain(),k=s.ac.createGain();o.type='sawtooth';p.type='square';k.gain.value=.5;f.type='lowpass';f.frequency.value=260;v.gain.value=0;o.connect(f);p.connect(k);k.connect(f);f.connect(v);v.connect(s.out);o.start();p.start();ses={o,p,f,v,ac:s.ac}}
- function motorAyar(v,g){if(!ses)return motor(true);const t=ses.ac.currentTime,q=Math.abs(v)/24*3.6,d=Math.min(1,.22+(q<.1?0:.25+.55*(q%1))+(g?.1:0)),h=34+d*62;ses.o.frequency.setTargetAtTime(h,t,.06);ses.p.frequency.setTargetAtTime(h/2,t,.06);ses.f.frequency.setTargetAtTime(170+d*420+(g?160:0),t,.08);ses.v.gain.setTargetAtTime(.07+(g?.05:0),t,.1)}
+ const egri=new Float32Array(1024);for(let i=0;i<1024;i++)egri[i]=Math.tanh((i/511.5-1)*3.2);
+ function motor(ac_){const s=c.ses();if(!ac_){if(ses){const e=ses;ses=null;try{e.v.gain.setTargetAtTime(0,e.ac.currentTime,.1);setTimeout(()=>{for(const o of e.o)o.stop();e.v.disconnect()},600)}catch(_){}}return}
+  if(!s||ses)return;const A=s.ac,g=x=>{const n=A.createGain();n.gain.value=x;return n},f=(t,h,q)=>{const n=A.createBiquadFilter();n.type=t;n.frequency.value=h;n.Q.value=q;return n},osc=t=>{const o=A.createOscillator();o.type=t;return o};
+  // üç titreşim (ana ses, yarım ses, hafif kaymış eşi) + silindir vuruşu → bozucu → iki süzgeç
+  const o1=osc('sawtooth'),o2=osc('square'),o3=osc('sawtooth'),vur=osc('sine'),k1=g(.5),k2=g(.34),k3=g(.3),nab=g(.75),vd=g(.3),bz=A.createWaveShaper(),lp=f('lowpass',1100,.8),hp=f('highpass',110,.5),orta=f('peaking',620,.9),v=g(0);bz.curve=egri;orta.gain.value=7;o3.detune.value=14;
+  o1.connect(k1);o2.connect(k2);o3.connect(k3);for(const k of[k1,k2,k3])k.connect(nab);vur.connect(vd);vd.connect(nab.gain);nab.connect(bz);bz.connect(lp);lp.connect(orta);orta.connect(hp);hp.connect(v);v.connect(s.out);
+  // lastik ve yol uğultusu
+  const n=A.createBufferSource(),nf=f('bandpass',700,.6),ng=g(0);n.buffer=s.noise;n.loop=true;n.connect(nf);nf.connect(ng);ng.connect(v);
+  for(const o of[o1,o2,o3,vur,n])o.start();ses={o:[o1,o2,o3,vur,n],o1,o2,o3,vur,lp,ng,v,ac:A,dv:0}}
+ function motorAyar(v,g,dt){if(!ses)return motor(true);const t=ses.ac.currentTime,sp=Math.abs(v),q=sp/24*3.7,yuk=g?1:0,d=sp<.4?(g?.45:.12):Math.min(1,.26+.6*(q%1)+Math.min(.16,sp*.008));ses.dv+=(d-ses.dv)*Math.min(1,dt*7);const h=58+ses.dv*118,T_=(p,x,k=.04)=>p.setTargetAtTime(x,t,k);
+  T_(ses.o1.frequency,h);T_(ses.o2.frequency,h/2);T_(ses.o3.frequency,h*1.5);T_(ses.vur.frequency,h/4);T_(ses.lp.frequency,650+ses.dv*1100+yuk*650,.07);T_(ses.ng.gain,Math.min(.9,sp*.034),.1);T_(ses.v.gain,.13+ses.dv*.06+yuk*.07,.08)}
  // ---------- sürüş ----------
  function sur(dt,x){
   const a=ben,K=c.keys,ga=gaz||K.KeyW||K.ArrowUp,fr=fren||K.KeyS||K.ArrowDown||K.Space;const ks=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),hd=ks||(Math.abs(x)<.08?0:Math.sign(x)*Math.pow(Math.abs(x),1.35));direk+=duz(hd-direk,-dt*(hd?3.6:5),dt*(hd?3.6:5));
@@ -55,8 +64,8 @@ export function surusKur(c){
   else a.v-=Math.sign(a.v)*Math.min(Math.abs(a.v),(1.6+Math.abs(a.v)*.12)*dt);
   if(ga||Math.abs(a.v)>.6)a.v+=eg*8.5*dt;else if(!fr)a.v=0;
   if(a.v>vm)a.v-=(a.v-vm)*Math.min(1,dt*2.2);
-  const v0=a.v,sp=Math.abs(a.v),aci=direk*.6/(1+sp*.115);a.yon=aci;const eskiR=a.r;a.r-=a.v/DINGIL*Math.tan(aci)*dt*(kar&&!yol?.82:1);
-  const ox=a.x,oz=a.z;let s=Math.sin(a.r),q=Math.cos(a.r);
+  const v0=a.v,sp=Math.abs(a.v),aci=direk*.6/(1+sp*.115);a.yon=direk*TEKER;const eskiR=a.r,ox=a.x,oz=a.z;a.r-=a.v/DINGIL*Math.tan(aci)*dt*(kar&&!yol?.82:1);a.x+=ARD*(Math.sin(a.r)-Math.sin(eskiR));a.z+=ARD*(Math.cos(a.r)-Math.cos(eskiR));
+  let s=Math.sin(a.r),q=Math.cos(a.r);
   // hızlıyken ince engeli atlamamak için yol küçük adımlara bölünür
   const n=Math.max(1,Math.ceil(sp*dt/.5));let itX=0,itZ=0,ck=0;
   for(let i=0;i<n;i++){a.x+=s*a.v*dt/n;a.z+=q*a.v*dt/n;let px=0,pz=0,don=0;for(const u of[2.15,0,-2.15]){const p={x:a.x+s*u,z:a.z+q*u},b={...p};collide(b,1.66,a.y);const dx=b.x-p.x,dz=b.z-p.z,m=Math.hypot(dx,dz);if(m<1e-4)continue;if(m>Math.hypot(px,pz)){px=dx;pz=dz}don+=(dx*q-dz*s)*Math.sign(u)}
@@ -72,8 +81,8 @@ export function surusKur(c){
   const e={x:a.x,z:a.z};W.inside(e,4);if(e.x!==a.x||e.z!==a.z){a.x=e.x;a.z=e.z;a.v*=.5}
   if(ck>3&&vurT<=0){vurT=.35;gumb(ck/22);sarsinti=Math.min(1,ck/14);navigator.vibrate?.(Math.min(90,ck*6));if(ck>7)hasar((ck-6)*1.7);if(!ben)return}
   vurT-=dt;const once=a.y;yerles(a,1-Math.exp(-dt*14));
-  a.teker+=a.v*dt/(ARAC.yaricap*B);const iv=(a.v-(a.ev??a.v))/Math.max(dt,.004);a.ev=a.v;a.iv=(a.iv||0)+(duz(iv,-24,14)-(a.iv||0))*Math.min(1,dt*7);a.sal+=(duz(-aci*a.v*.022,-.055,.055)-a.sal)*Math.min(1,dt*6);
-  ezme(a,dt);motorAyar(a.v,ga);
+  a.teker+=donus(a.v,dt);const iv=(a.v-(a.ev??a.v))/Math.max(dt,.004);a.ev=a.v;a.iv=(a.iv||0)+(duz(iv,-24,14)-(a.iv||0))*Math.min(1,dt*7);a.sal+=(duz(-aci*a.v*.022,-.055,.055)-a.sal)*Math.min(1,dt*6);
+  ezme(a,dt);motorAyar(a.v,ga,dt);
   // hızlı araç yakındaki sivilleri kaçırır
   if((kork-=dt)<=0&&sp>3){kork=.45;W.halk.sesEkle(a.x+s*(4+sp*.7),a.z+q*(4+sp*.7));me.gurultu=Math.max(me.gurultu||0,1)}
   // toz ve kar
@@ -109,7 +118,7 @@ export function surusKur(c){
  function step(dt){const an_=su(),bin_=$('bin');
   for(const a of L){
    if(a.bozuk){if(an_-a.bozuk>YENI&&!a.surucu)parkEt(a);else if(!a.surucu&&(a.yanik-=dt)<=0&&(a.x-me.x)**2+(a.z-me.z)**2<9e3){a.yanik=.22;const s=Math.sin(a.r),q=Math.cos(a.r);c.duman(new V3(a.x+s*2.6,a.y+2.2,a.z+q*2.6),0x2c2a28,false)}}
-   if(a.surucu){const p=c.others[a.surucu];if(!p||p.yok)birakti(a);else{const k=1-Math.exp(-dt*9),bx=a.x,bz=a.z;if(Math.hypot(a.hx-a.x,a.hz-a.z)>45){a.x=a.hx;a.z=a.hz}a.x+=(a.hx-a.x)*k;a.z+=(a.hz-a.z)*k;const er=a.r;a.r=yak(a.r,a.hr,k);const s=Math.sin(a.r),q=Math.cos(a.r),v=((a.x-bx)*s+(a.z-bz)*q)/Math.max(dt,.004);a.v+=(v-a.v)*Math.min(1,dt*8);a.teker+=a.v*dt/(ARAC.yaricap*B);a.yon+=(duz(-Math.atan2(Math.sin(a.r-er),Math.cos(a.r-er))/Math.max(dt,.004)*DINGIL/Math.max(4,Math.abs(a.v)),-.5,.5)-a.yon)*Math.min(1,dt*6);yerles(a,1-Math.exp(-dt*14));p.man.root.visible=false}}
+   if(a.surucu){const p=c.others[a.surucu];if(!p||p.yok)birakti(a);else{const k=1-Math.exp(-dt*9),bx=a.x,bz=a.z;if(Math.hypot(a.hx-a.x,a.hz-a.z)>45){a.x=a.hx;a.z=a.hz}a.x+=(a.hx-a.x)*k;a.z+=(a.hz-a.z)*k;const er=a.r;a.r=yak(a.r,a.hr,k);const s=Math.sin(a.r),q=Math.cos(a.r),v=((a.x-bx)*s+(a.z-bz)*q)/Math.max(dt,.004);a.v+=(v-a.v)*Math.min(1,dt*8);a.teker+=donus(a.v,dt);a.yon+=(duz(-Math.atan2(Math.sin(a.r-er),Math.cos(a.r-er))/Math.max(dt,.004)*DINGIL/Math.max(4,Math.abs(a.v))*Math.sign(a.v||1)*(1+Math.abs(a.v)*.115),-TEKER,TEKER)-a.yon)*Math.min(1,dt*6);yerles(a,1-Math.exp(-dt*14));p.man.root.visible=false}}
    boya(a);const d=Math.hypot(a.x-cam.position.x,a.z-cam.position.z);a.kok.visible=d<Math.min(700,scene.fog.far);
    if(a.kok.visible){a.m.tekerler.forEach((t,i)=>{t.don.rotation.x=a.teker;if(i<2)t.yon.rotation.y=-a.yon});a.m.govde.rotation.set(duz(-(a===ben?a.iv||0:0)*.0022,-.035,.05),0,a===ben?a.sal:0)}}
   if(ben){const k=Math.ceil(ben.hp/CAN*100),h=Math.round(Math.abs(ben.v)*KM);if(h!==sonHiz){sonHiz=h;$('ahiz').textContent=h}if(k!==sonCan){sonCan=k;$('acan').textContent=k;$('acu').style.width=k+'%';$('agos').classList.toggle('az',k<=30)}$('ain').classList.toggle('sol',Math.abs(ben.v)>4.5)}

@@ -215,6 +215,6 @@ function icMekan(T,K,mt,ulke,{G1,G2,CZ,ayna}){
  const kollar=[];for(const s of[1,-1]){const a=s>0?.16:Math.PI-.16,el=elYap(s);el.position.set(Math.cos(a)*r,Math.sin(a)*r,0);el.rotation.z=s>0?a:a-Math.PI;don.add(el);const bil=new T.Object3D();bil.position.set(.068*s,-.076,-.035);el.add(bil);const kol=new T.Group();kok.add(kol);boru(kol,[0,0,0],[0,.36,0],.037,.055,kolM,false);const m=new T.Mesh(new T.TorusGeometry(.036,.007,8,18),kolM);m.rotation.x=Math.PI/2;kol.add(m);kollar.push({kol,bil,dirsek:new T.Vector3(.4+.31*s,1.17,-.13)})}
  kok.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
  const v=new T.Vector3(),ters=new T.Matrix4();
- // aci: direksiyonun dönüşü (sola +); kollar bileğe uzanır
- const cevir=aci=>{don.rotation.z=-aci;kok.updateWorldMatrix(true,true);ters.copy(kok.matrixWorld).invert();for(const{kol,bil,dirsek}of kollar){bil.getWorldPosition(v).applyMatrix4(ters);kol.position.copy(v);kol.quaternion.setFromUnitVectors(Yk,dirsek.clone().sub(v).normalize())}};
+ // aci: direksiyonun dönüşü (sağa +); kollar bileğe uzanır
+ const cevir=aci=>{don.rotation.z=aci;kok.updateWorldMatrix(true,true);ters.copy(kok.matrixWorld).invert();for(const{kol,bil,dirsek}of kollar){bil.getWorldPosition(v).applyMatrix4(ters);kol.position.copy(v);kol.quaternion.setFromUnitVectors(Yk,dirsek.clone().sub(v).normalize())}};
  return{kok,cevir,cizG,cizH}}
