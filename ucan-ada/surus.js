@@ -27,7 +27,7 @@ export function surusKur(c){
  const donus=(v,dt)=>{const d=v*dt/(ARAC.yaricap*B),e=.12;return e*Math.tanh(d/e)};
  // yol mu: sokak ve patika noktalarına uzaklık
  const nk=new Map(),an=(x,z)=>Math.floor(x/9)*4096+Math.floor(z/9);for(const d of W.halk.dug){const k=an(d.x,d.z);nk.has(k)?nk.get(k).push(d):nk.set(k,[d])}
- function yolda(x,z){for(const S of W.D.seh)for(const[a,b,r]of S.mey)if((a-x)**2+(b-z)**2<r*r)return true;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const d of nk.get(an(x+i*9,z+j*9))||[])if((d.x-x)**2+(d.z-z)**2<(d.tur?30:20))return true;return false}
+ function yolda(x,z){if(W.asfalt(x,z))return 2;for(const S of W.D.seh)for(const[a,b,r]of S.mey)if((a-x)**2+(b-z)**2<r*r)return true;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const d of nk.get(an(x+i*9,z+j*9))||[])if((d.x-x)**2+(d.z-z)**2<(d.tur?30:20))return true;return false}
  // ---------- binme ve inme ----------
  function uzaklik(a,p){const dx=p.x-a.x,dz=p.z-a.z,s=Math.sin(a.r),q=Math.cos(a.r),lx=Math.abs(dx*q-dz*s)-1.8,lz=Math.abs(dx*s+dz*q)-3.8;return Math.hypot(Math.max(0,lx),Math.max(0,lz))}
  function bin(a){
@@ -62,7 +62,7 @@ export function surusKur(c){
  // ---------- sürüş ----------
  function sur(dt,x){
   const a=ben,K=c.keys,ga=gaz||K.KeyW||K.ArrowUp,fr=fren||K.KeyS||K.ArrowDown||K.Space;const ks=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),hd=ks||(Math.abs(x)<.08?0:Math.sign(x)*Math.pow(Math.abs(x),1.35));direk+=duz(hd-direk,-dt*(hd?3.6:5),dt*(hd?3.6:5));
-  const g0=groundH(a.x,a.z),yol=yolda(a.x,a.z),kar=W.kar(a.x,g0,a.z)>.5,suda=g0<WL-.25;let vm=yol?(kar?21:24):kar?12:15;if(suda)vm=6;if(a.hp<CAN*.3)vm*=.75;a.yer=yol?'yol':kar?'kar':'arazi';
+  const g0=groundH(a.x,a.z),yol=yolda(a.x,a.z),kar=W.kar(a.x,g0,a.z)>.5,suda=g0<WL-.25;let vm=yol===2?30:yol?(kar?21:24):kar?12:15;if(suda)vm=6;if(a.hp<CAN*.3)vm*=.75;a.yer=yol?'yol':kar?'kar':'arazi';
   const eg=Math.sin(a.yuk);// yokuş yukarı: negatif
   if(ga&&!fr){a.v+=(a.v<0?20:11.5*Math.max(.12,1-a.v/vm))*dt;gec=0}
   else if(fr){if(a.v>.25){a.v=Math.max(0,a.v-22*dt);if(!a.v)gec=.22}else if((gec-=dt)<=0)a.v=Math.max(-6.5,a.v-8*dt)}
@@ -113,7 +113,7 @@ export function surusKur(c){
   sarsinti=Math.max(0,sarsinti-dt*2.6);const sr=sarsinti*sarsinti,tit=k=>(Math.random()-.5)*k*sr+(sp>9&&a.yer!=='yol'?(Math.random()-.5)*.035*k:0);
   if(icte){const m=icAl();m.kok.visible=true;a.kok.updateWorldMatrix(true,true);let of=Math.atan2(Math.sin(c.yaw()-a.r-Math.PI),Math.cos(c.yaw()-a.r-Math.PI));of=duz(of,-2,2);c.yaw(a.r+Math.PI+of);const eg=.19+(c.pitch()-.3)*.8;go.set(GOZ[0]+tit(.05),GOZ[1]+tit(.07),GOZ[2]-Math.abs(of)*.03);bk.set(go.x+Math.sin(of-.05)*Math.cos(eg),go.y-Math.sin(eg),go.z+Math.cos(of-.05)*Math.cos(eg));
    go.applyMatrix4(m.kok.matrixWorld);bk.applyMatrix4(m.kok.matrixWorld);cam.position.copy(go);cam.up.set(0,1,0).transformDirection(m.kok.matrixWorld);cam.lookAt(bk);cam.up.set(0,1,0);
-   m.cevir(direk*1.35);if((ekranT-=dt)<=0){ekranT=.12;const nv=c.harita.nav,d=nv?c.harita.kalan():null;m.cizG(a.v*KM,Math.ceil(a.hp/CAN*100),d?d.m:'');const M=W.map,P=(x,z)=>[(x-W.X0)/W.GW*M.width,(z-W.Z0)/W.GH*M.height],[x,y]=P(a.x,a.z);m.cizH(M,x,y,a.r+Math.PI,3.2,nv?nv.yol.filter((p,i)=>nv.q[i]>nv.s).map(p=>P(p.x,p.z)).slice(0,60):null,d?d.m+' · '+(d.t||nv.ad||''):'')}
+   m.cevir(direk*1.35);if((ekranT-=dt)<=0){ekranT=.12;const nv=c.harita.nav,d=nv?c.harita.kalan():null;m.cizG(a.v*KM,Math.ceil(a.hp/CAN*100),d?d.m:'');const E=a.x>W.ek.xe-150?W.ek:null,M=E?E.map:W.map,P=E?(x,z)=>[(x-E.x0)*.75,(z-W.Z0)*.75]:(x,z)=>[(x-W.X0)/W.GW*M.width,(z-W.Z0)/W.GH*M.height],[x,y]=P(a.x,a.z);m.cizH(M,x,y,a.r+Math.PI,3.2,nv?nv.yol.filter((p,i)=>nv.q[i]>nv.s).map(p=>P(p.x,p.z)).slice(0,60):null,d?d.m+' · '+(d.t||nv.ad||''):'')}
    cam.updateMatrixWorld();return}
   const yw=c.yaw(),pt=duz(c.pitch(),-.05,1.1),uz=11.6+sp*.11,fx=a.x,fy=a.y+2.9,fz=a.z,cp=Math.cos(pt),wt=new V3(fx+Math.sin(yw)*cp*uz,fy+Math.sin(pt)*uz*.95,fz+Math.cos(yw)*cp*uz),fr=new V3(fx,fy,fz),ok=fr.clone();
   for(let i=1;i<=14;i++){q3.lerpVectors(fr,wt,i/14);const g=groundH(q3.x,q3.z)+.6;if(q3.y<g){if(g-q3.y>3.5)break;q3.y=g}ok.copy(q3)}

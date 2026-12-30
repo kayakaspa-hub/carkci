@@ -59,6 +59,8 @@ const dugEkle=(x,z,y,tur)=>{const i=dug.length;dug.push({x,z,k:[],tur});const q=
 const bag=(a,b)=>{if(a===b||dug[a].k.some(q=>q[0]===b))return;const d=uz(dug[a],dug[b]);dug[a].k.push([b,d]);dug[b].k.push([a,d])};
 const cizgi=(p,tur)=>{let e=-1,r=[];p.forEach(([x,z],i)=>{const s=dug[e];if(s&&Math.hypot(s.x-x,s.z-z)<2.5&&i<p.length-1)return;const j=dugEkle(x,z,0,tur);if(e>=0)bag(e,j);r.push(j);e=j});return r};
 const sokak=D.seh.map((S,t)=>S.sok.map(([ad,,p])=>cizgi(p,t+1))),patika={};for(const y of D.yol)patika[y.ad]=cizgi(y.p,0);
+for(const p of W.urfa.ag)cizgi(p,0); // Urfa yolları: yalnız navigasyon için
+
 for(let i=0;i<dug.length;i++){const d=dug[i];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const j of kova.get(kk(d.x+a*8,d.z+b*8))||[])if(j>i&&uz(d,dug[j])<6.5)bag(i,j)}
 const yakin=(x,z,f)=>{let b=-1,bd=1e9;for(let i=0;i<dug.length;i++){if(f&&!f(dug[i],i))continue;const d=(dug[i].x-x)**2+(dug[i].z-z)**2;if(d<bd){bd=d;b=i}}return b};
 function rota(a,b,ceza){ // A*
@@ -117,7 +119,7 @@ const sesler=[];function ses(x,z){if(sesler.length<6)sesler.push({x,z})}
 function sarjorDegis(p){p.mag=20;p.seri=0;p.cool=oyun.DEGIS+.4;p.n++;p.a='sarjor';if(p.man){p.man.act='sarjor';p.man.t=oyun.DEGIS;p.man.dustu=false}}
 function ara(p){const M=p.angry>0?78:p.gorev==='nobet'?52:60;let b=null,bd=M;
  for(const o of S){if(o.team===p.team||o.ko)continue;const dx=o.x-p.x,dz=o.z-p.z;if(dx>bd||dx<-bd||dz>bd||dz<-bd)continue;const d=Math.hypot(dx,dz);if(d<bd){bd=d;b=o}}
- for(const o of insan)if(o.team!==p.team&&!o.ko&&!((o.safe||0)>0)){let d=uz(p,o)*(p.angry>0?.6:1)*(o.st===2?1.7:o.st===1?1.25:1)*(W.gun?W.gun.gorus(o):1);const on=Math.cos(Math.atan2(o.x-p.x,o.z-p.z)-p.r);if(on<-.2&&!(p.angry>0)&&!o.gurultu)d*=2.2;if(d<bd){b=o;bd=d}}
+ for(const o of insan)if(o.team!==p.team&&!o.ko&&!((o.safe||0)>0)&&!W.baris(o.x,o.z)){let d=uz(p,o)*(p.angry>0?.6:1)*(o.st===2?1.7:o.st===1?1.25:1)*(W.gun?W.gun.gorus(o):1);const on=Math.cos(Math.atan2(o.x-p.x,o.z-p.z)-p.r);if(on<-.2&&!(p.angry>0)&&!o.gurultu)d*=2.2;if(d<bd){b=o;bd=d}}
  return b}
 const siniri=(p,bx,bz)=>{oyun.collide(p,.55,p.y);if(oyun.tooSteep(bx,bz,p.x,p.z,p.y)||H(p.x,p.z)<-2.4){p.x=bx;p.z=bz;return true}return false};
 function yuru(p,x,z,hiz,dt,serbest){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<.25){p.v*=.6;return true}let h=Math.atan2(dx,dz);if(p.kac>0){p.kac-=dt;h+=1.4*p.taraf}const m=Math.min(d,hiz*dt),bx=p.x,bz=p.z;p.x+=Math.sin(h)*m;p.z+=Math.cos(h)*m;
@@ -128,7 +130,7 @@ function dusun(p,dt){
  p.angry-=dt;p.cool-=dt;p.dk-=dt;
  if(p.dk<=0){p.dk=.28+R()*.14;const o=ara(p);if(o&&o!==p.hedef){if((p.uzk??1e9)>200||gorur(p,o)){p.hedef=o;p.cool=Math.max(p.cool,.5+R()*.7);p.gor=1}}
   else if(o&&o===p.hedef&&(p.uzk??1e9)<=200){const g=gorur(p,o);if(g!==null)p.gor=g?1:Math.max(0,(p.gor||0)-.34)}
-  if(p.hedef&&(p.hedef.ko||!o&&!(p.angry>0)||uz(p,p.hedef)>85)){p.hedef=null;p.st=0;p.donus=p.gorev==='nobet'?{x:p.nx,z:p.nz}:p.donus}}
+  if(p.hedef&&(p.hedef.ko||W.baris(p.hedef.x,p.hedef.z)||!o&&!(p.angry>0)||uz(p,p.hedef)>85)){p.hedef=null;p.st=0;p.donus=p.gorev==='nobet'?{x:p.nx,z:p.nz}:p.donus}}
  const o=p.hedef;
  if(o){const d=uz(p,o),yz=Math.atan2(o.x-p.x,o.z-p.z);
   if(d>34||p.gor<=0){p.st=0;yuru(p,o.x,o.z,5,dt,true)}

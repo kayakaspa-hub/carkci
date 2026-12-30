@@ -889,7 +889,7 @@ function setMine(ko){
  applyView();
 }
 function damageMe(d,from){
- if(me.ko===2||over)return;
+ if(me.ko===2||over||level===3&&W.baris(me.x,me.z))return;
  if(arac?.ben){$('ouch').style.opacity=.45;setTimeout(()=>$('ouch').style.opacity=0,90);arac.hasar(d);return}
  $('ouch').style.opacity=1;setTimeout(()=>$('ouch').style.opacity=0,120);
  const before=me.ko;me.hp-=d;if(me.hp>0)return;
@@ -898,7 +898,7 @@ function damageMe(d,from){
  if(from)send?.(from,0,{ko});
 }
 function damage(id,d){
- const p=others[id];if(!p||p.ko===2||p.team===me.team)return;
+ const p=others[id];if(!p||p.ko===2||p.team===me.team||level===3&&W.baris(p.x,p.z))return;
  if(send&&!(p.bot&&isHost)){if(p.bot)send(hostId,d,{bot:id});else send(id,d);return}
  p.angry=8;credit(strike(p,d));
 }
@@ -1225,7 +1225,9 @@ function stepFlags(dt){
  const count=t=>list.filter(p=>p.team===t).length;
  $('info').textContent=me.ko===2&&`👻 İzliyorsun · ayakta: Alderon ${count(0)} – ${count(1)} Siberia`||`Ülken: ${TEAMS[me.team].name} · Alderon ${count(0)} – ${count(1)} Siberia · ${level?(level===2?'Karlı Ada':'S Adası')+': rakip üsse ulaş':'Tünelden geç, rakip kaleye gir'}`;
 }
+let barisT=0;
 function attack(type){
+ if(level===3&&W.baris(me.x,me.z)){firing=false;if(performance.now()-barisT>4000){barisT=performance.now();say('Urfa City’de silah kullanılmaz')}return}
  if(arac?.ben||me.dead||cool>0||healing||(mine.act==='tekme'&&mine.t>0))return;
  if(type==='ates'){if(degis>0)return;if(!me.mag){if(bosT<=0){bosT=.6;tik(0,3200,.5,.02);sarjorDegistir()}return}}
  cool=scoped?.9:.11;
@@ -2014,7 +2016,7 @@ $('gbtn').hidden=!firebaseConfig;
 const map=$('map').getContext('2d');
 // zemin, yollar ve siperler (küçük harita ile tam ekran harita ortak kullanır)
 function paintWorld(g,s){
- if(level===3){g.drawImage(W.map,W.X0*s,W.Z0*s,W.GW*s,W.GH*s);return}
+ if(level===3){const E=W.ek;g.drawImage(W.map,W.X0*s,W.Z0*s,W.GW*s,W.GH*s);if(me.x>E.xe-150)g.drawImage(E.map,E.x0*s,W.Z0*s,E.w*s,E.h*s);return}
  if(level){g.drawImage(forest.map,GX0*s,GZ0*s,(GNX-1)*GS*s,(GNZ-1)*GS*s);if(level===2){g.fillStyle='rgba(230,238,246,.45)';g.fillRect(GX0*s,GZ0*s,(GNX-1)*GS*s,(GNZ-1)*GS*s)}
   g.fillStyle='#8a5a2a';for(const r of rafts)g.fillRect(r.x*s-4,r.z*s-4,8,8);
  }else{
@@ -2056,7 +2058,7 @@ function drawMap(){
  map.save();map.translate(104,104);map.rotate(yaw-me.r+Math.PI);map.fillStyle='#fff';map.strokeStyle='#000';map.lineWidth=3;map.beginPath();map.moveTo(0,-12);map.lineTo(8,9);map.lineTo(-8,9);map.closePath();map.stroke();map.fill();map.restore();
 }
 const angle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
-let last=performance.now(),mins=720;
+let last=performance.now(),mins=720,urfada=false;
 function loop(now){
  const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
  let x=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
@@ -2130,7 +2132,7 @@ function loop(now){
  else if(level===3&&arac.ben)arac.kamera(dt);
  else if((scoped||me.fps)&&!me.ko){const e=eyePos();cam.position.copy(e);cam.lookAt(e.x-Math.sin(yaw)*Math.cos(pitch),e.y-Math.sin(pitch),e.z-Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld()}
  {const tx=52/2048,at=ghost||me,sx=Math.round(at.x/tx)*tx,sz=Math.round(at.z/tx)*tx;const sy=level?Math.round(at.y/4)*4:0;const yn=level===3?W.gun.yon:null;if(yn)sun.position.set(sx+yn.x*46,sy+yn.y*46,sz+yn.z*46);else sun.position.set(sx+20,sy+35,sz+10);sun.target.position.set(sx,sy,sz)}
- mins=level===3&&netMode?((Date.now()+dny.fark)/1000)%1440:(mins+dt)%1440;if(level===3)W.gun.saatKoy(mins/60);
+ mins=level===3&&netMode?((Date.now()+dny.fark)/1000)%1440:(mins+dt)%1440;if(level===3){W.gun.saatKoy(mins/60);W.savasta=dny.savas;const u=W.baris(me.x,me.z);if(u!==urfada){urfada=u;if(playing&&!me.ko)say(u?'Urfa City · Burada çatışma yok':'Urfa City’den çıktın, dikkatli ol')}}
  $('clock').textContent=(level===3?(mins>=390&&mins<1230?'☀️ ':'🌙 '):'')+String(mins/60|0).padStart(2,'0')+':'+String(mins%60|0).padStart(2,'0');
  $('money').textContent='💰 '+me.money+' · ☠ '+me.kills;{const c=Math.max(0,Math.ceil(me.hp/HPMAX*100)),h=$('hp');h.children[1].textContent=c;h.children[2].firstChild.style.width=c+'%';h.classList.toggle('az',c<=35)}
  // hayalet herkesin adını duvar arkasından da görür; bayılan takım arkadaşında kırmızı artı
