@@ -139,6 +139,13 @@ canvas{display:block}
 .down:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 26px #7a0000cc}
 .down #fi,.down #sc,.down #cam,.down #run,.down #aim,.down #cr,.down #j,.down #joy,.down #nav,.down #mermi,.down #sarj,.down #hp,.down #flagbtn,.down #heal{display:none!important}
 .ghost #fi,.ghost #sc,.ghost #cam,.ghost #run,.ghost #nav,.ghost #mermi,.ghost #sarj,.ghost #hp,.ghost #aim,.ghost #flagbtn,.ghost #heal{display:none!important}
+.aracta #fi,.aracta #j,.aracta #cr,.aracta #sc,.aracta #sarj,.aracta #mermi,.aracta #aim,.aracta #run,.aracta #hp,.aracta #heal,.aracta #guc{display:none!important}
+#bin{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;height:54px;padding:0 24px 0 18px;border:2px solid #ffe2a0;border-radius:14px;background:linear-gradient(#f0b93f,#d9931a);color:#1a1206;font:800 22px "CF",system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 3px 12px #0008;touch-action:none}#bin[hidden]{display:none}#bin svg{width:38px;height:26px}
+.sr_{position:fixed;display:none;box-sizing:border-box;border:2px solid #ffffffb8;border-radius:16px;background:#0d1a2799;color:#fff;place-items:center;align-content:center;gap:5px;font:700 13px "CF",system-ui,sans-serif;letter-spacing:.06em;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}.sr_ svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}.sr_.on{filter:brightness(1.5);transform:scale(.96)}
+.aracta .sr_{display:grid}#gaz{right:32px;bottom:56px;width:80px;height:138px;background:#1c5a2ccc;border-color:#7dffa0}#fren{right:124px;bottom:56px;width:86px;height:86px}#ain{right:100px;bottom:211px;width:54px;height:54px;border-radius:50%;font-size:18px}#ain.sol{opacity:.45}.aracta #cam{right:32px;bottom:211px}
+#agos{position:fixed;display:none;left:50%;transform:translateX(-50%);bottom:13px;height:46px;padding:0 14px;gap:9px}.aracta #agos{display:flex}.aracta.ici #agos{display:none}#agos b{font-size:27px;font-weight:800;min-width:30px;text-align:right}#agos small{font-size:13px;opacity:.85}#agos hr{width:1px;height:26px;border:0;margin:0 3px;background:#fff5}#agos svg{width:30px;height:20px}#agos u{display:block;width:62px;height:7px;border-radius:4px;background:#fff3;overflow:hidden}#agos i{display:block;height:100%;background:#6fd03c}#agos.az i{background:#ef5350}
+.aracta #joy:before{left:14px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}.aracta #joy:after{left:auto;right:14px;top:50%;bottom:auto;margin:-5px 0 0;transform:rotate(135deg)}
+@media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#gaz{bottom:34px;height:126px}#fren{bottom:34px}#ain,.aracta #cam{bottom:174px}}
 </style></head><body>
 <div id="wrap" class="menu">
 <div id="view"></div>
@@ -156,7 +163,7 @@ canvas{display:block}
 <button id="j" class="cam" aria-label="Zıpla"><img src="simge-zipla.webp" alt=""><svg viewBox="0 0 68 68"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 31l6-7 6 7M10 41l6-7 6 7"/></g><ellipse cx="38" cy="59" rx="13" ry="2.2" fill="#fff" opacity=".5"/></svg></button>
 <button id="fi" class="act cam" aria-label="Ateş"><svg viewBox="0 0 64 64"><g transform="rotate(-42 32 32)"><path d="M23.5 27C23.5 15 28 6 32 1c4 5 8.500 14 8.500 26z" fill="url(#dg1)"/><path d="M23 28.500h18V54H23z" fill="url(#dg2)"/><path d="M24.500 55.500h15v2h-15z" fill="#aab2ba"/><path d="M22 58.500h20V63H22z" fill="url(#dg2)"/><path d="M27 32v19" stroke="#fff" stroke-width="2.200" opacity=".9"/></g></svg></button>
 <button id="sc" class="act cam" aria-label="Dürbün"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="19" stroke-width="3.200"/><path d="M32 5v16M32 43v16M5 32h16M43 32h16" stroke-width="3.6"/></g><circle cx="32" cy="32" r="2.6" fill="currentColor"/></svg></button><button id="cam" class="act cam" aria-label="Kamera değiştir"><svg viewBox="0 0 64 64"><path fill-rule="evenodd" d="M21 13h22l4 7h9a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V25a5 5 0 0 1 5-5h9zM32 24.500a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM32 29.500a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" fill="url(#dg2)"/></svg></button><button id="cr" class="act cam" aria-label="Siper al"><img class="sp" src="simge-siper.webp" alt=""><img class="ay" src="simge-ayak.webp" alt=""></button>
-<div id="hp" class="pk"><b>+</b><span>100</span><u><i></i></u></div><div id="mermi" class="pk"><svg viewBox="0 0 120 50" ><g fill="url(#dg2)"><path d="M2 17h20v4H2zM20 13h34v11H20zM52 10h34v17H52zM56 5h26v4H56zM86 13h6l22-2v22l-9 1-9-10H86z"/><path d="M56 27h12l3 19-11 2c-2-7-4-14-4-21zM76 27h9l5 14-9 2z"/><path d="M27 24h7v9h-7z"/></g></svg><span><b>20</b><i> / 100</i></span></div><button id="sarj" class="cam" aria-label="Şarjör değiştir"><svg viewBox="0 0 64 64"><g transform="rotate(8 32 32)"><path d="M19 9h26v47H19z" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linejoin="round"/><path d="M16 7h32M17 58h30" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/><path d="M25 17h9c4 0 5 2 5 5M25 26h9c4 0 5 2 5 5M25 35h9c4 0 5 2 5 5M25 44h9c4 0 5 2 5 5" stroke="currentColor" stroke-width="3.200" fill="none"/></g></svg><svg class="hl" viewBox="0 0 68 68"><circle cx="34" cy="34" r="30"/></svg></button><div id="ouch"></div><div id="state"></div><button id="heal">💉 Enerji iğnesi uygula</button><button id="giveup">Vazgeç, izleyici ol</button><div id="prog"><i></i></div><button id="flagbtn">🚩 Bayrağı indir, kendi bayrağını çek</button><div id="win"></div><div id="count"></div><div id="dur" hidden><div class="kt"><h2></h2><p></p><p class="uy" hidden></p><div class="dg" id="d4"><button class="ana" id="ddevam">Devam et</button><button id="dana">Ana sayfa</button><button id="dbitir">Oyunu bitir</button><button id="dcik">Uygulamadan çık</button></div><div class="dg" id="donay" hidden><button id="dhayir">Vazgeç</button><button class="kr" id="devet"></button></div></div></div><div id="aim"><i style="--a:45deg"></i><i style="--a:135deg"></i><i style="--a:225deg"></i><i style="--a:315deg"></i></div><div id="msg"></div>
+<button id="bin" hidden aria-label="Araca bin"><svg viewBox="0 0 44 28" fill="currentColor"><path d="M3 18l1-6 9-2 5-7h15l6 7 2 1v9h-3a5.500 5.500 0 00-11 0H17a5.500 5.500 0 00-11 0H3zM19 5l-4 5h8V5zm6 0v5h9l-4-5z"/><circle cx="11.500" cy="21" r="4.200"/><circle cx="32.500" cy="21" r="4.200"/></svg>BİN</button><button id="gaz" class="sr_" aria-label="Gaz"><svg viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4"/><path d="M15 9.8h10M15 16.6h10M15 23.4h10M15 30.2h10"/></svg>GAZ</button><button id="fren" class="sr_" aria-label="Fren ve geri"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4"/><path d="M9 12.8h22M9 17.6h22M9 22.4h22M9 27.2h22"/></svg>FREN</button><button id="ain" class="sr_" aria-label="Araçtan in">İN</button><div id="agos" class="pk"><b id="ahiz">0</b><small>km/s</small><hr><svg viewBox="0 0 44 28" fill="currentColor"><path d="M3 18l1-6 9-2 5-7h15l6 7 2 1v9h-3a5.500 5.500 0 00-11 0H17a5.500 5.500 0 00-11 0H3zM19 5l-4 5h8V5zm6 0v5h9l-4-5z"/><circle cx="11.500" cy="21" r="4.200"/><circle cx="32.500" cy="21" r="4.200"/></svg><u><i id="acu"></i></u><span id="acan">100</span></div><div id="hp" class="pk"><b>+</b><span>100</span><u><i></i></u></div><div id="mermi" class="pk"><svg viewBox="0 0 120 50" ><g fill="url(#dg2)"><path d="M2 17h20v4H2zM20 13h34v11H20zM52 10h34v17H52zM56 5h26v4H56zM86 13h6l22-2v22l-9 1-9-10H86z"/><path d="M56 27h12l3 19-11 2c-2-7-4-14-4-21zM76 27h9l5 14-9 2z"/><path d="M27 24h7v9h-7z"/></g></svg><span><b>20</b><i> / 100</i></span></div><button id="sarj" class="cam" aria-label="Şarjör değiştir"><svg viewBox="0 0 64 64"><g transform="rotate(8 32 32)"><path d="M19 9h26v47H19z" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linejoin="round"/><path d="M16 7h32M17 58h30" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/><path d="M25 17h9c4 0 5 2 5 5M25 26h9c4 0 5 2 5 5M25 35h9c4 0 5 2 5 5M25 44h9c4 0 5 2 5 5" stroke="currentColor" stroke-width="3.200" fill="none"/></g></svg><svg class="hl" viewBox="0 0 68 68"><circle cx="34" cy="34" r="30"/></svg></button><div id="ouch"></div><div id="state"></div><button id="heal">💉 Enerji iğnesi uygula</button><button id="giveup">Vazgeç, izleyici ol</button><div id="prog"><i></i></div><button id="flagbtn">🚩 Bayrağı indir, kendi bayrağını çek</button><div id="win"></div><div id="count"></div><div id="dur" hidden><div class="kt"><h2></h2><p></p><p class="uy" hidden></p><div class="dg" id="d4"><button class="ana" id="ddevam">Devam et</button><button id="dana">Ana sayfa</button><button id="dbitir">Oyunu bitir</button><button id="dcik">Uygulamadan çık</button></div><div class="dg" id="donay" hidden><button id="dhayir">Vazgeç</button><button class="kr" id="devet"></button></div></div></div><div id="aim"><i style="--a:45deg"></i><i style="--a:135deg"></i><i style="--a:225deg"></i><i style="--a:315deg"></i></div><div id="msg"></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-dunya" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3M5 7.2h14M5 16.800h14"/></symbol>
@@ -791,7 +798,7 @@ const me={team:0,x:0,y:0,z:CZ+22,r:Math.PI,vy:0,hp:30,ko:0,money:0,kills:0,dead:
 let send=null,cool=0,firing=false,scoped=false,playing=false,netMode=false,joinOnline=null,isHost=false,hostId=null,msgT;
 const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',1400)};
 // online açık dünya durumu: iki ülkede de oyuncu varsa 'savas'
-const dny={savas:false,sayac:0,yazi:0,skor:[0,0],olum:0,bos:0,sn:0,ping:false,fark:0,kalan:0,HEDEF:10};
+let arac=null,benUid='';const dny={savas:false,sayac:0,yazi:0,skor:[0,0],olum:0,bos:0,sn:0,ping:false,fark:0,kalan:0,HEDEF:10};
 const UNIFORM=0x3d4232,side=t=>t?-1:1;
 const spawn=t=>{const o=level===3?dny.savas?W.halk.savasYeri(t):W.spawn(t):level?{x:(Math.random()-.5)*14,z:side(t)*(BASE-2+Math.random()*7)}:{x:(Math.random()-.5)*30,z:side(t)*(CZ+16+Math.random()*8)};collide(o);return o};
 let mine=stickman(UNIFORM,'Sen',0),others={};
@@ -829,16 +836,17 @@ function aimFromEye(){
 }
 // görüş ayarı: dürbün, birinci şahıs ya da üçüncü şahıs
 function applyView(){
- cam.fov=scoped?18:me.fps&&!me.ko?72:60;cam.updateProjectionMatrix();mine.root.visible=!!me.ko||!(scoped||me.fps);
+ cam.fov=scoped?18:me.fps&&!me.ko?72:60;cam.near=level===3?.3:.2;cam.updateProjectionMatrix();mine.root.visible=!!me.ko||!(scoped||me.fps||arac?.ben);$('wrap').classList.toggle('ici',!!(arac?.ben&&arac.icte));if(arac?.ben)arac.goruntu();
  $('cam').classList.toggle('on',!!me.fps);
 }
 function setFps(on){
+ if(arac?.ben)return arac.kameraDegis();
  setScope(false);on=!!on;if(on===!!me.fps)return;
  if(on&&!me.dead)aimFromEye();else if(!on)pitch=Math.max(.1,Math.min(1.1,pitch));
  me.fps=on;applyView();
 }
 function setScope(on){
- on=!!on&&!me.dead&&!over;if(on===scoped)return;
+ on=!!on&&!me.dead&&!over&&!arac?.ben;if(on===scoped)return;
  if(on){if(!me.fps)aimFromEye()}else if(!me.fps)pitch=Math.max(.15,Math.min(1.1,pitch));
  scoped=on;firing=false;
  $('wrap').classList.toggle('scoped',on);$('sc').classList.toggle('on',on);
@@ -857,8 +865,8 @@ view.onpointerdown=e=>{look={id:e.pointerId,x:e.clientX,y:e.clientY};view.setPoi
 view.onpointermove=e=>{if(look?.id!==e.pointerId)return;aimBy(...toGame(e.clientX-look.x,e.clientY-look.y));look.x=e.clientX;look.y=e.clientY};
 view.onpointerup=view.onpointercancel=()=>look=null;
 $('j').onpointerdown=()=>{jump=true;me.tap=true};$('j').onpointerup=$('j').onpointercancel=$('j').onpointerleave=()=>jump=false;
-onkeydown=e=>{if(playing&&!e.repeat&&e.code==='Escape'){harita.acik?harita.ac(false):anada?0:duruyor?devam():$('back').onclick();return}if(!playing||duruyor)return;keys[e.code]=1;if(!e.repeat&&e.code==='KeyV')setScope(!scoped);if(!e.repeat&&e.code==='KeyB')setFps(!me.fps);if(!e.repeat&&e.code==='KeyF'&&scoped)attack('ates');if(e.code==='KeyE')takeFlag();if(!e.repeat&&e.code==='KeyC')setStance(1);if(!e.repeat&&e.code==='KeyR')sarjorDegistir();if(!e.repeat&&e.code==='KeyZ')setStance(2)};onkeyup=e=>{keys[e.code]=0};
-onblur=()=>{for(const k in keys)keys[k]=0;stickEnd();jump=false;firing=false};
+onkeydown=e=>{if(playing&&!e.repeat&&e.code==='Escape'){harita.acik?harita.ac(false):anada?0:duruyor?devam():$('back').onclick();return}if(!playing||duruyor)return;keys[e.code]=1;if(arac?.ben||e.code==='KeyG'){if(!e.repeat&&level===3){arac.tus(e.code);if(e.code==='KeyB')arac.kameraDegis()}return}if(!e.repeat&&e.code==='KeyV')setScope(!scoped);if(!e.repeat&&e.code==='KeyB')setFps(!me.fps);if(!e.repeat&&e.code==='KeyF'&&scoped)attack('ates');if(e.code==='KeyE')takeFlag();if(!e.repeat&&e.code==='KeyC')setStance(1);if(!e.repeat&&e.code==='KeyR')sarjorDegistir();if(!e.repeat&&e.code==='KeyZ')setStance(2)};onkeyup=e=>{keys[e.code]=0};
+onblur=()=>{arac?.birakTus();for(const k in keys)keys[k]=0;stickEnd();jump=false;firing=false};
 
 // can 30 birim: dürbünlü kafa 1, normal kafa 2, gövde 6, kol/bacak 10 kurşunda bayıltır; bayılan aynı sayıda kurşunla ölür
 const HPMAX=30,SCOPE_HEAD=30,DMG={kafa:15,govde:5,uzuv:3},HEAL_TIME=5,NAME={kafa:'Kafadan',govde:'Gövdeden',uzuv:'Kol/bacaktan'};
@@ -874,7 +882,7 @@ function credit(ev){
 }
 // kendi durumun değişince: ayakta, baygın ya da hayalet
 function setMine(ko){
- if(ko)leaveRaft();me.ko=ko;me.dead=ko>0;mine.ko=ko;mine.dead=ko>0;healing=null;
+ if(ko){leaveRaft();arac?.in_(true)}me.ko=ko;me.dead=ko>0;mine.ko=ko;mine.dead=ko>0;healing=null;
  if(ko){setScope(false);firing=false;jump=false;me.st=0;me.vx=me.vz=me.vy=0;mine.hl=false;$('cr').classList.remove('on')}
  if(ko===2){ghost={x:me.x,y:me.y+4,z:me.z};pitch=.35}else ghost=null;
  $('wrap').classList.toggle('down',ko===1);$('wrap').classList.toggle('ghost',ko===2);
@@ -882,6 +890,7 @@ function setMine(ko){
 }
 function damageMe(d,from){
  if(me.ko===2||over)return;
+ if(arac?.ben){$('ouch').style.opacity=.45;setTimeout(()=>$('ouch').style.opacity=0,90);arac.hasar(d);return}
  $('ouch').style.opacity=1;setTimeout(()=>$('ouch').style.opacity=0,120);
  const before=me.ko;me.hp-=d;if(me.hp>0)return;
  const ko=before+1;if(ko===1&&dny.savas)dny.olum++;me.hp=ko===1?HPMAX:0;setMine(ko);
@@ -1026,7 +1035,7 @@ function stepFx(dt){
  }
 }
 function setStance(v){
- if(me.dead||mine.act==='tekme'&&mine.t>0||!me.ground)return;
+ if(arac?.ben||me.dead||mine.act==='tekme'&&mine.t>0||!me.ground)return;
  me.st=me.st===v?0:v;$('cr').classList.toggle('on',me.st===1);
 }
 // botlar en yakın rakiple savaşır; sen vurursan bir süre sana döner
@@ -1167,7 +1176,7 @@ function drawCountdown(){
 $('flagbtn').onpointerdown=takeFlag;
 // t: 0→1 rakip bayrağı iner, 1→2 kazanan takımın bayrağı çekilir
 function dnyBitti(){dny.savas=false;dny.skor=[0,0];dny.olum=0;dny.bos=0;dny.sayac=0}
-function dnyDogur(){Object.assign(me,{...spawn(me.team),y:0,vy:0,hp:HPMAX,safe:4});mermiDoldur();setMine(0)}
+function dnyDogur(){arac?.in_(true);Object.assign(me,{...spawn(me.team),y:0,vy:0,hp:HPMAX,safe:4});mermiDoldur();setMine(0)}
 let hostSec=()=>{};
 function dnyStep(dt){
  if(!netMode)return;
@@ -1217,14 +1226,14 @@ function stepFlags(dt){
  $('info').textContent=me.ko===2&&`👻 İzliyorsun · ayakta: Alderon ${count(0)} – ${count(1)} Siberia`||`Ülken: ${TEAMS[me.team].name} · Alderon ${count(0)} – ${count(1)} Siberia · ${level?(level===2?'Karlı Ada':'S Adası')+': rakip üsse ulaş':'Tünelden geç, rakip kaleye gir'}`;
 }
 function attack(type){
- if(me.dead||cool>0||healing||(mine.act==='tekme'&&mine.t>0))return;
+ if(arac?.ben||me.dead||cool>0||healing||(mine.act==='tekme'&&mine.t>0))return;
  if(type==='ates'){if(degis>0)return;if(!me.mag){if(bosT<=0){bosT=.6;tik(0,3200,.5,.02);sarjorDegistir()}return}}
  cool=scoped?.9:.11;
  me.a=type;me.n++;mine.act=type;mine.t=.5;
  if(type==='ates'){
   me.r=yaw+Math.PI;mine.root.rotation.y=me.r;animate(mine,0,!me.ground);scene.updateMatrixWorld();
   ray.setFromCamera({x:0,y:0},cam);
-  const targets=[...blockers];for(const id in others)if(others[id].ko!==2)targets.push(...others[id].man.hits);if(level===3){targets.push(...W.halk.hedefler());me.ates=1}
+  const targets=[...blockers];for(const id in others)if(others[id].ko!==2)targets.push(...others[id].man.hits);if(level===3){targets.push(...W.halk.hedefler(),...arac.hedefler());me.ates=1}
   const near=scoped||me.fps?.6:cam.position.distanceTo(mine.root.position)-1;
   const all=ray.intersectObjects(targets,false).filter(h=>h.distance>near);let hit=all[0];
   if(hit?.object.userData.part){const same=all.filter(h=>h.object.userData.root===hit.object.userData.root);
@@ -1238,13 +1247,14 @@ function attack(type){
   shot(mine,end,hit&&(hit.object.userData.part?'beden':'yer'),scoped||fpsShot,fpsShot?vmMuzzle():null);
   if(scoped)pitch-=.012; // geri tepme
   me.mag--;mermiYaz();if(!me.mag)setTimeout(()=>{if(playing&&!me.mag&&!me.dead)sarjorDegistir()},scoped?700:160);
-  if(hit?.object.userData.asker){const p=hit.object.userData.asker,part=hit.object.userData.part;if(p.team!==me.team){say(NAME[part]+' vurdun');const d=scoped&&part==='kafa'?SCOPE_HEAD:DMG[part];if(netMode&&!isHost)send(hostId,d,{bot:p.id});else{p.angry=8;credit(strike(p,d))}}}
+  if(hit?.object.userData.arac!=null){const id=arac.surucusu(hit.object.userData.arac);if(id&&others[id]&&others[id].team!==me.team){say('Aracı vurdun');damage(id,DMG.govde)}}
+  else if(hit?.object.userData.asker){const p=hit.object.userData.asker,part=hit.object.userData.part;if(p.team!==me.team){say(NAME[part]+' vurdun');const d=scoped&&part==='kafa'?SCOPE_HEAD:DMG[part];if(netMode&&!isHost)send(hostId,d,{bot:p.id});else{p.angry=8;credit(strike(p,d))}}}
   else if(hit?.object.userData.part){const id=Object.keys(others).find(i=>others[i].man.root===hit.object.userData.root),part=hit.object.userData.part;if(others[id].team!==me.team){say(NAME[part]+' vurdun');damage(id,scoped&&part==='kafa'?SCOPE_HEAD:DMG[part])}}
   return;
  }
 }
 $('sc').onpointerdown=()=>setScope(!scoped);
-$('cam').onpointerdown=()=>{setFps(!me.fps);prof.fps=me.fps;store.set(prof)};
+$('cam').onpointerdown=()=>{if(arac?.ben)return arac.kameraDegis();setFps(!me.fps);prof.fps=me.fps;store.set(prof)};
 // hız kademesi hareket kolunun ne kadar itildiğine bağlı: 1 yürüme, 2 hızlı yürüme (%50 hızlı), 3 koşma (yalnız ileri)
 // koşma gücü 16 saniye yeter; koşmazken 12 saniyede dolar
 const RUN_TIME=16,REFILL=12,HIZ=[0,3.6,5.4,7.5];let kademe=0,energy=RUN_TIME,rest=0,tired=false;
@@ -1811,7 +1821,11 @@ const kayaSekli=(r,sd,ay=2)=>{const geo=new T.IcosahedronGeometry(r,ay),p=geo.at
 // halk.js'in kullandığı oyun işlevleri
 const insanlar=()=>[me,...Object.values(others).filter(p=>!p.bot&&!p.yok)];
 const oyun={insanlar,yonetici:()=>!netMode||isHost,yolla:(id,d)=>send?.(id,d,{npc:true}),avciOldu(t){if(dny.savas&&!over)dny.skor[1-t]++},me,others,TEAMS,HPMAX,DMG,UNIFORM,govdeAl,giysi,stickman,animate,collide,tooSteep,blocked,shot,strike,damageMe,DEGIS:2.2,temas(o,r){for(const w of W?.walls||[]){const dx=o.x-w.x,dz=o.z-w.z,c=Math.cos(w.a),sn=Math.sin(w.a);let lx=dx*c-dz*sn,lz=dx*sn+dz*c;const ex=w.w/2+r,ez=w.d/2+r;if(w.h<0||Math.abs(lx)>=ex||Math.abs(lz)>=ez)continue;if(ex-Math.abs(lx)<ez-Math.abs(lz))lx=Math.sign(lx||1)*ex;else lz=Math.sign(lz||1)*ez;o.x=w.x+lx*c+lz*sn;o.z=w.z-lx*sn+lz*c}}};
-const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(w=>W=w).catch(e=>{dunyaYuk=null;throw e}));
+const dunyaKur=()=>dunyaYuk||(dunyaYuk=import('./dunya.js').then(m=>m.kur({oyun,T,scene,renderer,cam,ANISO,WL,makeTree,makeShrub,makeFern,lump:kayaSekli,SNOW_NOISE,LEAF_SNOW,WOOD_SNOW,SOLID_SNOW,addWind,detailTex,specks,tkey,softTex,hemi,sun,rim:rimLight,ilerle:y=>$('yuk').lastElementChild.textContent='Açık dünya kuruluyor… %'+y})).then(async w=>{const{surusKur}=await import('./surus.js');arac=surusKur({T,scene,cam,me,others,W:w,$,say,groundH:(x,z)=>w.H(x,z),collide,walls,WL,oyun,keys,setScope,applyView,harita,over:()=>over,uid:()=>benUid,
+ yaw:v=>v===undefined?yaw:yaw=v,pitch:v=>v===undefined?pitch:pitch=v,bakiyor:()=>!!look,fpsTercih:()=>!!prof.fps,kokKoy(){mine.root.position.set(me.x,me.y,me.z);mine.root.rotation.y=me.r;mine.last=null;stickEnd()},ses:()=>ac&&ac.state==='running'?{ac,out,noise}:null,
+ duman:(p,renk,ates)=>sprite(ates?flashTex:softTex,p,ates?2.6:1.5,ates?.45:1.7,renk,{grow:ates?5:2.6,vel:new T.Vector3(rv(1),ates?1:2.2,rv(1))},ates?T.AdditiveBlending:T.NormalBlending),
+ toz:(p,renk)=>sprite(softTex,p,.8,.7,renk,{grow:2.6,vel:new T.Vector3(rv(1.5),.8,rv(1.5))},T.NormalBlending),
+ ez(p){if(netMode&&!isHost)send(hostId,100,{bot:p.id});else credit(strike(p,HPMAX));say('Araçla çarptın!')},ezOyuncu(p){const id=Object.keys(others).find(i=>others[i]===p);if(id){say('Araçla çarptın!');damage(id,HPMAX)}}});return W=w}).catch(e=>{dunyaYuk=null;throw e}));
 // birinci şahıs silahı ve eller
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(60,1,.02,10),vmRoot=new T.Group();vmScene.add(vmRoot);
 vmScene.add(new T.HemisphereLight(0xeaf3ff,0x6b5a40,.85));{const l=new T.DirectionalLight(0xfff1d6,.7);l.position.set(2,3,1);vmScene.add(l)}
@@ -1838,7 +1852,7 @@ function buildViewmodel(){
 function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),fwd=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
 function drawViewmodel(dt){
- if(!me.fps||scoped||me.dead||!playing)return;
+ if(!me.fps||scoped||me.dead||!playing||arac?.ben)return;
  if(!vmGun||vmTeam!==me.team||vmMan!==mine)buildViewmodel();
  const sp=Math.min(1,Math.hypot(me.vx,me.vz)/6);vmBob+=dt*(4+sp*6);vmKick=Math.max(0,vmKick-dt*9);vmFlash-=dt;
  const hitT=mine.t>0&&(mine.act==='yumruk'||mine.act==='tekme')?Math.sin(Math.min(1,mine.t/.3)*Math.PI):0;
@@ -1911,7 +1925,7 @@ const yukle=()=>{$('yuk').lastElementChild.textContent='Harita hazırlanıyor…
 function clearOthers(){W?.halk?.temizle();for(const id in others){scene.remove(others[id].man.root);delete others[id]}}
 // seçilen takımla, temiz bir maça başlar
 function enter(team,online){
- netMode=online;clearOthers();dnyBitti();setScope(false);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
+ netMode=online;clearOthers();dnyBitti();setScope(false);if(arac){arac.sifirla()}setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
  scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
  Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
@@ -1934,17 +1948,17 @@ $('play').onclick=async()=>{
 // ---------- duraklatma, ana sayfaya gidip dönme, çıkış ----------
 const YER=()=>level===3?'Açık Dünya':level?'S Adası':'İkiz Ada';
 let durCiz=0,onayIs=null,anaZaman=0,cikiyor=false,devamKaydi=null;
-function birak(){setScope(false);firing=false;jump=false;stickEnd();for(const k in keys)keys[k]=0}
+function birak(){arac?.birakTus();setScope(false);firing=false;jump=false;stickEnd();for(const k in keys)keys[k]=0}
 function durYaz(a,b,uy){const d=$('dur');d.querySelector('h2').textContent=a;const[p,q]=d.querySelectorAll('p');p.textContent=b||'';p.hidden=!b;q.textContent=uy||'';q.hidden=!uy;$('d4').hidden=!!onayIs||cikiyor;$('donay').hidden=!onayIs&&!cikiyor;d.hidden=false}
 function duraklat(){
- if(!canli||anada)return;onayIs=null;cikiyor=false;birak();if(harita.acik)harita.ac(false);duruyor=true;
+ if(!canli||anada)return;if(!netMode)arac?.sustur();onayIs=null;cikiyor=false;birak();if(harita.acik)harita.ac(false);duruyor=true;
  if(!netMode){kaydet();ac?.suspend?.()}
  durYaz(netMode?'Menü':'Oyun durdu',YER()+(level===3?' · '+W.bolge(me.x,me.z):''),netMode?'Online oyun durmaz: diğer oyuncular ve askerler sana ateş edebilir.':'');
 }
 function devam(){onayIs=null;cikiyor=false;$('dur').hidden=true;if(anada){anada=false;$('menu').hidden=true;$('wrap').classList.remove('menu')}duruyor=false;last=performance.now();ac?.resume?.();if(!netMode)me.safe=Math.max(me.safe,1.5);tuzak()}
 function anaSayfa(){onayIs=null;$('dur').hidden=true;duruyor=true;anada=true;anaZaman=Date.now();$('menu').hidden=false;$('wrap').classList.add('menu');refresh()}
 // maçı kapatır
-function bitirMac(){birak();playing=canli=duruyor=anada=false;$('dur').hidden=true;harita.sifirla();clearOthers();ac?.resume?.();$('menu').hidden=false;$('wrap').classList.add('menu');refresh()}
+function bitirMac(){birak();arac?.sifirla();playing=canli=duruyor=anada=false;$('dur').hidden=true;harita.sifirla();clearOthers();ac?.resume?.();$('menu').hidden=false;$('wrap').classList.add('menu');refresh()}
 function odadanCik(not){try{if(not)sessionStorage.setItem('ucanada-not',not)}catch(e){}location.reload()}
 // onay sorusu: oyunda da ana sayfada da aynı kutu; ana sayfadayken menünün üstüne taşınır
 function sor(a,b,evet,is){$('devet').hidden=false;onayIs=is;$('devet').textContent=evet;$('dhayir').textContent='Vazgeç';durKutu();durYaz(a,b)}
@@ -1972,7 +1986,7 @@ addEventListener('popstate',()=>{
 let tostT;function tost(t,s=2500){const k=$('tost');k.textContent=t;k.hidden=false;clearTimeout(tostT);tostT=setTimeout(()=>k.hidden=true,s)}
 // ---------- kaldığın yerden devam: tek oyunculu maç telefona kaydedilir ----------
 const KAYIT='ucanada-kayit';
-function kaydet(){if(!canli||netMode||over)return;const n=harita.nav,y=v=>Math.round(v*100)/100;try{localStorage.setItem(KAYIT,JSON.stringify({v:1,t:Date.now(),level,team:me.team,x:y(me.x),y:y(me.y),z:y(me.z),yaw:y(yaw),hp:me.ko?0:me.hp,mag:me.mag,yedek:me.yedek,money:me.money,kills:me.kills,mins:y(mins),nav:n&&!me.ko?{x:n.hedef.x,z:n.hedef.z,ad:n.ad}:null}))}catch(e){}}
+function kaydet(){if(!canli||netMode||over)return;const n=harita.nav,y=v=>Math.round(v*100)/100;try{localStorage.setItem(KAYIT,JSON.stringify({v:1,t:Date.now(),level,team:me.team,x:y(me.x),y:y(me.y),z:y(me.z),yaw:y(yaw),hp:me.ko?0:me.hp,mag:me.mag,yedek:me.yedek,money:me.money,kills:me.kills,mins:y(mins),nav:n&&!me.ko?{x:n.hedef.x,z:n.hedef.z,ad:n.ad}:null,arac:level===3&&arac?arac.kayit():null}))}catch(e){}}
 function kayitSil(){try{localStorage.removeItem(KAYIT)}catch(e){}}
 function kayitOku(){try{const k=JSON.parse(localStorage.getItem(KAYIT));return k&&k.v===1&&[0,1,3].includes(k.level)&&[k.x,k.y,k.z,k.hp,k.mag,k.yedek,k.money,k.kills].every(Number.isFinite)?k:null}catch(e){return null}}
 function donusYaz(){const b=$('donus'),k=canli?null:kayitOku();b.hidden=!canli&&!k;if(b.hidden)return;b.firstElementChild.textContent=canli?'OYUNA DÖN':'KALDIĞIN YERDEN DEVAM ET';b.lastElementChild.textContent=canli?YER():''}
@@ -1983,7 +1997,7 @@ async function kayittanDevam(k){
  prof.ulke=k.team?1:0;store.set(prof);ulkeGoster();refresh();
  try{await $('play').onclick();if(!canli)return;
   mins=(k.mins||720)%1440;me.money=k.money;me.kills=k.kills;me.mag=Math.max(0,Math.min(SARJOR,k.mag|0));me.yedek=Math.max(0,Math.min(YEDEK,k.yedek|0));mermiYaz();
-  if(k.hp>0){me.hp=Math.min(HPMAX,k.hp);const o={x:k.x,z:k.z};inside(o,.6);me.x=o.x;me.z=o.z;const g=surfaceY(o.x,o.z);me.y=k.y>g-.5&&k.y<g+30?k.y:g;yaw=k.yaw||0;me.r=yaw+Math.PI;mine.root.position.set(me.x,me.y,me.z);if(level===3)W.sifirla();
+  if(k.hp>0){me.hp=Math.min(HPMAX,k.hp);const o={x:k.x,z:k.z};inside(o,.6);me.x=o.x;me.z=o.z;const g=surfaceY(o.x,o.z);me.y=k.y>g-.5&&k.y<g+30?k.y:g;yaw=k.yaw||0;me.r=yaw+Math.PI;mine.root.position.set(me.x,me.y,me.z);if(level===3){W.sifirla();try{arac.yukle(k.arac);if(arac.ben){me.x=arac.ben.x;me.z=arac.ben.z;me.y=arac.ben.y;yaw=arac.ben.r+Math.PI}}catch(e){console.error(e)}}
    if(k.nav&&level===3)try{harita.basla(harita.yolBul(me,k.nav),k.nav.ad||'Hedef')}catch(e){}}
   me.safe=5;if(!me.mag)sarjorDegistir();say('Kaldığın yerden devam')}
  finally{devamKaydi=null}}
@@ -2024,7 +2038,8 @@ function trackTrails(dt){
  for(const id of trails.keys())if(!live.has(id))trails.delete(id);
 }
 const askerler=()=>level===3?[...W.halk.S.filter(p=>!p.pas),...insanlar().filter(p=>p!==me&&(p.team===me.team||dny.ping))]:Object.values(others);
-const harita=haritaKur({$,me,others,TEAMS,flags,trails,groundH,tooSteep,walls,trunksNear,say,WL,askerler,paintWorld,level:()=>level,W:()=>W,yaw:()=>yaw,turned:()=>turned});
+const harita=haritaKur({$,me,others,TEAMS,flags,trails,groundH,tooSteep,walls,trunksNear,say,WL,askerler,paintWorld,level:()=>level,W:()=>W,yaw:()=>yaw,turned:()=>turned,arac:()=>level===3?arac:null,genis:q=>collide(q,2.4,groundH(q.x,q.z)),simge:(g,k,a)=>aracSimge(g,k,a)});
+const aracSimge=(g,k,a)=>{g.fillStyle=a.bozuk?'#6b6b6b':TEAMS[a.t].css;g.strokeStyle=a.bozuk?'#333':'#fff';g.lineWidth=1.3*k;g.beginPath();g.rect(-3.6*k,-6.2*k,7.2*k,12.4*k);g.fill();g.stroke();g.fillStyle='#10202e';g.fillRect(-2.4*k,.6*k,4.8*k,2.4*k)};
 function drawMap(){
  const s=1.4;map.setTransform(1.5,0,0,1.5,0,0);map.fillStyle=level?'#2b6478':'#3d78ad';map.fillRect(0,0,208,208);
  map.save();map.translate(104,104);map.rotate(yaw);map.translate(-me.x*s,-me.z*s);
@@ -2032,6 +2047,7 @@ function drawMap(){
  const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(x*s,z*s,r,0,7);map.fill()};
  if(harita.nav)harita.yolCiz(map,harita.nav,1.6,s);
  for(const k of coins)if(k.visible)dot(k.position.x,k.position.z,'#e0a800',4);
+ if(level===3)for(const a of arac.L){if(a===arac.ben||Math.abs(a.x-me.x)>72||Math.abs(a.z-me.z)>72)continue;map.save();map.translate(a.x*s,a.z*s);map.rotate(-a.r);aracSimge(map,1.5,a);map.restore()}
  for(const p of askerler()){if(level===3&&(Math.abs(p.x-me.x)>70||Math.abs(p.z-me.z)>70)){if(p.uid&&!p.ko){const a=Math.atan2(p.x-me.x,p.z-me.z);map.strokeStyle='#fff';dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,'#fff',9);dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,TEAMS[p.team].css,6.5)}continue}if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
  // bayraklar haritanın dışındaysa kenarında gösterilir
  if(level!==3)for(const f of flags){let dx=(f.x-me.x)*s,dz=(f.z-me.z)*s;const d=Math.hypot(dx,dz);if(d>88){dx*=88/d;dz*=88/d}
@@ -2054,8 +2070,9 @@ function loop(now){
   if(level)inside(ghost,-20);else{ghost.x=Math.max(-75,Math.min(75,ghost.x));ghost.z=Math.max(-170,Math.min(170,ghost.z))}
   ghost.y=Math.max(groundH(ghost.x,ghost.z)+1,Math.min(60,ghost.y));me.tap=false;
  }
- stepHeal(dt,n>.15&&!me.ko);me.safe-=dt;stepFlags(dt);cool-=dt;stepMermi(dt);if(!scoped&&(firing||keys.KeyF))attack('ates');
+ if(!arac?.ben)stepHeal(dt,n>.15&&!me.ko);me.safe-=dt;stepFlags(dt);cool-=dt;stepMermi(dt);if(!scoped&&(firing||keys.KeyF))attack('ates');
  if(scoped&&(me.dead||over))setScope(false);
+ if(level===3&&arac.ben){arac.sur(dt,x);kademeSec(0,0);stepStamina(dt,false);me.tap=false;if(arac.ben)mine.root.position.set(me.x,me.y,me.z)}else{
  if(me.raft!=null&&(!level||level===3))me.raft=null;const riding=me.raft!=null;
  const moving=!riding&&!me.dead&&!healing&&n>.15,kicking=mine.act==='tekme'&&mine.t>0;
  if(me.dead&&me.st)me.st=0,$('cr').classList.remove('on');
@@ -2088,6 +2105,7 @@ function loop(now){
  if(me.y<-60){Object.assign(me,{x:0,y:12,z:0,vy:0});damageMe(25);}
  mine.root.position.set(me.x,me.y,me.z);mine.root.rotation.y=me.r;me.peek=me.st===1&&(scoped||mine.act==='ates'&&mine.t>0)&&nearCover();
  mine.raft=riding&&!me.ko;mine.ready=scoped;mine.stance=riding?1:swimming(me.x,me.z,me.y)?2:me.peek?0:me.st;animate(mine,dt,!me.ground);
+ }
  if(level===3)W.halk.step(dt);
  for(const id in others){const p=others[id];
   const own=!netMode||p.dny||p.bot&&isHost;if(own&&p.bot&&!p.dny)botThink(id,p,dt);
@@ -2098,6 +2116,7 @@ function loop(now){
   if(p.fire){p.burst=3;p.burstFoe=p.fire;p.burstT=0;p.fire=null}
   if(p.burst>0&&!p.ko){p.burstT-=dt;if(p.burstT<=0){p.burstT=.12;p.burst--;botShot(id,p,p.burstFoe)}}
  }
+ if(level===3)arac.step(dt);
  for(const k of coins){k.rotation.z+=dt*3;if(k.visible&&!me.ko&&Math.hypot(k.position.x-me.x,k.position.z-me.z)<1.3&&Math.abs(me.y+1-k.position.y)<1.6){k.visible=false;me.money+=100;setTimeout(()=>k.visible=true,20000)}}
  const dist=5.8-mine.p*.4,fx=me.x+Math.cos(yaw)*1.1,fz=me.z-Math.sin(yaw)*1.1,fy=me.y+(me.ko===1?1:2.55-mine.c*.6-mine.p*1.5);
  cam.position.set(fx+Math.sin(yaw)*Math.cos(pitch)*dist,Math.max(groundH(me.x+Math.sin(yaw)*dist*Math.cos(pitch),me.z+Math.cos(yaw)*dist*Math.cos(pitch))<=me.y+1?.4:me.y+2,fy+Math.sin(pitch)*dist),fz+Math.cos(yaw)*Math.cos(pitch)*dist);
@@ -2108,6 +2127,7 @@ function loop(now){
   if(level===3){const t=W.kamera(from,ok);if(t<1)ok.lerpVectors(from,ok.clone(),Math.max(.04,t-.03));ok.y=Math.min(ok.y,W.tavan(ok.x,ok.z))}
   ok.y=Math.max(ok.y,groundH(ok.x,ok.z)+.7,WL+.45);cam.position.copy(ok)}if(inTunnel(cam.position)||inTunnel(me))cam.position.y=Math.min(cam.position.y,5.8);if(level&&level!==3&&cam.position.distanceTo(new T.Vector3(fx,fy,fz))<.5)cam.position.y+=.6;cam.lookAt(fx,fy,fz);cam.updateMatrixWorld();
  if(ghost){cam.position.set(ghost.x,ghost.y,ghost.z);cam.lookAt(ghost.x-Math.sin(yaw)*Math.cos(pitch),ghost.y-Math.sin(pitch),ghost.z-Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld()}
+ else if(level===3&&arac.ben)arac.kamera(dt);
  else if((scoped||me.fps)&&!me.ko){const e=eyePos();cam.position.copy(e);cam.lookAt(e.x-Math.sin(yaw)*Math.cos(pitch),e.y-Math.sin(pitch),e.z-Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld()}
  {const tx=52/2048,at=ghost||me,sx=Math.round(at.x/tx)*tx,sz=Math.round(at.z/tx)*tx;const sy=level?Math.round(at.y/4)*4:0;sun.position.set(sx+20,sy+35,sz+10);sun.target.position.set(sx,sy,sz)}
  mins=(mins+dt)%1440;
@@ -2138,7 +2158,7 @@ if(firebaseConfig){
  $('gout').onclick=()=>U.signOut(auth).catch(e=>{$('gnote').textContent='Çıkış yapılamadı: '+(e.code||e.message)});
  joinOnline=async({team,code,join})=>{
   const user=auth.currentUser||await googleGiris();
-  const playersIn=async r=>(await D.get(D.ref(db,'rooms/'+r+'/players'))).val()||{};
+  benUid=user.uid;const playersIn=async r=>(await D.get(D.ref(db,'rooms/'+r+'/players'))).val()||{};
   const full=list=>Object.entries(list).filter(([id,q])=>id!==user.uid&&(pick.tur==='dunya'||(q.tm?1:0)===team)).length>=4;
   const D3=pick.tur==='dunya',L='L'+(D3?3:pick.level)+'-';let room=code&&L+code;
   if(!room){for(let i=1;i<=20&&!room;i++)if(!full(await playersIn(L+'R'+i)))room=L+'R'+i;if(!room){refresh('Bütün odalar dolu, birazdan tekrar dene.');return}}
@@ -2152,14 +2172,14 @@ if(firebaseConfig){
   // başka birinin yönettiği karakterin (oyuncu ya da bot) son durumunu uygular
   const apply=(id,q,bot)=>{
    if(!others[id]){const name=String(q.name||'Oyuncu').slice(0,16);others[id]={bot,n:+q.n||0,team:q.tm?1:0,man:stickman(UNIFORM,name,q.tm?1:0),hp:HPMAX,ko:0,angry:0,cool:1,lane:+id.slice(3)%3||0}}
-   const p=others[id];Object.assign(p,{st:+q.st||0,x:+q.x||0,y:+q.y||0,z:+q.z||0,r:+q.r||0,hp:+q.hp||0,ko:+q.ko||0,j:+q.j||0,rf:D3?0:+q.rf||0});if(D3&&!bot){p.uid=id;if(p.sy!==+q.rf){p.sy=+q.rf||0;p.gordu=performance.now()}}p.man.ko=p.ko;p.man.dead=p.ko>0;p.man.hl=!!q.hl;
+   const p=others[id];Object.assign(p,{st:+q.st||0,x:+q.x||0,y:+q.y||0,z:+q.z||0,r:+q.r||0,hp:+q.hp||0,ko:+q.ko||0,j:+q.j||0,rf:D3?0:+q.rf||0});if(D3&&!bot){arac.agOku(id,String(q.a||''),p);p.uid=id;if(p.sy!==+q.rf){p.sy=+q.rf||0;p.gordu=performance.now()}}p.man.ko=p.ko;p.man.dead=p.ko>0;p.man.hl=!!q.hl;
    if(+q.n!==p.n){p.n=+q.n;p.man.act=String(q.a);p.man.t=q.a==='tekme'?KICK_TIME:q.a==='sarjor'?DEGIS:.3;p.man.dustu=false;
     if(q.a==='ates'){if(D3)W.halk.sesEkle(p.x,p.z);p.man.root.position.set(p.x,p.y,p.z);p.man.root.rotation.y=p.r;p.man.stance=p.st||0;animate(p.man,0,false);p.man.root.updateMatrixWorld(true);
      const o=p.man.muzzle.getWorldPosition(new T.Vector3());shot(p.man,o.add(new T.Vector3(Math.sin(p.r)*60,0,Math.cos(p.r)*60)))}}
   };
   let oyuncular={};
   hostSec=()=>{const once=isHost;hostId=Object.keys(oyuncular).filter(id=>id!==user.uid&&!others[id]?.yok).map(id=>[+oyuncular[id].j||0,id]).concat([[joinedAt,user.uid]]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
-   isHost=hostId===user.uid;if(!D3){if(isHost)syncBots()}else if(isHost&&!once)W.halk.devral();else if(!isHost&&once&&askerler_)W.halk.al(askerler_)};
+   isHost=hostId===user.uid;if(!D3){if(isHost)syncBots()}else if(isHost&&!once){W.halk.devral();for(const a of arac.L)a.son=null}else if(!isHost&&once&&askerler_)W.halk.al(askerler_)};
   let askerler_=null;D.onValue(at('players'),s=>{
    const all=s.val()||{};
    for(const id in others)if(!others[id].bot&&!all[id])removeOther(id);
@@ -2168,7 +2188,7 @@ if(firebaseConfig){
    oyuncular=all;hostSec();
   });
   D.onValue(at('bots'),s=>{
-   if(D3){askerler_=s.val()||{};if(!isHost)W.halk.al(askerler_);return}
+   if(D3){askerler_=s.val()||{};if(!isHost){W.halk.al(askerler_);arac.al(askerler_)}return}
    if(isHost)return;const all=s.val()||{};
    for(const id in others)if(others[id].bot&&!all[id])removeOther(id);
    for(const id in all)apply(id,all[id],true);
@@ -2190,8 +2210,8 @@ if(firebaseConfig){
    D.remove(h.ref)}));
   const n=v=>Math.round(v*100)/100;
   setInterval(()=>{
-   D.set(mine_,{x:n(me.x),y:n(me.y),z:n(me.z),r:n(me.r),name:myName,hp:me.hp,ko:me.ko,hl:!!mine.hl,a:me.a,n:me.n,st:mine.stance,tm:me.team,j:joinedAt,rf:D3?dny.olum%1000+dny.skor[0]*1e3+dny.skor[1]*1e6+(Math.floor(performance.now()/1000)%8)*1e9:me.raft!=null?me.raft+1:0});
-   if(D3){const an=performance.now();if(an-sonAn>3000)for(const id in others)if(others[id].uid)others[id].gordu=an;sonAn=an;if(isHost){const g=W.halk.gonder();if(g)D.update(at('bots'),g)}}
+   D.set(mine_,{x:n(me.x),y:n(me.y),z:n(me.z),r:n(me.r),name:myName,hp:me.hp,ko:me.ko,hl:!!mine.hl,a:D3&&arac.kod()||me.a,n:me.n,st:arac?.ben?0:mine.stance,tm:me.team,j:joinedAt,rf:D3?dny.olum%1000+dny.skor[0]*1e3+dny.skor[1]*1e6+(Math.floor(performance.now()/1000)%8)*1e9:me.raft!=null?me.raft+1:0});
+   if(D3){const an=performance.now();if(an-sonAn>3000)for(const id in others)if(others[id].uid)others[id].gordu=an;sonAn=an;if(isHost){const g=W.halk.gonder(),k=arac.gonder();if(g||k)D.update(at('bots'),{...g,...k})}}
    else if(isHost){const list={};for(const id in others){const p=others[id];if(p.bot)list[id]={x:n(p.x),y:n(p.y||0),z:n(p.z),r:n(p.r),name:(BOT_NAMES[+id.slice(3)%7]+' 🤖'),hp:p.hp,ko:p.ko,hl:!!p.man.hl,a:p.a||'',n:p.n||0,st:p.st||0,tm:p.team}}D.set(at('bots'),list)}
   },100);
   if(code)say('Oda kodu: '+code);
