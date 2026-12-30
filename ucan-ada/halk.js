@@ -62,6 +62,8 @@ const sokak=D.seh.map((S,t)=>S.sok.map(([ad,,p])=>cizgi(p,t+1))),patika={};for(c
 {const E=new Set(W.urfa.V.age);sokak[2]=[];W.urfa.ag.forEach((p,i)=>{const q=cizgi(p,E.has(i)?3:0);if(E.has(i))sokak[2].push(q)})} // Urfa yolları: 3 yayaların taş sokakları, ötekiler yalnız navigasyon
 // Gölbaşı Parkı'nın gezi yolları
 sokak[3]=W.urfa.site.gezi.map(p=>cizgi(p,4));
+// kaldırımlar ve karşıya geçişler
+sokak[4]=W.urfa.V.yaya.map(p=>cizgi(p.filter(([x,z])=>{const q={x,z};oyun.temas(q,.35);return Math.hypot(q.x-x,q.z-z)<.05}),5)).filter(l=>l.length>1);const gecit=W.urfa.V.zeb;
 
 for(let i=0;i<dug.length;i++){const d=dug[i];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const j of kova.get(kk(d.x+a*8,d.z+b*8))||[])if(j>i&&uz(d,dug[j])<6.5)bag(i,j)}
 const yakin=(x,z,f)=>{let b=-1,bd=1e9;for(let i=0;i<dug.length;i++){if(f&&!f(dug[i],i))continue;const d=(dug[i].x-x)**2+(dug[i].z-z)**2;if(d<bd){bd=d;b=i}}return b};
@@ -69,6 +71,8 @@ function rota(a,b,ceza){ // A*
  const g=new Float32Array(dug.length).fill(1e9),e=new Int32Array(dug.length).fill(-1),bit=new Uint8Array(dug.length),y=[[0,a]];g[a]=0;const B=dug[b];
  while(y.length){let m=0;for(let i=1;i<y.length;i++)if(y[i][0]<y[m][0])m=i;const i=y[m][1];y[m]=y[y.length-1];y.pop();if(bit[i])continue;bit[i]=1;if(i===b)break;for(const[j,d]of dug[i].k){const q=g[i]+d*(ceza?ceza(dug[j],j):1);if(q<g[j]){g[j]=q;e[j]=i;y.push([q+uz(dug[j],B),j])}}}
  if(e[b]<0&&a!==b)return null;const r=[];for(let i=b;i>=0;i=e[i])r.push(i);return r.reverse()}
+for(const[x,z,a,w]of gecit){const e=[-1,1].map(s=>yakin(x+Math.cos(a)*(w/2+1.6)*s,z-Math.sin(a)*(w/2+1.6)*s,q=>q.tur===5));if(uz(dug[e[0]],dug[e[1]])<w+12)bag(e[0],e[1])}
+for(const l of sokak[4])for(const u of[l[0],l[l.length-1]]){let b=-1,bd=60;for(let i=0;i<dug.length;i++){const q=dug[i];if(q.tur!==5||l.includes(i))continue;const d=uz(q,dug[u]);if(d<bd){bd=d;b=i}}if(b>=0)bag(u,b)} // köşelerde karşı kaldırıma
 // ---------- askerler ----------
 const S=[],yon=t=>D.seh[t].yon,yerel=(t,a,b)=>{const[x,z,,,r]=yon(t),c=Math.cos(r),s=Math.sin(r);return{x:x+a*c+b*s,z:z-a*s+b*c}};
 function asker(t,gorev,o={}){const p={id:'d'+S.length,bot:true,dny:true,team:t,hp:HPMAX,ko:0,angry:0,cool:1+R()*2,n:0,a:'',x:0,y:0,z:0,r:0,st:0,man:null,gorev,faz:R(),v:0,yan:(R()-.5)*2.4,dk:R()*.3,...o};S.push(p);return p}
@@ -171,10 +175,10 @@ for(const t of[0,1]){const E=W.seh.esya.filter(e=>e.t===t),bn=E.filter(e=>e.tur=
  if(at_)for(let i=0;i<3;i++){const a=i*1.7+2.6;ekle('isinan',i%2,{px:at_.x+Math.sin(a)*3.3,pz:at_.z+Math.cos(a)*3.3,pr:a+Math.PI})}
  for(let i=0;siv.filter(s=>s.t===t).length<SAYI;i++)ekle('gezen',i%2)}
 // ---------- Urfa City sivilleri: günlük giysili, puşili şalvarlı, uzun elbiseli, fistanlı ----------
-const EVL=[...D.seh,{ev:W.urfa.V.ev.map(e=>[e[0],e[1],e[3],e[4],e[2]])}];EVL[3]=EVL[2];
+const EVL=[...D.seh,{ev:W.urfa.V.ev.map(e=>[e[0],e[1],e[3],e[4],e[2]])}];EVL[3]=EVL[2];EVL[4]={ev:W.urfa.V.apt.filter(e=>e[6]===4||e[6]===6).map(e=>[e[0],e[1],e[3],e[4],e[2]])};
 {const U=l=>l.map(renk),MR=[[U([0xc9ced4,0x5a6e86,0x8a8d90,0x37424e,0xd8cdb8,0x6f3a34]),U([0x1a2438,0x24262a,0x4a4438,0x33405a])],[U([0x1c1c1e,0x3a3228,0x2a3040,0x4a3a2c]),U([0x57503f,0x33302c,0x6a6250,0x2b3038])],[U([0x3a4a5e,0x4a3a44,0x5a5a50,0x2f3a34,0x6a5648,0x22262e]),U([0x222222])],[U([0x8a1236,0x4a1f7a,0x0f5a5e,0xa8641a,0x1f3f86,0x8a2a6a]),U([0x1a0f30,0x3a0a14,0x0c2a26,0x101010])]],OR=[[0],[0,0,1,2,2,0],[1,6,5,3,7,4],[1,0,7,1,4]],yr=t=>R()<.5?(R()<.55?1:0):(R()<.5?3:2);
  const ek_=(t,is,m,o={})=>siv.push({t,k:m>>1,m:4+m,or:sec(OR[m]),is,x:0,y:0,z:0,r:0,v:0,faz:R(),kare:'dur',A:sec(MR[m][0]),B:sec(MR[m][1]),olcek:.95+R()*.09,yan:(R()<.5?-1:1)*(.7+R()*1.1),korku:0,...o});
- for(let i=0;i<40;i++)ek_(2,'gezen',yr());for(let i=0;i<14;i++)ek_(3,'gezen',yr());
+ for(let i=0;i<40;i++)ek_(2,'gezen',yr());for(let i=0;i<14;i++)ek_(3,'gezen',yr());for(let i=0;i<64;i++)ek_(4,'gezen',R()<.8?(R()<.58?0:2):yr(),{yan:(R()<.5?-1:1)*(.15+R()*.6)});
  // Gümrük Hanı'nda çay içenler, çarşıda satıcılar, avluda ve hanın kapısında sohbet edenler
  W.urfa.eski.oturak.forEach((q,i)=>{if((i*7)%10<6)ek_(2,'oturan',(i*3)%5<3?1:0,{px:q.x,pz:q.z,pr:q.r,kalir:true,oy:-.13})});
  W.urfa.eski.satici.forEach((q,i)=>ek_(2,'satici',i%3?1:0,{px:q.x,pz:q.z,pr:q.r,kalir:true}));
@@ -183,7 +187,7 @@ function gez(s){const a=s.dg??yakin(s.x,s.z,q=>q.tur===s.t+1);let b;for(let i=0;
 function sivBasla(s,ilk){s.korku=0;s.bekle=0;if(ilk&&uykuda(s)){eve(s);s.x=s.kapi.x;s.z=s.kapi.z;s.durum='ev';otur_(s);return}s.kare='dur';s.kos=0;if(s.px!=null){s.x=s.px;s.z=s.pz;s.r=s.pr;s.durum='is'}else{s.dg=sec(sec(sokak[s.t]));s.x=dug[s.dg].x;s.z=dug[s.dg].z;gez(s);if(s.yol)s.s=R()*s.L;s.durum='gez';if(s.yol){const q=nokta(s,s.s);s.x=q.x+Math.cos(q.a)*s.yan;s.z=q.z-Math.sin(q.a)*s.yan;s.r=q.a}}otur_(s)}
 function kac(s,k){s.korku=9+R()*5;if(s.durum==='kac'&&s.yol&&s.s<s.L)return;const a=yakin(s.x,s.z,q=>q.tur===s.t+1),uy=Math.atan2(s.x-k.x,s.z-k.z);let b=-1,bs=-1e9;for(let i=0;i<26;i++){const n=sec(sec(sokak[s.t])),q=dug[n],d=uz(q,s);if(d<22||d>95)continue;const p=uz(q,k)*1.1+Math.cos(Math.atan2(q.x-s.x,q.z-s.z)-uy)*38-d*.25;if(p>bs){bs=p;b=n}}
  const y=b>=0&&rota(a,b,q=>(q.tur===s.t+1?1:4)*(uz(q,k)<11?7:1));if(y&&y.length>1){while(y.length>2&&uz(dug[y[0]],k)<uz(dug[y[1]],k)&&uz(dug[y[0]],s)<5)y.shift();yolKoy(s,y);s.durum='kac'}else s.durum='sin'}
-siv.forEach((s,i)=>{s.sr=i*7+3;s.uy=(i*.618)%1*1.5});for(const t of[0,1,2]){let n=0;for(const s of siv)if(s.t===t&&(s.is==='isinan'||s.is==='gezen'&&n++<(t>1?9:2)))s.kalir=true}
+siv.forEach((s,i)=>{s.sr=i*7+3;s.uy=(i*.618)%1*1.5});for(const t of[0,1,2,4]){let n=0;for(const s of siv)if(s.t===t&&(s.is==='isinan'||s.is==='gezen'&&n++<(t>2?18:t>1?9:2)))s.kalir=true}
 let sivK=0;
 // gece: çoğu evine girer, sabah kapısından çıkıp işine döner; şehir başına birkaç kişi dışarıda kalır
 function eve(s){const E=EVL[s.t].ev,e=s.ev??=E[s.sr%E.length],kx=e[0]+Math.sin(e[4])*(e[3]/2+.9),kz=e[1]+Math.cos(e[4])*(e[3]/2+.9);s.kapi={x:kx,z:kz};const y=rota(yakin(s.x,s.z,q=>q.tur===s.t+1),yakin(kx,kz,q=>q.tur===s.t+1),q=>q.tur===s.t+1?1:9);if(y&&y.length>1)yolKoy(s,y);else s.yol=null;s.durum='eve';s.bekle=0}
