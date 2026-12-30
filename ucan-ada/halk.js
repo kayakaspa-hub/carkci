@@ -86,7 +86,7 @@ const cz=(r)=>(q,i)=>r===0?1:r===1?(Math.abs(q.z)<420&&H(q.x,q.z)>45?3.2:1):(Mat
 const GUZ=[0,1].map(t=>[1,2].map(r=>rota(sarayDug[t],merkezDug[1-t],cz(r))));
 function sevk(b,ilk){yolKoy(b,GUZ[b.t][b.b]);b.durum='yuru';if(ilk)b.s=b.L*(b.b?.44:.2)}
 function devriyeYol(e){const t=e.t;let a=e.yol?e.yol[e.yol.length-1]:sec(sec(sokak[t])),b;for(let i=0;i<9;i++){b=sec(sec(sokak[t]));if(uz(dug[a],dug[b])>45)break}const y=rota(a,b,q=>q.tur===t+1?1:6);if(y&&y.length>1)yolKoy(e,y)}
-function dogur(p,ilk){p.hp=HPMAX;p.ko=0;p.angry=0;p.hedef=null;p.donus=null;p.sayildi=0;p.pas=false;p.av=null;p.olum=0;p.st=0;p.v=0;if(p.man){p.man.ko=0;p.man.dead=false;p.man.last=null}
+function dogur(p,ilk){p.hp=HPMAX;p.ko=0;p.angry=0;p.hedef=null;p.donus=null;p.sayildi=0;p.mag=20;p.pas=false;p.av=null;p.olum=0;p.st=0;p.v=0;if(p.man){p.man.ko=0;p.man.dead=false;p.man.last=null}
  if(p.gorev==='nobet'){p.x=p.nx;p.z=p.nz;p.r=p.nr}
  if(p.gorev==='avci'){const q=savasYeri(p.team);p.x=q.x;p.z=q.z}
  else if(!ilk){const q=yerel(p.team,(R()-.5)*16,yon(p.team)[3]/2+13+R()*6);p.x=q.x;p.z=q.z;p.donus=p.gorev==='nobet'?{x:p.nx,z:p.nz}:null}otur_(p)}
@@ -113,6 +113,8 @@ function atesEt(p,o){const d=uz(p,o),ben=insanMi(o),yk=ben?0:Math.min(p.uzk??1e9
  if(hit&&!cv){const r=R();vur(o,r<.06?DMG.kafa:r<.55?DMG.govde:DMG.uzuv,p)}}
 // silah sesi: yakındaki siviller kaçar
 const sesler=[];function ses(x,z){if(sesler.length<6)sesler.push({x,z})}
+// 20 mermide bir şarjör değiştirir, bu sırada ateş edemez
+function sarjorDegis(p){p.mag=20;p.seri=0;p.cool=oyun.DEGIS+.4;p.n++;p.a='sarjor';if(p.man){p.man.act='sarjor';p.man.t=oyun.DEGIS;p.man.dustu=false}}
 function ara(p){const M=p.angry>0?78:p.gorev==='nobet'?52:60;let b=null,bd=M;
  for(const o of S){if(o.team===p.team||o.ko)continue;const dx=o.x-p.x,dz=o.z-p.z;if(dx>bd||dx<-bd||dz>bd||dz<-bd)continue;const d=Math.hypot(dx,dz);if(d<bd){bd=d;b=o}}
  for(const o of insan)if(o.team!==p.team&&!o.ko&&!((o.safe||0)>0)){let d=uz(p,o)*(p.angry>0?.6:1)*(o.st===2?1.7:o.st===1?1.25:1);const on=Math.cos(Math.atan2(o.x-p.x,o.z-p.z)-p.r);if(on<-.2&&!(p.angry>0)&&!o.gurultu)d*=2.2;if(d<bd){b=o;bd=d}}
@@ -133,7 +135,7 @@ function dusun(p,dt){
   else{p.r=don(p.r,yz,Math.min(1,dt*10));p.v*=.7;p.dur=(p.dur??0)-dt;if(p.dur<-1.4)p.dur=1.5+R()*2.5;
    if(p.dur<0&&p.gorev!=='nobet'){p.st=0;p.taraf=p.taraf||1;const bx=p.x,bz=p.z,h=yz+1.57*p.taraf;p.x+=Math.sin(h)*2.6*dt;p.z+=Math.cos(h)*2.6*dt;if(siniri(p,bx,bz)||R()<dt*.5)p.taraf*=-1;p.v=2.6}else p.st=(p.faz*10|0)%2;
    if(p.cool<=0&&p.gor>0&&(!insanMi(o)||oyuncuya<4)){p.cool=1.3+R()*1.5;p.seri=3;p.seriT=0;if(insanMi(o))oyuncuya++}}
-  if(p.seri>0){p.seriT-=dt;if(p.seriT<=0){p.seriT=.13;p.seri--;if(!o.ko)atesEt(p,o)}}
+  if(p.seri>0){p.seriT-=dt;if(p.seriT<=0){p.seriT=.13;p.seri--;if(!o.ko){atesEt(p,o);p.mag=(p.mag??20)-1;if(p.mag<=0)sarjorDegis(p)}}}
   otur_(p);return}
  p.st=0;p.seri=0;
  if(p.donus){if(yuru(p,p.donus.x,p.donus.z,4.6,dt,true)||uz(p,p.donus)<.6)p.donus=null;otur_(p);return}
@@ -209,7 +211,7 @@ function al_(l){for(const p of S){const q=l&&l[p.id];if(!q){if(!p.pas)pasif(p);c
  const yeni=p.pas;if(yeni){p.pas=false;p.x=+q.x||0;p.z=+q.z||0;p.r=+q.r||0;p.n=+q.n||0;p.ko=0;p.olum=0;p.hx=p.x;p.hz=p.z;p.iz=0;otur_(p)}
  if(q.x!==p.hx||q.z!==p.hz){p.hx=+q.x||0;p.hz=+q.z||0;p.iz=uz(p,me)<180?.28:2.1;if(Math.hypot(p.hx-p.x,p.hz-p.z)>40){p.x=p.hx;p.z=p.hz;if(p.man)p.man.last=null}}
  p.hr=+q.r||0;p.hp=+q.hp||0;p.st=(+q.st||0)&3;p.hedef=(+q.st||0)&4?p:null;const ko=+q.ko||0;if(ko!==p.ko){p.ko=ko;p.olum=0;if(p.man){p.man.ko=ko;p.man.dead=ko>0}}
- if(+q.n!==p.n){p.n=+q.n||0;const d=uz(p,me);if(d<190&&!p.ko){let m=p.man;if(m){m.act='ates';m.t=.45}else{m=sahte;m.root.position.set(p.x,p.y,p.z);m.root.rotation.y=p.hr}oyun.shot(m,new T.Vector3(p.x+Math.sin(p.hr)*45,p.y+1.8,p.z+Math.cos(p.hr)*45),null);ses(p.x,p.z)}}}}
+ if(+q.n!==p.n){p.n=+q.n||0;const d=uz(p,me);if(q.a==='sarjor'){if(p.man){p.man.act='sarjor';p.man.t=oyun.DEGIS;p.man.dustu=false}}else if(d<190&&!p.ko){let m=p.man;if(m){m.act='ates';m.t=.45}else{m=sahte;m.root.position.set(p.x,p.y,p.z);m.root.rotation.y=p.hr}oyun.shot(m,new T.Vector3(p.x+Math.sin(p.hr)*45,p.y+1.8,p.z+Math.cos(p.hr)*45),null);ses(p.x,p.z)}}}}
 function izle(dt){for(const p of S){if(p.pas)continue;if(p.ko)p.olum+=dt;const bx=p.x,bz=p.z;if(p.iz>0){const k=Math.min(1,dt/p.iz);p.x+=(p.hx-p.x)*k;p.z+=(p.hz-p.z)*k;p.iz-=dt}p.r=don(p.r,p.hr??p.r,Math.min(1,dt*8));p.v+=(Math.hypot(p.x-bx,p.z-bz)/Math.max(dt,.001)-p.v)*Math.min(1,dt*6);otur_(p)}}
 // yönetim başka telefondan bu telefona geçti
 function devral(){if(!barissiz&&S.every(p=>p.pas)){sifirla(true);return}for(const p of S){p.son=null;p.hedef=null;p.yol=null;p.iz=0;p.bk=0;if(p.pas&&!barissiz)dogur(p)}if(barissiz){for(const p of S)if(!p.pas&&p.gorev!=='avci'){p.asil=p.gorev;p.gorev='avci'}return}
