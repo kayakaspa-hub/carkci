@@ -190,7 +190,7 @@ const map=document.createElement('canvas');map.width=864;map.height=1404;{const 
  for(const e of[...S.ev,S.yon]){g.save();g.translate((e[0]-X0)*k,(e[1]-Z0)*kz);g.rotate(-e[4]);g.fillStyle=e===S.yon?(S.s>0?'#7a2f1c':'#1f3158'):S.s>0?'#a8472e':'#4a3a30';g.strokeStyle='rgba(20,14,10,.8)';g.lineWidth=.8;g.fillRect(-e[2]/2*k,-e[3]/2*k,e[2]*k,e[3]*k);g.strokeRect(-e[2]/2*k,-e[3]/2*k,e[2]*k,e[3]*k);g.restore()}}}
 ilerle(92);await bekle();
 let ox=1e9,oz=1e9,ax=1e9,az=1e9,ay=9,sure=0,ks=0,ss=0,ky=0,ilk=true;const F=new T.Color(),yeni=new T.Color();
-const W={H,kar,yolD,D,ob,group:G,map,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls:seh.walls,boxes:seh.boxes,seh,kamera:seh.kamera,tavan:seh.tavan,blockers:[],coins:[],kars:0,
+const W={H,kar,yolD,D,ob,group:G,map,zemin,tgrid,X0,Z0,GW:(NX-1)*GS,GH:(NZ-1)*GS,walls:seh.walls,boxes:seh.boxes,seh,kamera:seh.kamera,tavan:seh.tavan,blockers:[],coins:[],kars:0,
  inside(o,pad=0){let d=false;if(Math.abs(o.z)>918-pad){o.z=Math.sign(o.z)*(918-pad);d=true}const m=220*Math.sin(Math.PI*Math.max(-800,Math.min(800,o.z))/800);for(let k=0;k<200&&H(o.x,o.z)<-6.6;k++){o.x+=Math.sign(m-o.x)*1;d=true}return d},
  spawn(t){const[x,z]=t?ob.S0:ob.A0,s=t?-1:1;return{x:x+(Math.random()-.5)*8,z:z+s*(10+Math.random()*8)}},
  bakis:t=>{const[x,z]=t?ob.S0:ob.A0;return t?0:Math.PI},

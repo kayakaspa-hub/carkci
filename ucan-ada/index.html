@@ -14,8 +14,14 @@ canvas{display:block}
 .menu #count{display:none!important}
 #count{position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:8px;pointer-events:none;white-space:nowrap;color:#fff;font-family:system-ui}
 #count div{display:flex;align-items:center;gap:10px;border:2px solid #fff;border-radius:14px;padding:4px 12px}#count b{font:900 34px system-ui;font-variant-numeric:tabular-nums}#count span{font:700 12px/1.25 system-ui}#count .son b{color:#ffe14a}
-#bigmap{display:none;position:fixed;inset:0;z-index:50;touch-action:none}#bigmap canvas{width:100%;height:100%;display:block}
-#map{cursor:pointer;position:fixed;top:10px;left:10px;width:104px;height:104px;border-radius:50%;border:3px solid #10263c}
+#bigmap{display:none;position:fixed;inset:0;z-index:50;touch-action:none;font-family:"CF",system-ui,sans-serif;color:#fff}#bigmap canvas{width:100%;height:100%;display:block;touch-action:none}
+#bigmap .cam{position:absolute;right:14px;width:46px;height:46px;font:700 24px/1 system-ui;background:#0b1118c4}#bigmap #hx{top:12px;font-size:22px}#bigmap #hart{top:78px}#bigmap #heks{top:130px}#bigmap #hben{top:182px}#hben svg{width:26px;height:26px}
+#hkart{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 170px);box-sizing:border-box;padding:9px 12px 9px 16px;border:1.5px solid #ffffffb8;border-radius:12px;background:#0b1118d9;box-shadow:0 2px 10px #0008}#hkart[hidden],#hkart [hidden]{display:none}
+#hkart div{min-width:0}#hkart b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hkart span{font-size:14px;opacity:.85;white-space:nowrap}
+#hkart button{flex:none;border:0;border-radius:9px;padding:12px 16px;font:750 16px "CF",system-ui;color:#fff;background:#ffffff26}#hkart #hgit{background:#12a5de}
+#pusula{position:fixed;left:0;top:0;width:172px;height:178px;pointer-events:none}
+#nav{position:fixed;left:186px;top:46px;display:flex;align-items:center;gap:9px;padding:5px 6px 5px 8px;border:1.5px solid #28c8ffcc;border-radius:12px;background:#0b1118c4;color:#fff;font-family:"CF",system-ui,sans-serif;z-index:3;font-variant-numeric:tabular-nums}#nav[hidden]{display:none}#nav svg{width:32px;height:32px;flex:none}#nav b{font-size:19px;line-height:1.1}#nav i{font-style:normal;font-size:14px;opacity:.85}#nav small{display:block;font-size:14px;font-weight:650;color:#8fe3ff}#nav button{border:0;background:#ffffff1f;color:#fff;border-radius:8px;width:34px;height:34px;font-size:15px}
+#map{cursor:pointer;position:fixed;top:26px;left:32px;box-sizing:border-box;width:104px;height:104px;border-radius:50%;border:3px solid #10263c}
 #info{top:124px;left:10px;padding:4px 10px;font-size:12px;max-width:60%}
 .cam{position:fixed;box-sizing:border-box;border-radius:50%;border:1.8px solid #ffffffd9;background:radial-gradient(circle at 50% 35%,#2a323b99,#0b1118a6);box-shadow:0 1px 5px #0007,inset 0 0 0 3px #0000002e;color:#fff;padding:0;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
 .cam svg,.cam img{display:block;pointer-events:none;filter:drop-shadow(0 1px 1.5px #000b)}.cam:active{background:#ffffff38}.act.on{border-color:#f4c12e;color:#ffd75e;box-shadow:0 0 0 2px #f4c12e66}
@@ -39,7 +45,7 @@ canvas{display:block}
 #aim i{position:absolute;left:-2px;top:-5px;width:4px;height:10px;margin:0;box-sizing:border-box;background:#fff;border:1px solid #000;transform:rotate(var(--a)) translateY(-10px)}
 #msg{position:fixed;left:0;right:0;top:34%;text-align:center;font-weight:800;font-size:20px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
 #wrap{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
-#info{left:126px!important;max-width:calc(100% - 290px)!important}
+#info{left:186px!important;max-width:calc(100% - 340px)!important}
 #cam{right:100px;bottom:229px;width:54px;height:54px}#cam svg{width:32px;height:32px}
 #sc{right:32px;bottom:229px;width:54px;height:54px}#sc svg{width:37px;height:37px}
 #scope{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(circle closest-side,#0000 0,#0000 90%,#000 92%,#000d 100%)}
@@ -116,24 +122,26 @@ canvas{display:block}
 .st .sc{display:flex;gap:calc(var(--u)*1.2);flex:1}.st .sc button{flex:1;height:calc(var(--u)*9.4)}#avs button{font-size:calc(var(--u)*5)!important}
 #guser{display:flex;align-items:center;gap:calc(var(--u)*2);flex:1}#gname{flex:1;min-width:0;overflow-wrap:anywhere;font-size:calc(var(--u)*3)}#menu #gout,#menu #tam{height:calc(var(--u)*9.4);padding:0 calc(var(--u)*3)}
 .yuk[hidden]{display:none}.yuk{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;color:#eef3f8;font-family:"CF","sans-serif-condensed","Arial Narrow",system-ui,sans-serif;z-index:6;background:#060b13;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);font-size:calc(var(--u)*4)}.yuk img{height:calc(var(--u)*34)}
-#back{position:absolute;left:10px;top:124px;width:40px;height:40px;border-radius:12px;border:2px solid #fff;background:#10263ccc;color:#fff;font-size:20px}
+#back{position:absolute;left:10px;top:166px;width:40px;height:40px;border-radius:12px;border:2px solid #fff;background:#10263ccc;color:#fff;font-size:20px}
 #info{top:10px!important}
 #wrap.menu>:not(#view){visibility:hidden}
 #state{position:fixed;left:0;right:0;top:46px;text-align:center;font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
 #heal,#giveup{position:fixed;left:50%;transform:translateX(-50%);display:none;z-index:4;border:3px solid #fff;border-radius:16px;font:800 15px system-ui;padding:11px 16px;white-space:nowrap}
 #heal{bottom:78px;background:#1f9d55;color:#fff}#giveup{bottom:22px;background:#10263ccc;color:#fff;font-size:13px}
 #prog{position:fixed;left:50%;top:70%;width:180px;height:14px;margin-left:-90px;display:none;border:2px solid #fff;border-radius:8px;background:#0008;overflow:hidden;pointer-events:none}#prog i{display:block;height:100%;width:0;background:#35d07f}
-@media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#cam,#sc{bottom:213px}#joy{bottom:34px}#run{bottom:79px}}
+@media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#cam,#sc{bottom:213px}#joy{bottom:34px}#run{bottom:79px}#back{left:132px;top:112px}}
 .down:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 26px #7a0000cc}
-.down #fi,.down #sc,.down #cam,.down #run,.down #aim,.down #cr,.down #j,.down #joy,.down #mermi,.down #sarj,.down #hp,.down #flagbtn,.down #heal{display:none!important}
-.ghost #fi,.ghost #sc,.ghost #cam,.ghost #run,.ghost #mermi,.ghost #sarj,.ghost #hp,.ghost #aim,.ghost #flagbtn,.ghost #heal{display:none!important}
+.down #fi,.down #sc,.down #cam,.down #run,.down #aim,.down #cr,.down #j,.down #joy,.down #nav,.down #mermi,.down #sarj,.down #hp,.down #flagbtn,.down #heal{display:none!important}
+.ghost #fi,.ghost #sc,.ghost #cam,.ghost #run,.ghost #nav,.ghost #mermi,.ghost #sarj,.ghost #hp,.ghost #aim,.ghost #flagbtn,.ghost #heal{display:none!important}
 </style></head><body>
 <div id="wrap" class="menu">
 <div id="view"></div>
 <div id="scope"><b></b></div>
 <canvas id="map" width="312" height="312"></canvas>
 <button id="raftbtn"></button>
-<div id="bigmap"><canvas></canvas></div>
+<canvas id="pusula"></canvas>
+<div id="nav" hidden><svg viewBox="0 0 40 40"><path d="M20 3 34 35 20 27 6 35Z" fill="#28c8ff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><div><b></b><i></i><small></small></div><button aria-label="Navigasyonu bitir">✕</button></div>
+<div id="bigmap"><canvas></canvas><button id="hx" class="cam" aria-label="Haritayı kapat">✕</button><button id="hart" class="cam" aria-label="Büyüt">+</button><button id="heks" class="cam" aria-label="Küçült">−</button><button id="hben" class="cam" aria-label="Beni bul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg></button><div id="hkart" hidden><div><b></b><span></span></div><button id="hgit"></button><button id="hiptal"></button></div></div>
 <div id="stat" class="hud"><div id="clock">12:00</div><div id="money">💰 0</div></div>
 <div id="info" class="hud">Demo: diğer karakterler bilgisayar</div>
 <button id="back" aria-label="Ana menü">☰</button>
@@ -193,6 +201,7 @@ for(const i of['menu','yuk']){const m=document.getElementById(i).style;m.width=w
 <script src="asker.js"></script>
 <script src="agac.js"></script>
 <script type="module">
+import{haritaKur}from'./harita.js';
 // Gerçek çoklu oyuncu için Firebase ayarını buraya yapıştır (null ise demo modu çalışır).
 const firebaseConfig = {
  apiKey:"AIzaSyBT_KpgZzqPSSDn6Ggti3Gqhmu9VkUrYtk",
@@ -1899,7 +1908,7 @@ function enter(team,online){
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
  scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
  Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
- yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;cool=0;me.hp=HPMAX;mermiDoldur();setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
+ yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;harita.sifirla();cool=0;me.hp=HPMAX;mermiDoldur();setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
  if(!online&&level!==3)makeBots(team);if(level===3){W.halk.savas(false);W.halk.sifirla();if(online)W.halk.hepsiPasif()}
  mine.root.position.set(me.x,0,me.z);mine.root.rotation.y=me.r;
  $('menu').hidden=true;$('wrap').classList.remove('menu');playing=true;
@@ -1938,9 +1947,7 @@ function paintWorld(g,s){
  for(const w of walls){g.save();g.translate(w.x*s,w.z*s);g.rotate(-w.a);g.fillStyle='#5b4a33';g.fillRect(-w.w/2*s,-2,w.w*s,4);g.restore()}
 }
 // tam ekran harita ve oyuncuların hareket izleri
-const bigMap=$('bigmap'),bm=bigMap.querySelector('canvas'),bg2=bm.getContext('2d'),trails=new Map();let trailT=0,bigOpen=false;
-function setBigMap(v){bigOpen=v;bigMap.style.display=v?'block':'none'}
-$('map').onclick=()=>setBigMap(true);bigMap.onpointerdown=e=>{e.preventDefault();setTimeout(()=>setBigMap(false),60)};
+const trails=new Map();let trailT=0;
 function trackTrails(dt){
  if((trailT-=dt)>0)return;trailT=.35;
  const all=[['ben',me],...Object.entries(others)],live=new Set();
@@ -1950,35 +1957,14 @@ function trackTrails(dt){
   if(!l||Math.hypot(p.x-l.x,p.z-l.z)>.6){t.push({x:p.x,z:p.z});if(t.length>24)t.shift()}else if(t.length>1)t.shift()} // duranın izi giderek kaybolur
  for(const id of trails.keys())if(!live.has(id))trails.delete(id);
 }
-const dunyaYeri=()=>W.ob,askerler=()=>level===3?[...W.halk.S.filter(p=>!p.pas),...insanlar().filter(p=>p!==me&&(p.team===me.team||dny.ping))]:Object.values(others);
-function drawBigMap(){
- if(!bigOpen)return;
- const W=bigMap.clientWidth,H=bigMap.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
- if(bm.width!==Math.round(W*d)||bm.height!==Math.round(H*d)){bm.width=Math.round(W*d);bm.height=Math.round(H*d)}
- const g=bg2;g.setTransform(d,0,0,d,0,0);g.fillStyle=level?'#2b5f74':'#2c5a80';g.fillRect(0,0,W,H);
- // kendi üssün altta (yatay ekranda İkiz Ada: solda)
- const side_=W>H,hx=level===3?500:level?AMP+HALF+10:Math.max(EDGE,HW)+6,hz=level===3?936:level?466:CZ+EDGE+6;
- const s=Math.min((W-16)/2/(side_?hz:hx),(H-60)/2/(side_?hx:hz)),u=1/s;
- g.save();g.translate(W/2,H/2-14);g.rotate((flags[me.team].z>0?0:Math.PI)+(side_?Math.PI/2:0));
- g.save();g.scale(s/1.4,s/1.4);paintWorld(g,1.4);g.restore();g.scale(s,s);
- const dot=(x,z,c,r,ring)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r*u,0,7);g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2*u;g.stroke()}};
- if(level!==3)for(const f of flags){g.fillStyle=TEAMS[f.team].css;g.strokeStyle='#fff';g.lineWidth=2*u;g.beginPath();g.rect(f.x-7*u,f.z-7*u,14*u,14*u);g.fill();g.stroke()}
- const trail=(id,c)=>{const t=trails.get(id)||[];t.forEach((q,i)=>{g.globalAlpha=.15+.65*(i+1)/t.length;dot(q.x,q.z,c,2.2)});g.globalAlpha=1};
- if(level===3)for(const p of askerler()){if(!p.ko&&(p.uid||p.team===me.team||Math.hypot(p.x-me.x,p.z-me.z)<120))dot(p.x,p.z,TEAMS[p.team].css,p.uid?6.5:3.4,p.uid?'#fff':'rgba(255,255,255,.8)')}
- else for(const id in others){const p=others[id],c=TEAMS[p.team].css;if(!p.ko){trail(id,c);dot(p.x,p.z,c,5.5,'#fff')}else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',6);dot(p.x,p.z,'#d8322a',3.5)}}
- trail('ben',TEAMS[me.team].css);dot(me.x,me.z,'#ffe14a',7,'#000');
- // açık dünya: yer adları harita döndürülse de düz yazılır
- const adlar=[];if(level===3){const m=g.getTransform(),ob_=dunyaYeri();for(const[x,z,t,c]of[[ob_.A0[0]-20,770,'ALDERON','#ffd9a0'],[ob_.S0[0]+20,-770,'SIBERIA','#dbe8ff'],[...ob_.zirve,'▲ ZİRVE','#fff'],[ob_.gol[0],ob_.gol[1],'Alderon Gölü','#cfeaf5'],[ob_.buz[0],ob_.buz[1],'Buz Gölü','#2b4a66']])adlar.push([(m.a*x+m.c*z+m.e)/d,(m.b*x+m.d*z+m.f)/d,t,c])}
- g.restore();
- for(const[x,y,t,c]of adlar){const b=t===t.toUpperCase();g.font=(b?'800 15px':'600 11px')+' system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3.5;g.strokeStyle=c==='#2b4a66'?'rgba(255,255,255,.75)':'rgba(8,16,28,.75)';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
- g.font='600 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
- {const p=[['● Sen','#ffe14a'],['● Alderon','#e0a04a'],['● Siberia','#7f9fe6'],...(level===3?[]:[['■ Bayrak','#fff']])],w=p.map(q=>g.measureText(q[0]).width+18);let x=W/2-w.reduce((a,b)=>a+b)/2+9;const al=g.textAlign;g.textAlign='left';p.forEach((q,i)=>{g.fillStyle=q[1];g.fillText(q[0],x,H-34);x+=w[i]});g.textAlign=al;g.fillStyle='#fff'};g.globalAlpha=.7;g.fillText('Kapatmak için dokun',W/2,H-14);g.globalAlpha=1;
-}
+const askerler=()=>level===3?[...W.halk.S.filter(p=>!p.pas),...insanlar().filter(p=>p!==me&&(p.team===me.team||dny.ping))]:Object.values(others);
+const harita=haritaKur({$,me,others,TEAMS,flags,trails,groundH,tooSteep,walls,trunksNear,say,WL,askerler,paintWorld,level:()=>level,W:()=>W,yaw:()=>yaw,turned:()=>turned});
 function drawMap(){
  const s=1.4;map.setTransform(1.5,0,0,1.5,0,0);map.fillStyle=level?'#2b6478':'#3d78ad';map.fillRect(0,0,208,208);
  map.save();map.translate(104,104);map.rotate(yaw);map.translate(-me.x*s,-me.z*s);
  paintWorld(map,s);
  const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(x*s,z*s,r,0,7);map.fill()};
+ if(harita.nav)harita.yolCiz(map,harita.nav,1.6,s);
  for(const k of coins)if(k.visible)dot(k.position.x,k.position.z,'#e0a800',4);
  for(const p of askerler()){if(level===3&&(Math.abs(p.x-me.x)>70||Math.abs(p.z-me.z)>70)){if(p.uid&&!p.ko){const a=Math.atan2(p.x-me.x,p.z-me.z);map.strokeStyle='#fff';dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,'#fff',9);dot(me.x+Math.sin(a)*64,me.z+Math.cos(a)*64,TEAMS[p.team].css,6.5)}continue}if(!p.ko)dot(p.x,p.z,TEAMS[p.team].css,6);else if(p.ko===1&&p.team===me.team){dot(p.x,p.z,'#fff',7);dot(p.x,p.z,'#d8322a',4)}}
  // bayraklar haritanın dışındaysa kenarında gösterilir
@@ -1993,7 +1979,7 @@ function loop(now){
  const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
  let x=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
- if(!playing){if(bigOpen)setBigMap(false);requestAnimationFrame(loop);return} // menü resimle kaplı: 3B sahne çizilmez, pil harcanmaz
+ if(!playing){if(harita.acik)harita.ac(false);requestAnimationFrame(loop);return} // menü resimle kaplı: 3B sahne çizilmez, pil harcanmaz
  const gx=x,gy=y;if(me.ko)x=y=0;
  if(ghost){ // hayalet: baktığı yöne serbestçe uçar, hiçbir şeye dokunmaz
   const sp=14*dt,f=-gy,cp=Math.cos(pitch),up=(jump||keys.Space?1:0)-(ghostDown||keys.KeyC?1:0);
@@ -2063,7 +2049,7 @@ function loop(now){
  // hayalet herkesin adını duvar arkasından da görür; bayılan takım arkadaşında kırmızı artı
  for(const id in others){const p=others[id];p.man.tag.material.depthTest=!ghost;p.man.cross.visible=p.ko===1&&p.team===me.team}
  if(level&&level!==3)for(const c of chunks){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);c.m.visible=d<c.range&&d>=c.min&&(level!==2||d<skySnow.fog[2]+65)};
- updateRafts(dt);mood(dt);stepSnow(dt);stepFx(dt);trackTrails(dt);drawMap();drawBigMap();renderer.render(scene,cam);drawViewmodel(dt);adapt(dt);requestAnimationFrame(loop);
+ updateRafts(dt);mood(dt);stepSnow(dt);stepFx(dt);trackTrails(dt);harita.adim(dt);if(!harita.acik){drawMap();harita.pusula()}harita.ciz();renderer.render(scene,cam);drawViewmodel(dt);adapt(dt);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 loadSoldier();
