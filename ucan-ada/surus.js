@@ -1,5 +1,5 @@
 // AÇIK DÜNYA araçları: park, binme, sürme, çarpma, hasar, kamera, ses, kayıt ve online eşitleme. Model arac.js dosyasındadır.
-import{aracYap,icYap,ARAC,GOZ}from'./arac.js';
+import{aracYap,icYap,aynaKoy,ARAC,GOZ}from'./arac.js';
 const B=1/.665,KM=.665*3.6,CAN=150,DINGIL=(ARAC.on-ARAC.arka)*B,ARD=-ARAC.arka*B,TEKER=.6,YENI=45;
 // meydanlardaki park yerleri: ülke, x, z, yön
 const PARK=[[0,35.1,732.7,4.09],[0,50.9,737.1,.1],[1,-45.9,-747.5,0],[1,-39.4,-766.4,4.2]];
@@ -69,7 +69,7 @@ export function surusKur(c){
   else a.v-=Math.sign(a.v)*Math.min(Math.abs(a.v),(1.6+Math.abs(a.v)*.12)*dt);
   if(ga||Math.abs(a.v)>.6)a.v+=eg*8.5*dt;else if(!fr)a.v=0;
   if(a.v>vm)a.v-=(a.v-vm)*Math.min(1,dt*2.2);
-  const v0=a.v,sp=Math.abs(a.v),aci=direk*.6/(1+sp*.115);a.yon=direk*TEKER;const eskiR=a.r,ox=a.x,oz=a.z;a.r-=a.v/DINGIL*Math.tan(aci)*dt*(kar&&!yol?.82:1);a.x+=ARD*(Math.sin(a.r)-Math.sin(eskiR));a.z+=ARD*(Math.cos(a.r)-Math.cos(eskiR));
+  a.frende=!!fr;const v0=a.v,sp=Math.abs(a.v),aci=direk*.6/(1+sp*.115);a.yon=direk*TEKER;const eskiR=a.r,ox=a.x,oz=a.z;a.r-=a.v/DINGIL*Math.tan(aci)*dt*(kar&&!yol?.82:1);a.x+=ARD*(Math.sin(a.r)-Math.sin(eskiR));a.z+=ARD*(Math.cos(a.r)-Math.cos(eskiR));
   let s=Math.sin(a.r),q=Math.cos(a.r);
   // hızlıyken ince engeli atlamamak için yol küçük adımlara bölünür
   const n=Math.max(1,Math.ceil(sp*dt/.5));let itX=0,itZ=0,ck=0;
@@ -99,7 +99,7 @@ export function surusKur(c){
   const bak=(p,f)=>{const dx=p.x-a.x,dz=p.z-a.z;if(dx*dx+dz*dz>(sp>3?400:40)||Math.abs((p.y||0)-a.y)>3.5)return;f(dx*q-dz*s,(dx*s+dz*q)*yn)};
   const it=(p,lx,m)=>{const t=lx>=0?1:-1;p.x+=q*t*m;p.z-=s*t*m};
   for(const p of W.halk.S){if(p.pas||p.ko)continue;bak(p,(lx,lz)=>{if(Math.abs(lx)>2.2||Math.abs(lz)>4.3)return;if(p.team!==me.team&&sp>5.5){if(p.ezT>an_)return;p.ezT=an_+1.5;c.ez(p);a.v*=.9;gumb(.45);sarsinti=Math.max(sarsinti,.3);navigator.vibrate?.(35)}else if(oyun.yonetici())it(p,lx,Math.min(2.3-Math.abs(lx),dt*(6+sp)))})}
-  for(const p of W.halk.siv)bak(p,(lx,lz)=>{if(Math.abs(lx)<2.3&&Math.abs(lz)<4.4)it(p,lx,Math.min(2.4-Math.abs(lx),dt*(14+sp*1.6)));else if(sp>4&&lz>0&&lz<5+sp*.8&&Math.abs(lx)<3)it(p,lx,Math.min(3.1-Math.abs(lx),dt*(6+sp*.5)))});
+  for(const p of W.halk.siv)if(p.durum!=='ev')bak(p,(lx,lz)=>{if(Math.abs(lx)<2.3&&Math.abs(lz)<4.4)it(p,lx,Math.min(2.4-Math.abs(lx),dt*(14+sp*1.6)));else if(sp>4&&lz>0&&lz<5+sp*.8&&Math.abs(lx)<3)it(p,lx,Math.min(3.1-Math.abs(lx),dt*(6+sp*.5)))});
   if(sp>5.5)for(const p of oyun.insanlar()){if(p===me||p.ko||p.team===me.team||L.some(k=>k.surucu===p.uid))continue;bak(p,(lx,lz)=>{if(Math.abs(lx)<2.2&&Math.abs(lz)<4.4&&!(p.ezT>an_)){p.ezT=an_+2;c.ezOyuncu(p);gumb(.45);a.v*=.9}})}}
  // ---------- kamera ----------
  function icAl(){const t=ben.t;if(!icler[t]){const m=icYap(T,t);m.kok.visible=false;icler[t]=m}const m=icler[t];if(m.kok.parent!==ben.kok)ben.kok.add(m.kok);return m}
@@ -139,7 +139,7 @@ export function surusKur(c){
  // ---------- düğmeler ----------
  const bas=(id,f)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');f(true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{b.classList.remove('on');f(false)}};
  bas('gaz',v=>gaz=v);bas('fren',v=>fren=v);$('ain').onpointerdown=()=>in_();$('bin').onpointerdown=e=>{e.preventDefault();bin(hedefBin)};
- return{L,CAN,get ben(){return ben},get icte(){return icte},bin,in_,sur,step,kamera,kameraDegis,goruntu,hasar,agOku,gonder,al,
+ return{ayna:aynaKoy,L,CAN,get ben(){return ben},get icte(){return icte},bin,in_,sur,step,kamera,kameraDegis,goruntu,hasar,agOku,gonder,al,
   tus(k){if(k==='KeyG')ben?in_():bin(hedefBin)},birakTus(){gaz=fren=false;for(const i of['gaz','fren'])$(i).classList.remove('on')},sustur:()=>motor(false),
   kod:()=>ben?'s'+ben.i+'h'+Math.max(1,Math.ceil(ben.hp/CAN*100)):su()-bozT[1]<1.2?'s'+bozT[0]+'h0':null,
   hedefler:()=>L.filter(a=>a!==ben&&a.kok.visible).flatMap(a=>a.kutu),siper:o=>!L[o].surucu&&L[o]!==ben,surucusu:i=>L[i].surucu,

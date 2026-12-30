@@ -20,7 +20,7 @@ function hazirla(T){if(ortak)return ortak;
  return ortak={boya:new T.MeshPhongMaterial({vertexColors:true,specular:0x5a5a5a,shininess:46,envMap:env,reflectivity:.13,side:S}),
   koyu:new T.MeshPhongMaterial({vertexColors:true,specular:0x2c2e30,shininess:22,side:S}),
   cam:new T.MeshPhongMaterial({vertexColors:true,specular:0xb8c4cc,shininess:130,envMap:env,reflectivity:.34,side:S}),
-  isik:new T.MeshBasicMaterial({vertexColors:true,side:S}),
+  isik:new T.MeshBasicMaterial({vertexColors:true,side:S}),ayna:new T.MeshBasicMaterial({vertexColors:true,side:S}),
   desen:new T.MeshPhongMaterial({map:t,alphaTest:.5,specular:0x333333,shininess:30,side:S})}}
 function kurucu(T){const P={},al=a=>P[a]||(P[a]={p:[],c:[],u:[]}),R=new T.Color();
  let ref=null; // yüzün dışa baktığı yön buna göre bulunur (0: olduğu gibi)
@@ -37,7 +37,7 @@ function kurucu(T){const P={},al=a=>P[a]||(P[a]={p:[],c:[],u:[]}),R=new T.Color(
  return{uc,dort,pah,geo,bitir,yon:v=>{ref=v}}}
 // ulke: 0 Alderon (kum rengi), 1 Siberia (beyaz)
 export function aracYap(T,ulke,ic){
- const mt=hazirla(T),K=kurucu(T),{uc,dort,pah,geo}=K,A=!ulke;
+ const mt=ic?icMat(T):hazirla(T),K=kurucu(T),{uc,dort,pah,geo}=K,A=!ulke;
  const G1=A?0xc9a670:0xffffff,G2=A?0xbd9a64:0xf6f8f9,G3=A?0xa98757:0xdfe3e6,KY=0x34373a,KZ=0x1f2123,KA=0x4a4e52,TR=0xff8a1e,KR=0xff4a14,CZ=A?0x4b3920:0x43484d,CAM=0x23292e;
  const TV=(a,k)=>{const r=new T.Color(a).multiplyScalar(k);return r.getHex()};
  const ayna=f=>{f(1);f(-1)};
@@ -150,6 +150,9 @@ export function aracYap(T,ulke,ic){
 
 // ---------- iç mekân: yalnızca sürücü gözünden bakarken kurulur ve görünür. Sürücü solda (+x), önü +z ----------
 export const GOZ=[.4,1.85,-.03];
+// iç mekân gece de seçilsin diye hafifçe kendinden aydınlıktır
+let icM=null;const icMat=T=>icM??=(m=>{const k=m.koyu.clone();k.emissive.setHex(0x14171b);return{...m,koyu:k}})(hazirla(T));
+export const aynaKoy=k=>ortak?.ayna.color.setScalar(k);
 export const icYap=(T,ulke)=>aracYap(T,ulke,true);
 function icMekan(T,K,mt,ulke,{G1,G2,CZ,ayna}){
  const{uc,dort,pah,geo}=K,A=!ulke,K1=0x73787e,K2=0x5b6066,K3=0x42464b,K4=0x25282c,TR=0xff8a1e,DK=A?0x8a6c44:0x7c848c,kok=new T.Group();
@@ -180,12 +183,12 @@ function icMekan(T,K,mt,ulke,{G1,G2,CZ,ayna}){
   // ön koltuk (sürücününki geriye çekik)
   if(s<0){pah('koyu',.5,.15,.52,.05,[.42*s,1.02,-.28],[-.08,0,0],K1);pah('koyu',.5,.66,.15,.05,[.42*s,1.36,-.6],[-.18,0,0],K1);ayna(t=>pah('koyu',.09,.5,.12,.03,[(.42*s)+.21*t,1.36,-.55],[-.18,0,0],K2));pah('koyu',.27,.17,.1,.035,[.42*s,1.79,-.69],[-.12,0,0],K1);pah('koyu',.012,.5,.008,0,[.42*s+.09,1.38,-.505],[-.18,0,0],TR);pah('koyu',.012,.5,.008,0,[.42*s-.09,1.38,-.505],[-.18,0,0],TR)}
   // dış ayna
-  pah('koyu',.2,.05,.08,.012,[.98*s,1.62,.5],null,K3);pah('koyu',.19,.22,.08,.03,[1.12*s,1.735,.5],[0,0,0],K3);K.yon([1.12*s,1.735,1]);const ay=(a,b,c)=>dort('isik',...[[-.075,a],[.075,a],[.075,b],[-.075,b]].map(([q,b])=>[1.12*s+q,1.735+b,.452]),c);ay(.005,.09,0xa9c3dc);ay(-.02,.005,A?0x8a7350:0x5d6f78);ay(-.09,-.02,A?0x8b8478:0xb9c8d6);K.yon(null);
+  pah('koyu',.2,.05,.08,.012,[.98*s,1.62,.5],null,K3);pah('koyu',.19,.22,.08,.03,[1.12*s,1.735,.5],[0,0,0],K3);K.yon([1.12*s,1.735,1]);const ay=(a,b,c)=>dort('ayna',...[[-.075,a],[.075,a],[.075,b],[-.075,b]].map(([q,b])=>[1.12*s+q,1.735+b,.452]),c);ay(.005,.09,0xa9c3dc);ay(-.02,.005,A?0x8a7350:0x5d6f78);ay(-.09,-.02,A?0x8b8478:0xb9c8d6);K.yon(null);
   // arka koltuk sırası
   pah('koyu',.62,.5,.14,.05,[.36*s,1.33,-1.35],[-.15,0,0],K2)});
  uzat('koyu',[[.6,2.055],[.2,2.085],[-1.25,2.1],[-1.9,1.75]],-.8,.8,[0x6f7377,0x6f7377,K2],false);cubuk('koyu',[-.78,2.05,.585],[.78,2.05,.585],.05,.05,K1);cubuk('koyu',[-.96,1.592,.925],[.96,1.592,.925],.03,.03,K4);
  pah('koyu',.36,.035,.16,.012,[0,2.045,.36],null,K2);ayna(s=>pah('isik',.05,.006,.05,0,[.07*s,2.026,.33],null,0xfff0cc));
- cubuk('koyu',[0,2.05,.52],[0,2.0,.5],.018,.018,K4);pah('koyu',.23,.062,.03,.014,[0,1.985,.49],[-.1,0,0],K4);K.yon([0,2,2]);dort('isik',[-.102,1.962,.469],[.102,1.962,.469],[.102,1.983,.471],[-.102,1.983,.471],A?0x8a7a60:0x9fb0bf);dort('isik',[-.102,1.983,.471],[.102,1.983,.471],[.102,2.008,.474],[-.102,2.008,.474],0xa9c3dc);K.yon(null);
+ cubuk('koyu',[0,2.05,.52],[0,2.0,.5],.018,.018,K4);pah('koyu',.23,.062,.03,.014,[0,1.985,.49],[-.1,0,0],K4);K.yon([0,2,2]);dort('ayna',[-.102,1.962,.469],[.102,1.962,.469],[.102,1.983,.471],[-.102,1.983,.471],A?0x8a7a60:0x9fb0bf);dort('ayna',[-.102,1.983,.471],[.102,1.983,.471],[.102,2.008,.474],[-.102,2.008,.474],0xa9c3dc);K.yon(null);
  // silecekler
  for(const x of[-.62,.12])cubuk('koyu',[x,1.615,.95],[x+.52,1.65,.945],.012,.012,0x0d0e0f);
  kok.add(K.bitir(new T.Group(),mt));
