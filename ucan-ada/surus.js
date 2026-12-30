@@ -43,17 +43,22 @@ export function surusKur(c){
  function boz(a){if(a.bozuk)return;a.bozuk=su();a.hp=0;for(let i=0;i<9;i++)c.duman(new V3(a.x+(Math.random()-.5)*4,a.y+1.5+Math.random()*1.5,a.z+(Math.random()-.5)*4),i<4?0xffb050:0x34302c,i<4);gumb(.7,90)}
  function gumb(g,f=140){const s=c.ses();if(!s)return;const t=s.ac.currentTime,n=s.ac.createBufferSource(),b=s.ac.createBiquadFilter(),v=s.ac.createGain();n.buffer=s.noise;b.type='lowpass';b.frequency.value=f*3;v.gain.setValueAtTime(Math.min(.9,g),t);v.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(b);b.connect(v);v.connect(s.out);n.start(t);n.stop(t+.4)}
  // ---------- motor sesi ----------
- const egri=new Float32Array(1024);for(let i=0;i<1024;i++)egri[i]=Math.tanh((i/511.5-1)*3.2);
- function motor(ac_){const s=c.ses();if(!ac_){if(ses){const e=ses;ses=null;try{e.v.gain.setTargetAtTime(0,e.ac.currentTime,.1);setTimeout(()=>{for(const o of e.o)o.stop();e.v.disconnect()},600)}catch(_){}}return}
-  if(!s||ses)return;const A=s.ac,g=x=>{const n=A.createGain();n.gain.value=x;return n},f=(t,h,q)=>{const n=A.createBiquadFilter();n.type=t;n.frequency.value=h;n.Q.value=q;return n},osc=t=>{const o=A.createOscillator();o.type=t;return o};
-  // üç titreşim (ana ses, yarım ses, hafif kaymış eşi) + silindir vuruşu → bozucu → iki süzgeç
-  const o1=osc('sawtooth'),o2=osc('square'),o3=osc('sawtooth'),vur=osc('sine'),k1=g(.5),k2=g(.34),k3=g(.3),nab=g(.75),vd=g(.3),bz=A.createWaveShaper(),lp=f('lowpass',1100,.8),hp=f('highpass',110,.5),orta=f('peaking',620,.9),v=g(0);bz.curve=egri;orta.gain.value=7;o3.detune.value=14;
-  o1.connect(k1);o2.connect(k2);o3.connect(k3);for(const k of[k1,k2,k3])k.connect(nab);vur.connect(vd);vd.connect(nab.gain);nab.connect(bz);bz.connect(lp);lp.connect(orta);orta.connect(hp);hp.connect(v);v.connect(s.out);
-  // lastik ve yol uğultusu
-  const n=A.createBufferSource(),nf=f('bandpass',700,.6),ng=g(0);n.buffer=s.noise;n.loop=true;n.connect(nf);nf.connect(ng);ng.connect(v);
-  for(const o of[o1,o2,o3,vur,n])o.start();ses={o:[o1,o2,o3,vur,n],o1,o2,o3,vur,lp,ng,v,ac:A,dv:0}}
- function motorAyar(v,g,dt){if(!ses)return motor(true);const t=ses.ac.currentTime,sp=Math.abs(v),q=sp/24*3.7,yuk=g?1:0,d=sp<.4?(g?.45:.12):Math.min(1,.26+.6*(q%1)+Math.min(.16,sp*.008));ses.dv+=(d-ses.dv)*Math.min(1,dt*7);const h=58+ses.dv*118,T_=(p,x,k=.04)=>p.setTargetAtTime(x,t,k);
-  T_(ses.o1.frequency,h);T_(ses.o2.frequency,h/2);T_(ses.o3.frequency,h*1.5);T_(ses.vur.frequency,h/4);T_(ses.lp.frequency,650+ses.dv*1100+yuk*650,.07);T_(ses.ng.gain,Math.min(.9,sp*.034),.1);T_(ses.v.gain,.13+ses.dv*.06+yuk*.07,.08)}
+ // motor.mp3: V8 döngüleri [devir, yük, başlangıç sn, süre sn]; devir ve gaza göre birbirine karışır
+ const DONGU=[[0,0,.06,1.578957],[0,1,1.87896,1.578957],[.22,0,3.69791,1.459229],[.22,1,5.39714,1.459229],[.45,0,7.09637,1.510907],[.45,1,8.84728,1.510907],[.7,0,10.59819,1.505374],[.7,1,12.34356,1.505374],[1,0,14.08893,1.508186],[1,1,15.83712,1.508186]],DV=[0,.22,.45,.7,1],hzl=r=>760+r*2900,VIT=[6.6,12.4,18.4,99];
+ let kayitli=null,tampon=null;fetch('./motor.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>kayitli=b).catch(e=>console.error('motor sesi',e));
+ function motor(ac_){const s=c.ses();if(!ac_){if(ses){const e=ses;ses=null;try{e.v.gain.setTargetAtTime(0,e.ac.currentTime,.12);setTimeout(()=>{for(const o of e.hep)o.stop();e.v.disconnect()},700)}catch(_){}}return}
+  if(!s||ses)return;const A=s.ac;if(!tampon){if(kayitli){const b=kayitli;kayitli=null;A.decodeAudioData(b,x=>tampon=x,e=>console.error('motor sesi',e))}return}
+  const v=A.createGain();v.gain.value=0;v.connect(s.out);const hep=[],d=DONGU.map(([r,y,bas,sure])=>{const o=A.createBufferSource(),g=A.createGain();o.buffer=tampon;o.loop=true;o.loopStart=bas;o.loopEnd=bas+sure;g.gain.value=0;o.connect(g);g.connect(v);o.start(0,bas+Math.random()*sure*.9);hep.push(o);return{o,g}});
+  // yol uğultusu
+  const n=A.createBufferSource(),f=A.createBiquadFilter(),ng=A.createGain();n.buffer=s.noise;n.loop=true;f.type='bandpass';f.frequency.value=260;f.Q.value=.5;ng.gain.value=0;n.connect(f);f.connect(ng);ng.connect(v);n.start();hep.push(n);ses={d,hep,ng,v,ac:A,dv:0,yk:.1,vit:0,ara:0}}
+ function motorAyar(v,g,dt,vm){if(!ses)return motor(true);const e=ses,t=e.ac.currentTime,sp=Math.abs(v);
+  // vites: büyütürken gaz kısa bir an kesilir
+  if(v>=0&&sp>VIT[e.vit]){e.vit++;e.ara=.2}else if(e.vit&&sp<VIT[e.vit-1]-1.6)e.vit--;e.ara-=dt;
+  const a=e.vit?VIT[e.vit-1]:0,b=e.vit<3?VIT[e.vit]:25,u=duz((sp-a)/(b-a),0,1),hd=v<-.3?.08+.6*Math.min(1,sp/6.5):sp<.4?(g?.24:0):e.vit?.42+.42*u:.04+.78*u,yh=e.ara>0?.12:g?(sp>vm*.93?.5:1):sp<.4?.05:0;
+  e.dv+=(hd-e.dv)*(1-Math.exp(-dt*(hd>e.dv?6:4.5)));e.yk+=(yh-e.yk)*(1-Math.exp(-dt*11));
+  let k=0;while(k<DV.length-2&&DV[k+1]<e.dv)k++;const w=duz((e.dv-DV[k])/(DV[k+1]-DV[k]),0,1),h=hzl(e.dv);
+  e.d.forEach(({o,g},i)=>{const r=DONGU[i][0],n=i>>1,p=n===k?Math.cos(w*Math.PI/2):n===k+1?Math.sin(w*Math.PI/2):0;g.gain.setTargetAtTime(p*(i&1?Math.sqrt(e.yk):Math.sqrt(1-e.yk)),t,.025);o.playbackRate.setTargetAtTime(h/hzl(r),t,.025)});
+  e.ng.gain.setTargetAtTime(Math.pow(Math.min(1,sp/24),1.3)*.5,t,.1);e.v.gain.setTargetAtTime(.42,t,.12)}
  // ---------- sürüş ----------
  function sur(dt,x){
   const a=ben,K=c.keys,ga=gaz||K.KeyW||K.ArrowUp,fr=fren||K.KeyS||K.ArrowDown||K.Space;const ks=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),hd=ks||(Math.abs(x)<.08?0:Math.sign(x)*Math.pow(Math.abs(x),1.35));direk+=duz(hd-direk,-dt*(hd?3.6:5),dt*(hd?3.6:5));
@@ -82,7 +87,7 @@ export function surusKur(c){
   if(ck>3&&vurT<=0){vurT=.35;gumb(ck/22);sarsinti=Math.min(1,ck/14);navigator.vibrate?.(Math.min(90,ck*6));if(ck>7)hasar((ck-6)*1.7);if(!ben)return}
   vurT-=dt;const once=a.y;yerles(a,1-Math.exp(-dt*14));
   a.teker+=donus(a.v,dt);const iv=(a.v-(a.ev??a.v))/Math.max(dt,.004);a.ev=a.v;a.iv=(a.iv||0)+(duz(iv,-24,14)-(a.iv||0))*Math.min(1,dt*7);a.sal+=(duz(-aci*a.v*.022,-.055,.055)-a.sal)*Math.min(1,dt*6);
-  ezme(a,dt);motorAyar(a.v,ga,dt);
+  ezme(a,dt);motorAyar(a.v,ga,dt,vm);
   // hızlı araç yakındaki sivilleri kaçırır
   if((kork-=dt)<=0&&sp>3){kork=.45;W.halk.sesEkle(a.x+s*(4+sp*.7),a.z+q*(4+sp*.7));me.gurultu=Math.max(me.gurultu||0,1)}
   // toz ve kar
