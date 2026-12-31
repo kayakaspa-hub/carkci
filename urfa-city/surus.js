@@ -1,8 +1,8 @@
 // AÇIK DÜNYA araçları: park, binme, sürme, çarpma, hasar, kamera, ses, kayıt ve online eşitleme. Model arac.js dosyasındadır.
 import{aracYap,icYap,aynaKoy,ARAC,GOZ}from'./arac.js';
 const B=1/.665,KM=.665*3.6,CAN=150,DINGIL=(ARAC.on-ARAC.arka)*B,ARD=-ARAC.arka*B,TEKER=.6,YENI=45;
-// meydanlardaki park yerleri: ülke, x, z, yön
-const PARK=[[0,35.1,732.7,4.09],[0,50.9,737.1,.1],[1,-45.9,-747.5,0],[1,-39.4,-766.4,4.2]];
+// park yerleri: araç rengi, x, z, yön (Balıklıgöl, eski şehir, Abide, Karaköprü AVM)
+const PARK=[[0,1228.5,143.4,1.4],[1,1284,82,1.5],[1,1440,-614,-.21],[0,1548,-779,0]];
 export function surusKur(c){
  const{T,scene,cam,me,W,$,say,groundH,collide,walls,WL,oyun}=c,V3=T.Vector3,L=[],duz=(v,a,b)=>Math.max(a,Math.min(b,v)),yak=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
  let ben=null,icte=false,gaz=false,fren=false,direk=0,gec=0,hedefBin=null,sarsinti=0,vurT=0,kork=0,bakT=0,ekranT=0,ses=null,duman=0,bozT=[0,-9],sonCan=-1,sonHiz=-1;
@@ -27,7 +27,7 @@ export function surusKur(c){
  const donus=(v,dt)=>{const d=v*dt/(ARAC.yaricap*B),e=.12;return e*Math.tanh(d/e)};
  // yol mu: sokak ve patika noktalarına uzaklık
  const nk=new Map(),an=(x,z)=>Math.floor(x/9)*4096+Math.floor(z/9);for(const d of W.halk.dug){const k=an(d.x,d.z);nk.has(k)?nk.get(k).push(d):nk.set(k,[d])}
- function yolda(x,z){if(W.asfalt(x,z))return 2;for(const S of W.D.seh)for(const[a,b,r]of S.mey)if((a-x)**2+(b-z)**2<r*r)return true;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const d of nk.get(an(x+i*9,z+j*9))||[])if((d.x-x)**2+(d.z-z)**2<(d.tur?30:20))return true;return false}
+ function yolda(x,z){if(W.asfalt(x,z))return 2;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const d of nk.get(an(x+i*9,z+j*9))||[])if((d.x-x)**2+(d.z-z)**2<(d.tur?30:20))return true;return false}
  // ---------- binme ve inme ----------
  function uzaklik(a,p){const dx=p.x-a.x,dz=p.z-a.z,s=Math.sin(a.r),q=Math.cos(a.r),lx=Math.abs(dx*q-dz*s)-1.8,lz=Math.abs(dx*s+dz*q)-3.8;return Math.hypot(Math.max(0,lx),Math.max(0,lz))}
  function bin(a){
@@ -39,7 +39,7 @@ export function surusKur(c){
   ben=null;a.v=0;a.birak=su();kabuk(a,true);yerles(a);icGizle();a.m.kok.visible=true;if(yer){me.x=yer.x;me.z=yer.z}else{me.x=a.x+q*3;me.z=a.z-s*3}
   me.y=Math.max(groundH(me.x,me.z),a.y-1);me.vx=me.vy=me.vz=0;me.r=a.r;c.kokKoy();me.fps=c.fpsTercih();if(me.fps)c.pitch(.05);$('wrap').classList.remove('aracta');motor(false);c.applyView();navigator.vibrate?.(15);return true}
  // ---------- hasar ----------
- function hasar(d){if(!ben)return;ben.hp-=d;if(ben.hp<=0){const a=ben;a.hp=0;boz(a);bozT=[a.i,su()];in_(true);me.safe=Math.max(me.safe,1.5);say('Aracın bozuldu! '+YENI+' saniye sonra meydanda yenisi olacak')}}
+ function hasar(d){if(!ben)return;ben.hp-=d;if(ben.hp<=0){const a=ben;a.hp=0;boz(a);bozT=[a.i,su()];in_(true);me.safe=Math.max(me.safe,1.5);say('Aracın bozuldu! '+YENI+' saniye sonra park yerinde yenisi olacak')}}
  function boz(a){if(a.bozuk)return;a.bozuk=su();a.hp=0;for(let i=0;i<9;i++)c.duman(new V3(a.x+(Math.random()-.5)*4,a.y+1.5+Math.random()*1.5,a.z+(Math.random()-.5)*4),i<4?0xffb050:0x34302c,i<4);gumb(.7,90)}
  function gumb(g,f=140){const s=c.ses();if(!s)return;const t=s.ac.currentTime,n=s.ac.createBufferSource(),b=s.ac.createBiquadFilter(),v=s.ac.createGain();n.buffer=s.noise;b.type='lowpass';b.frequency.value=f*3;v.gain.setValueAtTime(Math.min(.9,g),t);v.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(b);b.connect(v);v.connect(s.out);n.start(t);n.stop(t+.4)}
  // ---------- motor sesi ----------
@@ -89,7 +89,7 @@ export function surusKur(c){
   a.teker+=donus(a.v,dt);const iv=(a.v-(a.ev??a.v))/Math.max(dt,.004);a.ev=a.v;a.iv=(a.iv||0)+(duz(iv,-24,14)-(a.iv||0))*Math.min(1,dt*7);a.sal+=(duz(-aci*a.v*.022,-.055,.055)-a.sal)*Math.min(1,dt*6);
   ezme(a,dt);motorAyar(a.v,ga,dt,vm);
   // hızlı araç yakındaki sivilleri kaçırır
-  if((kork-=dt)<=0&&sp>3){kork=.45;W.halk.sesEkle(a.x+s*(4+sp*.7),a.z+q*(4+sp*.7));me.gurultu=Math.max(me.gurultu||0,1)}
+  if((kork-=dt)<=0&&sp>3){kork=.45;me.gurultu=Math.max(me.gurultu||0,1)}
   // toz ve kar
   if(sp>7&&!yol&&Math.random()<dt*16){const t=Math.random()<.5?1:-1;c.toz(new V3(a.x-s*2.6+q*1.5*t,a.y+.4,a.z-q*2.6-s*1.5*t),kar?0xf2f6fb:0xb79a6c)}
   if(a.hp<CAN*.35&&(duman-=dt)<=0){duman=.16+a.hp/CAN*.5;c.duman(new V3(a.x+s*2.9,a.y+2.3,a.z+q*2.9),0x3a3733,false)}
@@ -98,7 +98,6 @@ export function surusKur(c){
  function ezme(a,dt){const s=Math.sin(a.r),q=Math.cos(a.r),sp=Math.abs(a.v),yn=Math.sign(a.v)||1,an_=su();
   const bak=(p,f)=>{const dx=p.x-a.x,dz=p.z-a.z;if(dx*dx+dz*dz>(sp>3?400:40)||Math.abs((p.y||0)-a.y)>3.5)return;f(dx*q-dz*s,(dx*s+dz*q)*yn)};
   const it=(p,lx,m)=>{const t=lx>=0?1:-1;p.x+=q*t*m;p.z-=s*t*m};
-  for(const p of W.halk.S){if(p.pas||p.ko)continue;bak(p,(lx,lz)=>{if(Math.abs(lx)>2.2||Math.abs(lz)>4.3)return;if(p.team!==me.team&&sp>5.5){if(p.ezT>an_)return;p.ezT=an_+1.5;c.ez(p);a.v*=.9;gumb(.45);sarsinti=Math.max(sarsinti,.3);navigator.vibrate?.(35)}else if(oyun.yonetici())it(p,lx,Math.min(2.3-Math.abs(lx),dt*(6+sp)))})}
   for(const p of W.halk.siv)if(p.durum!=='ev')bak(p,(lx,lz)=>{if(Math.abs(lx)<2.3&&Math.abs(lz)<4.4)it(p,lx,Math.min(2.4-Math.abs(lx),dt*(14+sp*1.6)));else if(sp>4&&lz>0&&lz<5+sp*.8&&Math.abs(lx)<3)it(p,lx,Math.min(3.1-Math.abs(lx),dt*(6+sp*.5)))});
   if(sp>5.5)for(const p of oyun.insanlar()){if(p===me||p.ko||p.team===me.team||L.some(k=>k.surucu===p.uid))continue;bak(p,(lx,lz)=>{if(Math.abs(lx)<2.2&&Math.abs(lz)<4.4&&!(p.ezT>an_)){p.ezT=an_+2;c.ezOyuncu(p);gumb(.45);a.v*=.9}})}}
  // ---------- kamera ----------
@@ -113,7 +112,7 @@ export function surusKur(c){
   sarsinti=Math.max(0,sarsinti-dt*2.6);const sr=sarsinti*sarsinti,tit=k=>(Math.random()-.5)*k*sr+(sp>9&&a.yer!=='yol'?(Math.random()-.5)*.035*k:0);
   if(icte){const m=icAl();m.kok.visible=true;a.kok.updateWorldMatrix(true,true);let of=Math.atan2(Math.sin(c.yaw()-a.r-Math.PI),Math.cos(c.yaw()-a.r-Math.PI));of=duz(of,-2,2);c.yaw(a.r+Math.PI+of);const eg=.19+(c.pitch()-.3)*.8;go.set(GOZ[0]+tit(.05),GOZ[1]+tit(.07),GOZ[2]-Math.abs(of)*.03);bk.set(go.x+Math.sin(of-.05)*Math.cos(eg),go.y-Math.sin(eg),go.z+Math.cos(of-.05)*Math.cos(eg));
    go.applyMatrix4(m.kok.matrixWorld);bk.applyMatrix4(m.kok.matrixWorld);cam.position.copy(go);cam.up.set(0,1,0).transformDirection(m.kok.matrixWorld);cam.lookAt(bk);cam.up.set(0,1,0);
-   m.cevir(direk*1.35);if((ekranT-=dt)<=0){ekranT=.12;const nv=c.harita.nav,d=nv?c.harita.kalan():null;m.cizG(a.v*KM,Math.ceil(a.hp/CAN*100),d?d.m:'');const E=a.x>W.ek.xe-150?W.ek:null,M=E?E.map:W.map,P=E?(x,z)=>[(x-E.x0)*.75,(z-W.Z0)*.75]:(x,z)=>[(x-W.X0)/W.GW*M.width,(z-W.ZE)/W.GHE*M.height],[x,y]=P(a.x,a.z);m.cizH(M,x,y,a.r+Math.PI,3.2,nv?nv.yol.filter((p,i)=>nv.q[i]>nv.s).map(p=>P(p.x,p.z)).slice(0,60):null,d?d.m+' · '+(d.t||nv.ad||''):'')}
+   m.cevir(direk*1.35);if((ekranT-=dt)<=0){ekranT=.12;const nv=c.harita.nav,d=nv?c.harita.kalan():null;m.cizG(a.v*KM,Math.ceil(a.hp/CAN*100),d?d.m:'');const E=W.ek,M=E.map,P=(x,z)=>[(x-E.x0)*.75,(z-W.Z0)*.75],[x,y]=P(a.x,a.z);m.cizH(M,x,y,a.r+Math.PI,3.2,nv?nv.yol.filter((p,i)=>nv.q[i]>nv.s).map(p=>P(p.x,p.z)).slice(0,60):null,d?d.m+' · '+(d.t||nv.ad||''):'')}
    cam.updateMatrixWorld();return}
   const yw=c.yaw(),pt=duz(c.pitch(),-.05,1.1),uz=11.6+sp*.11,fx=a.x,fy=a.y+2.9,fz=a.z,cp=Math.cos(pt),wt=new V3(fx+Math.sin(yw)*cp*uz,fy+Math.sin(pt)*uz*.95,fz+Math.cos(yw)*cp*uz),fr=new V3(fx,fy,fz),ok=fr.clone();
   for(let i=1;i<=14;i++){q3.lerpVectors(fr,wt,i/14);const g=groundH(q3.x,q3.z)+.6;if(q3.y<g){if(g-q3.y>3.5)break;q3.y=g}ok.copy(q3)}

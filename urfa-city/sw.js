@@ -1,5 +1,5 @@
 // Önce internetteki güncel dosya; internet yoksa son indirilen kopya
-const DEPO='urfa-city-1';
+const DEPO='urfa-city-2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(a=>/^urfa-city-\d+$/.test(a)&&a!==DEPO).map(a=>caches.delete(a)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

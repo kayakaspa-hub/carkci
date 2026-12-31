@@ -1,6 +1,6 @@
 // AÇIK DÜNYA'da gün akışı: 24 dakikada bir gün (oyunun 1 saati = 1 dakika). Güneş, ay, yıldız, lambalar, farlar.
 export function gunKur(c){
-const{T,scene,cam,G,W,H,hemi,sun,rim,vmIsik,gokU,uzakU,MAT,lambalar,atesler,softTex,lantern,dusen,duman,oyun}=c;
+const{T,scene,cam,G,W,H,hemi,sun,rim,vmIsik,gokU,uzakU,lambalar,atesler,softTex,lantern,oyun}=c;
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},ls=(a,b,t)=>a+(b-a)*t,C=h=>new T.Color(h),yon=new T.Vector3(20,35,10).normalize(),k0=C(0),V=T.Vector3;
 const S={saat:8,g:1,gece:0,lamba:0,safak:0,par:1,yon,arac:null,tur:'gun'};
 const DOG=6.5,BAT=20.5,yay=u=>new V(Math.cos(u*Math.PI),Math.sin(u*Math.PI)*.96,.36);
@@ -38,13 +38,12 @@ const F=C(0),gokGece=C(0x070d20),ufukGece=C(0x1b2a48),turuncu=C(0xf0a06a),mor=C(
 c.emisyon(m=>emi.push([m,m.emissive.clone()]));
 function step(dt){const g=S.g,sf=S.safak,gg=sm(-.3,.12,S.el),f=scene.fog.color;
  f.lerp(turuncu,sf*.5).lerp(ufukGece,1-gg);scene.background.copy(f);gokU.ufuk.value.copy(f);gokU.ust.value.lerp(mor,sf*.6).lerp(gokGece,1-gg);
- gokU.gece.value=S.gece;gokU.safak.value=sf;gokU.t.value=(gokU.t.value+dt)%1000;gokU.kut.value=S.gece*(1-sm(-330,160,cam.position.z))*(1-(W.kq||0));W.urfa.levhaM.emissive.setScalar(.12+.3*S.gece);W.urfa.site.gece(S.gece);W.urfa.nevali.gece(S.gece);W.urfa.eski.gece(S.gece,S.lamba);
+ gokU.gece.value=S.gece;gokU.safak.value=sf;gokU.t.value=(gokU.t.value+dt)%1000;W.urfa.levhaM.emissive.setScalar(.12+.3*S.gece);W.urfa.site.gece(S.gece);W.urfa.nevali.gece(S.gece);W.urfa.eski.gece(S.gece,S.lamba);
  const h0=hemi.intensity,s0=sun.intensity,ks=W.kars;hemi.intensity=ls(ls(.52,.38,ks),h0,g)+.1*(1-sm(.0,.3,Math.abs(S.el)));hemi.color.copy(ayG).lerp(gsF,g);hemi.groundColor.copy(ayY).lerp(gsY,g);
  if(S.gunes){sun.intensity=s0*sm(-.04,.26,S.el)*(1+sf*.25);sun.color.lerp(sicak,sf*.75)}else{sun.intensity=.4*sm(.1,.3,-S.el);sun.color.copy(ayR)}
  rim.intensity*=ls(.35,1,g);rim.color.copy(ayR).lerp(rimR,g);
  uzakU.gr.value.copy(ayG).multiplyScalar(.46).lerp(k0.setRGB(1,1,1),g).lerp(turuncu,sf*.25);
  for(const[m,e]of emi)m.emissive.copy(e).multiplyScalar(S.par);
- MAT.detay.emissive.setScalar(S.lamba);MAT.lamba.color.setHex(0x8d9094).lerp(k0.setRGB(1,1,1),S.lamba);MAT.akar.color.setScalar(ls(.42,1,g));dusen.material.color.setScalar(S.par);duman.material.color.setHex(0xd8dce2).multiplyScalar(S.par);c.kar?.()?.material.color.setScalar(ls(.5,1,g));
  for(const[l,i]of vmIsik)l.intensity=i*ls(.42,1,g);
  const L=S.lamba;hale.visible=hale2.visible=havuz.visible=L>.01;hale.material.opacity=L*.5;hale2.material.opacity=L*.8;havuz.material.uniforms.k.value=L*1;
  S.arac?.ayna(S.par);isiklar(dt);farlar()}

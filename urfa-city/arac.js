@@ -1,4 +1,4 @@
-// Zırhlı arazi aracı: bütün parçalar hesapla kurulur. Ölçü metre, önü +z, tekerlerin bastığı yer y=0.
+// Arazi aracı: bütün parçalar hesapla kurulur. Ölçü metre, önü +z, tekerlerin bastığı yer y=0.
 // Ölçüler örnek görselin yan (240 nokta = 1 m) görünüşünden okunur: Z(px), Y(py).
 const Z=p=>(655-p)/240,Y=p=>(680-p)/240,ara=(a,b,t)=>a+(b-a)*t;
 export const ARAC={en:2.42,boy:5,yuk:2.4,yaricap:.55,iz:1,on:Z(258),arka:Z(1065)};
@@ -8,12 +8,12 @@ function hazirla(T){if(ortak)return ortak;
  const k=document.createElement('canvas');k.width=256;k.height=128;const g=k.getContext('2d'),q=g.createLinearGradient(0,0,0,128);
  for(const[a,c]of[[0,'#7fa3c8'],[.38,'#dfe9f2'],[.49,'#ffffff'],[.52,'#8d8c88'],[1,'#55565a']])q.addColorStop(a,c);g.fillStyle=q;g.fillRect(0,0,256,128);g.fillStyle='rgba(70,80,70,.55)';for(let i=0;i<40;i++)g.fillRect(i*6.5,58-(i*37%11),5,8+(i*37%11));
  const env=new T.CanvasTexture(k);env.mapping=T.EquirectangularReflectionMapping;
- // desenler: 0 Alderon arması, 1 Siberia arması, 2 ızgara, 3 far camı
+ // desenler: 0 ve 1 amblem (açık, koyu), 2 ızgara, 3 far camı
  const d=document.createElement('canvas');d.width=d.height=512;const c=d.getContext('2d');
  const huc=(i,f)=>{c.save();c.translate(i%2*256,(i>>1)*256);c.beginPath();c.rect(0,0,256,256);c.clip();c.translate(128,128);f();c.restore()};
  const cerceve=()=>{c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;c[i?'lineTo':'moveTo'](Math.sin(a)*116,-Math.cos(a)*116)}c.closePath();c.lineWidth=13;c.stroke()};
- huc(0,()=>{c.strokeStyle=c.fillStyle='#2a1c10';cerceve();for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);c.beginPath();c.moveTo(0,-4);c.quadraticCurveTo(31,-38,0,-82);c.quadraticCurveTo(-31,-38,0,-4);c.fill()}});
- huc(1,()=>{c.strokeStyle=c.fillStyle='#16202e';cerceve();c.lineWidth=12;c.lineCap='square';for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-80);c.moveTo(0,-46);c.lineTo(20,-66);c.moveTo(0,-46);c.lineTo(-20,-66);c.stroke()}});
+ // küçük balık amblemi (Balıklıgöl)
+ for(const[i,r]of[[0,'#f4efe4'],[1,'#1f4f6e']])huc(i,()=>{c.strokeStyle=c.fillStyle=r;c.lineWidth=9;c.beginPath();c.arc(0,0,108,0,7);c.stroke();c.beginPath();c.moveTo(-74,4);c.quadraticCurveTo(-20,-56,38,-6);c.lineTo(76,-36);c.quadraticCurveTo(64,2,76,40);c.lineTo(38,12);c.quadraticCurveTo(-20,58,-74,4);c.fill();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(-44,-5,6,0,7);c.fill();c.lineWidth=5;c.beginPath();c.arc(-46,4,28,-1,1);c.stroke();c.globalCompositeOperation='source-over'});
  huc(2,()=>{c.fillStyle='#0b0c0d';c.fillRect(-128,-128,256,256);c.strokeStyle='#4a4d50';c.lineWidth=5;const r=17;for(let j=-6;j<7;j++)for(let i=-6;i<7;i++){const x=i*r*1.74+(j&1)*r*.87,y=j*r*1.5;c.beginPath();for(let n=0;n<7;n++){const a=n*Math.PI/3;c[n?'lineTo':'moveTo'](x+Math.sin(a)*r*.86,y+Math.cos(a)*r*.86)}c.stroke()}});
  huc(3,()=>{c.fillStyle='#c9ced2';c.fillRect(-128,-128,256,256);for(let j=0;j<14;j++)for(let i=0;i<15;i++){c.fillStyle=(i+j)%2?'#f6f8fa':'#9fa6ac';c.beginPath();c.arc(-128+i*18.5+(j&1)*9,-120+j*18.5,6.5,0,7);c.fill()}});
  const t=new T.CanvasTexture(d);t.anisotropy=8;const S=T.DoubleSide;
@@ -35,10 +35,10 @@ function kurucu(T){const P={},al=a=>P[a]||(P[a]={p:[],c:[],u:[]}),R=new T.Color(
  const geo=(ad,G,yer,don,renk)=>{const eski=ref;ref=0;const g=G.index?G.toNonIndexed():G;M.compose(new T.Vector3(...yer),Q.setFromEuler(E.set(...(don||[0,0,0]))),V.set(1,1,1));const p=g.attributes.position;for(let i=0;i<p.count;i+=3){const o=[];for(let k=0;k<3;k++){V.fromBufferAttribute(p,i+k).applyMatrix4(M);o.push([V.x,V.y,V.z])}uc(ad,...o,renk)}ref=eski};
  const bitir=(grup,mt,golge=true)=>{for(const ad in P){const q=P[ad],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));if(ad==='desen')g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.computeVertexNormals();const m=new T.Mesh(g,mt[ad]);m.castShadow=golge&&(ad==='boya'||ad==='koyu');m.receiveShadow=ad!=='isik';grup.add(m)}return grup};
  return{uc,dort,pah,geo,bitir,yon:v=>{ref=v}}}
-// ulke: 0 Alderon (kum rengi), 1 Siberia (beyaz)
+// ulke: 0 kırmızı, 1 beyaz
 export function aracYap(T,ulke,ic){
  const mt=ic?icMat(T):hazirla(T),K=kurucu(T),{uc,dort,pah,geo}=K,A=!ulke;
- const G1=A?0xc9a670:0xffffff,G2=A?0xbd9a64:0xf6f8f9,G3=A?0xa98757:0xdfe3e6,KY=0x34373a,KZ=0x1f2123,KA=0x4a4e52,TR=0xff8a1e,KR=0xff4a14,CZ=A?0x4b3920:0x43484d,CAM=0x23292e;
+ const G1=A?0xb23a30:0xffffff,G2=A?0xa8352c:0xf6f8f9,G3=A?0x8c2b24:0xdfe3e6,KY=0x34373a,KZ=0x1f2123,KA=0x4a4e52,TR=0xff8a1e,KR=0xff4a14,CZ=A?0x3a1512:0x43484d,CAM=0x23292e;
  const TV=(a,k)=>{const r=new T.Color(a).multiplyScalar(k);return r.getHex()};
  const ayna=f=>{f(1);f(-1)};
  // ---------- alt gövde: boydan boya kesitler ----------
@@ -120,7 +120,7 @@ export function aracYap(T,ulke,ic){
  const rcz=(pt,k=.006)=>{for(let i=0;i<pt.length-1;i++){const[a,b]=[pt[i],pt[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L*k,ny=(b[0]-a[0])/L*k,n=Math.ceil(L/.1);for(let j=0;j<n;j++){const p=t=>[ara(a[0],b[0],t),ara(a[1],b[1],t)],u=p(j/n),v=p((j+1)/n);ark2('koyu',[[u[0]+nx,u[1]+ny],[v[0]+nx,v[1]+ny],[v[0]-nx,v[1]-ny],[u[0]-nx,u[1]-ny]],CZ,.01)}}};
  ark2('koyu',[[-.6,1.985],[.6,1.985],[.63,1.83],[-.63,1.83]],0x101214,.032);ark2('cam',[[-.56,1.975],[.56,1.975],[.59,1.845],[-.59,1.845]],CAM,.04);
  rcz([[-.6,1.72],[-.7,1.42],[-.68,1.3],[-.52,1.16],[.52,1.16],[.68,1.3],[.7,1.42],[.6,1.72],[-.6,1.72]]);
- {const q=[[-.49,1.645],[.49,1.645],[.43,1.5],[-.43,1.5]];ark2('koyu',[[-.53,1.66],[.53,1.66],[.45,1.485],[-.45,1.485]],A?0x6b5230:0x8d949a,.012);const c=q.map(([x,y])=>[.51+(x+.5)*.47,.02+(y-1.5)*.9]);dort('desen',...q.map(p=>R(...p,.02)),0xffffff,c);ark2('isik',[[-.1,1.69],[.1,1.69],[.1,1.678],[-.1,1.678]],TR,.016)}
+ {const q=[[-.49,1.645],[.49,1.645],[.43,1.5],[-.43,1.5]];ark2('koyu',[[-.53,1.66],[.53,1.66],[.45,1.485],[-.45,1.485]],A?0x5a1f1a:0x8d949a,.012);const c=q.map(([x,y])=>[.51+(x+.5)*.47,.02+(y-1.5)*.9]);dort('desen',...q.map(p=>R(...p,.02)),0xffffff,c);ark2('isik',[[-.1,1.69],[.1,1.69],[.1,1.678],[-.1,1.678]],TR,.016)}
  arma((a,b)=>R(ara(.17,-.17,a),ara(1.17,1.47,b),.018),false);
  ayna(s=>{pah('koyu',.1,.32,.06,.014,[.85*s,1.3,RZ(1.3)-.005],[.24,0,0],KZ);pah('isik',.05,.26,.04,0,[.85*s,1.3,RZ(1.3)-.026],[.24,0,0],KR)});
  tampon([[0,-2.47,.98,.58],[.6,-2.47,.98,.58],[.93,-2.36,1.02,.62],[1.03,-2.18,1.02,.74]],-1,KA,KY);
@@ -203,10 +203,10 @@ function icMekan(T,K,mt,ulke,{G1,G2,CZ,ayna}){
  const r=.178;dk.geo('koyu',new T.TorusGeometry(r,.0165,10,48),[0,0,0],null,0x2a2d31);
  for(const a of[.35,Math.PI-.35])dk.geo('koyu',new T.TorusGeometry(r,.0185,10,8,.42),[0,0,0],[0,0,a-.21],DK);
  dk.pah('koyu',.12,.105,.035,.02,[0,-.005,.012],null,K2);for(const s of[-1,1]){dk.pah('koyu',.12,.032,.016,.006,[.11*s,.006,.01],[0,0,.05*s],K1);dk.pah('koyu',.045,.022,.014,.005,[.085*s,.006,-.002],[0,0,.05*s],K4);for(const u of[-.011,.011])dk.pah('isik',.007,.007,.006,0,[.085*s+u,.006,-.011],null,u*s>0?TR:0xe6edf3)}dk.pah('koyu',.03,.13,.014,.006,[0,-.11,.012],null,K1);
- {const h=A?[0,.5]:[.5,.5];dk.yon([0,0,1]);const q=[[.038,-.043],[-.038,-.043],[-.038,.033],[.038,.033]].map(([x,y])=>[x,y,-.0075]);dk.pah('koyu',.09,.09,.006,.002,[0,-.005,-.0045],null,A?0xc9a670:0xe8ecef);dk.yon([0,0,1]);dk.dort('desen',...q.map(p=>[p[0],p[1],-.0088]),0xffffff,[[h[0],h[1]],[h[0]+.5,h[1]],[h[0]+.5,h[1]+.5],[h[0],h[1]+.5]])}
+ {const h=A?[0,.5]:[.5,.5];dk.yon([0,0,1]);const q=[[.038,-.043],[-.038,-.043],[-.038,.033],[.038,.033]].map(([x,y])=>[x,y,-.0075]);dk.pah('koyu',.09,.09,.006,.002,[0,-.005,-.0045],null,A?0xb23a30:0xe8ecef);dk.yon([0,0,1]);dk.dort('desen',...q.map(p=>[p[0],p[1],-.0088]),0xffffff,[[h[0],h[1]],[h[0]+.5,h[1]],[h[0]+.5,h[1]+.5],[h[0],h[1]+.5]])}
  don.add(dk.bitir(new T.Group(),mt));kok.add((()=>{const c=kurucu(T);c.geo('koyu',new T.CylinderGeometry(.035,.045,.3,14),[.4,1.337,.596],[Math.PI/2+.44,0,0],K4);for(const s of[-1,1])c.pah('koyu',.13,.012,.018,.005,[.4+.1*s,1.43,.47],[0,0,.15*s],K4);return c.bitir(new T.Group(),mt)})());
  // ---------- eller ve kollar ----------
- const elM=new T.MeshPhongMaterial({color:A?0x4a4237:0x2b2f35,shininess:14,specular:0x222222}),pedM=new T.MeshPhongMaterial({color:A?0x2f2a24:0x16181b,shininess:26,specular:0x333333}),kc=document.createElement('canvas');kc.width=kc.height=256;{const g=kc.getContext('2d'),P=A?['#b79b6c','#8d7148','#d0b98c','#6c5535']:['#5b626b','#3b4149','#7b838d','#24282e'];g.fillStyle=P[0];g.fillRect(0,0,256,256);let t=7;const R=()=>(t=t*16807%2147483647)/2147483647;for(let i=0;i<90;i++){g.fillStyle=P[1+i%3];const x=R()*256,y=R()*256,b=7+R()*15;for(const ox of[0,-256,256])for(const oy of[0,-256,256]){g.beginPath();for(let k=0;k<9;k++){const a=k/9*6.283,q=b*(.6+((i*7+k*5)%8)/10);g[k?'lineTo':'moveTo'](x+ox+Math.cos(a)*q*1.5,y+oy+Math.sin(a)*q)}g.fill()}}for(let i=0;i<256;i+=3){g.fillStyle='rgba(0,0,0,.06)';g.fillRect(i,0,1,256);g.fillRect(0,i,256,1)}}
+ const elM=new T.MeshPhongMaterial({color:0xc99272,shininess:14,specular:0x222222}),pedM=new T.MeshPhongMaterial({color:0xb98062,shininess:26,specular:0x333333}),kc=document.createElement('canvas');kc.width=kc.height=256;{const g=kc.getContext('2d'),P=['#8fa8c4','#87a1bd','#97b0ca','#809ab6'];g.fillStyle=P[0];g.fillRect(0,0,256,256);let t=7;const R=()=>(t=t*16807%2147483647)/2147483647;for(let i=0;i<90;i++){g.fillStyle=P[1+i%3];const x=R()*256,y=R()*256,b=7+R()*15;for(const ox of[0,-256,256])for(const oy of[0,-256,256]){g.beginPath();for(let k=0;k<9;k++){const a=k/9*6.283,q=b*(.6+((i*7+k*5)%8)/10);g[k?'lineTo':'moveTo'](x+ox+Math.cos(a)*q*1.5,y+oy+Math.sin(a)*q)}g.fill()}}for(let i=0;i<256;i+=3){g.fillStyle='rgba(0,0,0,.06)';g.fillRect(i,0,1,256);g.fillRect(0,i,256,1)}}
  const kt=new T.CanvasTexture(kc);kt.wrapS=kt.wrapT=T.RepeatWrapping;kt.repeat.set(1,1.6);const kolM=new T.MeshPhongMaterial({map:kt,shininess:4,specular:0x111111}),Yk=new T.Vector3(0,1,0);
  const boru=(g,a,b,r1,r2,m,uc2=true)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p),L=v.length(),o=new T.Mesh(new T.CylinderGeometry(r2,r1,L,12),m);o.position.copy(p).add(q).multiplyScalar(.5);o.quaternion.setFromUnitVectors(Yk,v.normalize());g.add(o);if(uc2)for(const[c,k]of[[p,r1],[q,r2]]){const t=new T.Mesh(new T.SphereGeometry(k,12,8),m);t.position.copy(c);g.add(t)}return o};
  // el: rim boyunca y, dışarı x, sürücüye -z

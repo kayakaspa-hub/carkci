@@ -5,7 +5,7 @@ import{nevaliKur}from'./nevali.js';
 import{eskiKur}from'./eskisehir.js';
 export async function urfaKur({T,G,H,ANISO,walls,ekle,dalga,rock,lambalar,softTex}){
 const V=await fetch('urfa.json').then(r=>{if(!r.ok)throw Error('urfa '+r.status);return r.json()});
-const S0=600,HUC=160,tuval=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');f(g,w,h);const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANISO;return t};
+const HUC=160,tuval=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');f(g,w,h);const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANISO;return t};
 let th=77;const R=()=>(th=th*16807%2147483647)/2147483647;
 // ---------- asfalt dokuları: x yolun eni, y 12 birimlik boy ----------
 const asfalt=(g,w,h)=>{g.fillStyle='#33353a';g.fillRect(0,0,w,h);for(let i=0;i<w*h/26;i++){const v=36+R()*36|0;g.fillStyle=`rgba(${v},${v},${v+3},.55)`;g.fillRect(R()*w,R()*h,1+R()*1.6,1+R()*1.6)}for(let i=0;i<7;i++){const x=R()*w,y=R()*h,r=18+R()*46;for(const o of[-h,0,h]){const q=g.createRadialGradient(x,y+o,0,x,y+o,r);q.addColorStop(0,'rgba(14,15,17,.28)');q.addColorStop(1,'rgba(14,15,17,0)');g.fillStyle=q;g.fillRect(x-r,y+o-r,2*r,2*r)}}};
@@ -62,15 +62,11 @@ const direk=(x,z,h,r=.09)=>{kutu(x,H(x,z)-.3,z,r*2,h+.3,r*2,0,0x8d9196);ekle({x,
 // yolun sağında, gelen araca bakan levha
 const yanda=(y,s,yn,t,zem,cer,w,h,yk)=>{const q=boyda(y,s),o=(y.w*y.gen(q.i)/2+1.6+w/2)*yn,x=q.x-q.d[1]*o,z=q.z+q.d[0]*o,a=Math.atan2(q.d[0],q.d[1]),k=w>4?w*.36:0,b=H(x,z);if(k)for(const e of[-k,k])direk(x+Math.cos(a)*e,z-Math.sin(a)*e,yk+h*.6);else direk(x,z,yk+h*.6);levhaKoy(x,b+yk,z,a,w,h,levhaYaz(t,zem,cer))};
 const son=y=>y.L[y.L.length-1];
-for(const y of V.yol){if(!y.ad||y.bag)continue;const L=son(y),kc=new Set([Math.min(34,L*.3),L-Math.min(34,L*.3)]);if(L>640)kc.add(L*.5);let i=0;for(const s of kc){let q=s;for(let e=0;e<60&&kavAc(...(({x,z})=>[x,z])(boyda(y,q)),6);e++)q+=s<L/2?3:-3;yanda(y,q,i++%2?-1:1,y.ad,'#1d4f9c','#ffffff',4,.42,2.9)}}
+for(const y of V.yol){if(!y.ad||y.tek)continue;const L=son(y),kc=new Set([Math.min(34,L*.3),L-Math.min(34,L*.3)]);if(L>640)kc.add(L*.5);let i=0;for(const s of kc){let q=s;for(let e=0;e<60&&kavAc(...(({x,z})=>[x,z])(boyda(y,q)),6);e++)q+=s<L/2?3:-3;yanda(y,q,i++%2?-1:1,y.ad,'#1d4f9c','#ffffff',4,.42,2.9)}}
 // yön levhaları ve kapanan yol uçları
-const yer_=ad=>V.yol.find(y=>y.ad===ad),YON=[['Gaziantep Yolu',.8,'GAZİANTEP'],['Atatürk Bulvarı',.22,'KARAKÖPRÜ'],['Recep Tayyip Erdoğan Blv.',.5,'VİRANŞEHİR · MARDİN'],['Sadun Paşa Bulvarı',.45,'HARRAN OVASI'],['Akçakale Caddesi',.1,'SIBERIA'],['Akçakale Caddesi',.9,'ALDERON'],['Haleplibahçe Caddesi',.55,'BALIKLIGÖL'],['Balıklıgöl Caddesi',.62,'BALIKLIGÖL'],['Harran Kapı Caddesi',.3,'URFA KALESİ'],['Mevlana Caddesi',.62,'ŞEHİR MERKEZİ']];
+const yer_=ad=>V.yol.find(y=>y.ad===ad),YON=[['Gaziantep Yolu',.8,'GAZİANTEP'],['Atatürk Bulvarı',.22,'KARAKÖPRÜ'],['Recep Tayyip Erdoğan Blv.',.5,'VİRANŞEHİR · MARDİN'],['Sadun Paşa Bulvarı',.45,'HARRAN OVASI'],['Akçakale Caddesi',.9,'AKÇAKALE · HARRAN'],['Gap Bulvarı',.2,'KARAKÖPRÜ'],['Haleplibahçe Caddesi',.55,'BALIKLIGÖL'],['Balıklıgöl Caddesi',.62,'BALIKLIGÖL'],['Harran Kapı Caddesi',.3,'URFA KALESİ'],['Mevlana Caddesi',.62,'ŞEHİR MERKEZİ']];
 for(const[ad,o,t]of YON){const y=yer_(ad);if(y)yanda(y,son(y)*o,1,t,'#0f6b3a','#ffffff',8,.75,3.6)}
-const uclar=[];for(const y of V.yol)if(y.t!=='eski'&&!y.tek)for(const u of[0,1]){const i=u?y.p.length-1:0,[x,z]=y.p[i];if(y.bag||y.tap||V.donel.some(d=>uzk(x,z,d[0],d[1])<d[2]+12)||V.kav.some(k=>uzk(x,z,k[0],k[1])<14))continue;const a=Math.atan2(y.d[i][0],y.d[i][1]),yk=H(x,z),n=Math.round(y.w/1.6);uclar.push([x,z]);for(let j=0;j<n;j++){const o=((j+.5)/n-.5)*y.w;kutu(x+Math.cos(a)*o,yk+.65,z-Math.sin(a)*o,y.w/n,.55,.22,a,j%2?0xf0ede6:0xc8281e)}for(const o of[-.45,0,.45])kutu(x+Math.cos(a)*o*y.w,yk-.1,z-Math.sin(a)*o*y.w,.3,.8,.5,a,0x55585c);walls.push({x,z,w:y.w,d:.7,a,h:1.3,arac:1});levhaKoy(x,yk+1.35,z,a,5.2,.5,levhaYaz('YOL SONU','#c8281e'))}
-// karşılama kapıları ve iki şehirdeki yön levhası
-for(const y of V.yol.filter(y=>y.bag)){const q=boyda(y,son(y)-150),a=Math.atan2(q.d[0],q.d[1]),b=H(q.x,q.z),e=y.w/2+3,TS=0xd9c08c,T2=0xc2a56c;for(const s of[-1,1]){const x=q.x+Math.cos(a)*e*s,z=q.z-Math.sin(a)*e*s,h=H(x,z);kutu(x,h-1.5,z,3,1.5+b-h+10,3,a,TS);kutu(x,h-1.5,z,3.8,2.6,3.8,a,T2);kutu(x,b+10,z,3.8,.7,3.8,a,T2);kutu(x,b+10.7,z,2,1.6,2,a,TS);walls.push({x,z,w:3.8,d:3.8,a,h:10})}
- kutu(q.x,b+7.6,q.z,e*2-3,2.6,1.6,a,TS);kutu(q.x,b+10.2,q.z,e*2-3,.5,2,a,T2);for(const s of[1,-1])levhaKoy(q.x+q.d[0]*.85*s,b+8.05,q.z+q.d[1]*.85*s,a,12,1.7,levhaYaz('URFA CITY','#1d2a38','#f2c14a',72));
- yanda(y,34,1,'URFA CITY','#0f6b3a','#ffffff',8,.75,3.6);yanda(y,son(y)*.5,1,'URFA CITY','#0f6b3a','#ffffff',8,.75,3.6)}
+const uclar=[];for(const y of V.yol)if(y.t!=='eski'&&!y.tek)for(const u of[0,1]){const i=u?y.p.length-1:0,[x,z]=y.p[i];if(y.bag||y.tap||V.donel.some(d=>uzk(x,z,d[0],d[1])<d[2]+12)||V.kav.some(k=>uzk(x,z,k[0],k[1])<14))continue;const a=Math.atan2(y.d[i][0],y.d[i][1]),yk=H(x,z),n=Math.round(y.w/1.6);uclar.push([x,z]);for(let j=0;j<n;j++){const o=((j+.5)/n-.5)*y.w;kutu(x+Math.cos(a)*o,yk+.65,z-Math.sin(a)*o,y.w/n,.55,.22,a,j%2?0xf0ede6:0xc8281e)}for(const o of[-.45,0,.45])kutu(x+Math.cos(a)*o*y.w,yk-.1,z-Math.sin(a)*o*y.w,.3,.8,.5,a,0x55585c);walls.push({x,z,w:y.w,d:.7,a,h:1.3,arac:1});levhaKoy(x,yk+1.35,z,a,5.2,.5,levhaYaz(({'Gaziantep Yolu':'GAZİANTEP YOLU · KAPALI','Recep Tayyip Erdoğan Blv.':'MARDİN YOLU · KAPALI','Akçakale Caddesi':'AKÇAKALE YOLU · KAPALI'})[y.ad]||'YOL SONU','#c8281e'))}
 // ---------- ağ geometrisi ----------
 const parca=[];for(const q of karo.values()){const l=[];for(const m in q.p){const k=q.p[m],b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(k.p,3));b.setAttribute('normal',new T.Float32BufferAttribute(k.n,3));if(k.u.length)b.setAttribute('uv',new T.Float32BufferAttribute(k.u,2));if(k.c.length)b.setAttribute('color',new T.Float32BufferAttribute(k.c,3));b.setIndex(k.i);b.computeBoundingSphere();b.boundingSphere.radius+=2;const o=new T.Mesh(b,M[m]);o.receiveShadow=true;o.castShadow=m==='tas';o.matrixAutoUpdate=false;o.visible=false;G.add(o);l.push(o)}parca.push({x:q.x,z:q.z,l})}
 const lt=new T.CanvasTexture(lv);lt.anisotropy=ANISO;const lb=new T.BufferGeometry();lb.setAttribute('position',new T.Float32BufferAttribute(lp.p,3));lb.setAttribute('normal',new T.Float32BufferAttribute(lp.n,3));lb.setAttribute('uv',new T.Float32BufferAttribute(lp.u,2));lb.setIndex(lp.i);
@@ -81,10 +77,9 @@ const enYakin=(x,z,m=24)=>{let b=null,bd=m*m;const i0=Math.floor(x/24),j0=Math.f
 const site=balikliKur({T,G,H,ANISO,walls,ekle,dalga,rock,lambalar,softTex});
 const eski=eskiKur({T,G,H,ANISO,walls,ekle,rock,lambalar,V,dalga});
 const nevali=nevaliKur({T,G,H,ANISO,walls,ekle,lambalar,donel:V.donel[0]});
-return{site,nevali,eski,V,ag:V.ag,merkez:{x:1390,z:20},S0,levhaM,uclar,
- baris:(x,z)=>x>S0,
+return{site,nevali,eski,V,ag:V.ag,merkez:{x:1390,z:20},levhaM,uclar,
  anaYol(x,z){const o=enYakin(x,z,9);return!!o&&o.y.t==='ana'&&o.d<5&&!kavAc(x,z,3)},
  asfalt(x,z){const o=enYakin(x,z,16);return!!o&&o.d<o.y.w/2+.8||V.donel.some(d=>Math.abs(d[0]-x)<27&&uzk(x,z,d[0],d[1])<d[2])},
- bolge(x,z){const s_=site.yer(x,z)||nevali.yer(x,z)||eski.yer(x,z);if(s_)return(z<-712?'Karaköprü · ':'Urfa City · ')+s_;const o=enYakin(x,z);if(x<=S0)return o&&o.d<14&&o.y.bag?'Urfa Yolu':'';const ad=o&&o.d<o.y.w/2+9&&(o.y.t==='eski'?'Eski Şehir':o.y.ad);return ad&&o.y.bag?'Urfa Yolu':(z<-712&&x>1130?'Karaköprü':'Urfa City')+(ad?' · '+ad:'')},
+ bolge(x,z){const s_=site.yer(x,z)||nevali.yer(x,z)||eski.yer(x,z);if(s_)return(z<-712?'Karaköprü · ':'Urfa City · ')+s_;const o=enYakin(x,z);const ad=o&&o.d<o.y.w/2+9&&(o.y.t==='eski'?'Eski Şehir':o.y.ad);return(z<-712&&x>1130?'Karaköprü':'Urfa City')+(ad?' · '+ad:'')},
  ciz(p,sis){for(const q of parca){const v=Math.hypot(q.x-p.x,q.z-p.z)<Math.min(sis,720)+115;for(const o of q.l)o.visible=v}},
  ucgen:parca.reduce((t,q)=>t+q.l.reduce((a,o)=>a+o.geometry.index.count/3,0),0)}}
