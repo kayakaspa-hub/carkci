@@ -775,7 +775,7 @@ function animate(man,dt,air){
  for(const l of man.limbs){
   const hand=(l.s<0?V(0,.14,-.17):V(.05,-.46,-.08)).applyMatrix4(g.matrix);
   if(man.pw>.01&&up>.5)hand.lerp(l.s<0?V(-.15,.85,1.2):V(.2,.7,.4),man.pw);
-   if(man.hs>.01)hand.lerp(l.s<0?V(-.22,.62,.05):V(.2,.6,.05),man.hs);
+   if(man.hs>.01)hand.lerp(l.s<0?V(-.2,.42,.1):V(.2,.42,.1),man.hs);
   man.handT[l.s<0?0:1].copy(l.s<0?hand:(man.pw>.01&&up>.5||man.hs>.01?hand:V(.04,-.3,-.09).applyMatrix4(g.matrix)));
   const i=l.s<0?0:1;if(rp&&l.s>0){man.handT[1].copy(rp.el).applyMatrix4(g.matrix);hand.copy(man.handT[1])}
   if(man.heal>.001){const jab=Math.sin(man.clock*5)*.05;man.handT[i].lerp(l.s<0?V(-.1,.12+jab,.82-jab):V(.16,.2,.78),man.heal)}
