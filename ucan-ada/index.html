@@ -727,9 +727,11 @@ function animate(man,dt,air){
  man.phase+=man.spd*dt*Math.PI*2/stride*(p>.5&&man.mf<0?-1:1);
  const ph=man.phase,amp=move*mix(mix(.48,.72,run),.38,c)*(1-man.air),dir=man.mf<-.25?-1:1,kk=act==='tekme'?kickPose(KICK_TIME-man.t):null;
  const trans=Math.sin(Math.PI*clamp(p)); // yere yatarken/kalkarken dizler bükülür
+ // tüfekle yürüyüş (video): gövde hafif öne eğik, adımda kalça hafif yukarı, diz daha yüksek
+ const marsh=move*(1-run)*(1-man.hs)*(1-p)*(1-man.air);
  for(const l of man.limbs){
   const sw=Math.sin(ph)*l.s,lift=Math.max(0,Math.cos(ph)*l.s*dir);
-  let hip=-sw*amp*(p>.5?1:man.mf)*dir**0,knee=lift*amp*mix(1.5,2.1,run)+.04+run*.25*move,side=l.s*.04+sw*amp*man.ms;
+  let hip=-sw*amp*(p>.5?1:man.mf)*dir**0,knee=lift*amp*mix(1.5,2.1,run)+.04+run*.25*move+marsh*lift*.35,side=l.s*.04+sw*amp*man.ms;
   hip+=-run*.12*move;
   const still=1-move;
   hip+=c*mix(-.72,l.s<0?.1:-1.5,still);knee+=c*mix(1.25,l.s<0?1.75:1.52,still);side+=c*l.s*mix(.07,.1,still);
@@ -747,8 +749,8 @@ function animate(man,dt,air){
  }
  const breathe=Math.sin(man.clock*2.2)*.012*(1-move);
  man.pelvis.rotation.set(p*Math.PI/2,kk?-kk[4]*.5:Math.sin(ph)*amp*.14*SWAY*up,p*Math.sin(ph)*.1*move);
- man.pelvis.position.set(0,mix(1.34,.34,p),-.1*p);
- man.spine.rotation.set(mix(mix(move*(.07+run*.22)*dir+c*mix(.32,.2,1-move)+man.land*.2,-.3,p)+breathe,kk?kk[3]:0,kk?1:0),
+ man.pelvis.position.set(0,mix(1.34,.34,p)+marsh*Math.abs(Math.sin(ph))*.045,-.1*p);
+ man.spine.rotation.set(mix(mix(move*(.07+run*.22)*dir+marsh*.1+c*mix(.32,.2,1-move)+man.land*.2,-.3,p)+breathe,kk?kk[3]:0,kk?1:0),
   kk?kk[4]:-Math.sin(ph)*amp*mix(.2*SWAY,.12,p),
   -man.turn*.028*move*up+Math.sin(ph*2)*.0+Math.sin(ph)*amp*.04*SWAY*up);
  man.spine.rotation.x+=man.heal*.42;
