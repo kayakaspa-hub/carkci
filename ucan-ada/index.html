@@ -106,7 +106,7 @@ canvas{display:block}
 .kahraman{position:absolute;right:calc(var(--u)*7);bottom:0;height:calc(var(--u)*86);width:auto;pointer-events:none;filter:drop-shadow(0 0 calc(var(--u)*3) #000c)}.kahraman[hidden]{display:none}
 #menu .bos{border-style:dashed;color:#aebccb;background:#0b1420b3}
 .bos em{font-style:normal;font-size:calc(var(--u)*2.1);letter-spacing:.06em;color:#f2c14e}.bos .dik{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-#dnykart{height:calc(var(--u)*15 + 4px);border:1px solid #f2c14e;border-radius:calc(var(--u)*1);background:linear-gradient(90deg,#060b13d9,#060b1355 60%,#060b1300),url(harita-dunya.webp) center/cover;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.6);padding:0 calc(var(--u)*3);text-shadow:0 1px 4px #000}#dnykart[hidden],.hr[hidden]{display:none!important}#dnykart b{font-size:calc(var(--u)*5);letter-spacing:.05em}#dnykart small{font-size:calc(var(--u)*2.9)}
+.hr[hidden]{display:none!important}
 .hr{display:flex;align-items:center;gap:calc(var(--u)*.8)}#menu .hr>button{border:0;background:none;width:calc(var(--u)*6);height:calc(var(--u)*15);flex:none;font-size:calc(var(--u)*5);padding:0;display:flex;align-items:center;justify-content:center}
 #level{flex:1;min-width:0;display:flex;gap:calc(var(--u)*1.4);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;touch-action:pan-x pan-y}#level::-webkit-scrollbar{display:none}
 #level button{flex:none;width:calc(var(--u)*27);height:calc(var(--u)*15);scroll-snap-align:start;background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:calc(var(--u)*1.2) calc(var(--u)*1.6);text-align:left;font-weight:600}
@@ -187,11 +187,9 @@ canvas{display:block}
 <div class="ik"><button data-soon="Mesajlar" aria-label="Mesajlar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mektup"/></svg></button><button data-soon="Arkadaşlar" aria-label="Arkadaşlar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arkadas"/></svg></button><button id="disli" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-disli"/></svg></button></div></div></header>
 <div class="sol">
 <div class="iki"><section class="pn"><h2>1. OYUN MODU</h2><div class="sr" id="mode"><button data-v="online"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dunya"/></svg>ONLINE</button><button data-v="bot" class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kisi"/></svg>TEK OYUNCU</button></div></section>
-<section class="pn"><h2>2. OYUN TÜRÜ</h2><div class="sr" id="tur"><button data-v="takim" class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-takim"/></svg>TAKIM HAREKATI</button><button data-v="dunya"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-harita"/></svg>AÇIK DÜNYA</button></div></section></div>
+</div>
 <section class="pn"><h2>3. KARAKTER SEÇİMİ</h2><div class="ulkeler" id="ulke" role="radiogroup" aria-label="Karakter seçimi"><button role="radio" data-ulke="0" class="ulk ald"><img src="alderon-yuz.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg><span><b>ALDERON</b><small>ÜLKE: ALDERON</small><em>SEÇİLDİ</em></span></button><button role="radio" data-ulke="1" class="ulk sib"><img src="siberia-yuz.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanat"/></svg><span><b>SIBERIA</b><small>ÜLKE: SIBERIA</small><em>SEÇİLDİ</em></span></button></div></section>
-<section class="pn"><h2>4. BÖLÜM / HARİTA SEÇİMİ</h2><div id="dnykart" hidden><b>ALDERON — SIBERIA</b><small>Sonbahar ormanları · Merkezî Dağ · Karlı ülke</small></div><div class="hr" id="haritalar"><button id="hsol" aria-label="Önceki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sol"/></svg></button><div id="level">
-<button data-v="1" class="sel" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-s.webp)">S ADASI</button><button data-v="0" style="background-image:linear-gradient(#0000 40%,#000b),url(harita-ikiz.webp)">İKİZ ADA</button>
-<button class="bos" data-soon="Kış Üssü">KIŞ ÜSSÜ<em>YAKINDA</em></button><button class="bos" data-soon="Nehir Vadisi">NEHİR VADİSİ<em>YAKINDA</em></button><button class="bos" data-soon="Şehir Harabesi">ŞEHİR HARABESİ<em>YAKINDA</em></button></div><button id="hsag" aria-label="Sonraki haritalar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button></div></section></div>
+</div>
 <div class="alt"><button id="play" disabled><span>YÜKLENİYOR</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sag"/></svg></button>
 <div id="onl" hidden><div id="oda"><button data-v="rand" class="sel">Rastgele</button><button data-v="new">Oda kur</button><button data-v="join">Odaya katıl</button></div>
 <div id="made" hidden>Oda kodun, arkadaşına gönder<div id="code"></div></div><div id="join" hidden><input id="joincode" maxlength="5" placeholder="Oda kodu" aria-label="5 haneli oda kodu" autocapitalize="characters" autocomplete="off"></div></div>
@@ -1879,7 +1877,7 @@ function adapt(dt){
 }
 // ana menü
 const AVS=['🪖','🦅','🐺','🔥','⚡'],store={get(){try{return JSON.parse(localStorage.getItem('ucanada'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('ucanada',JSON.stringify(v))}catch(e){}}};
-const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',oda:'rand',level:'1',tur:'takim'};
+const prof={name:'Oyuncu',av:'🪖',...store.get()},pick={mode:'bot',oda:'rand',level:'3',tur:'dunya'};
 const ulkem=()=>prof.ulke===1?1:0;
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ23456789'[Math.random()*29|0]).join('');
 const myCode=newCode();$('code').textContent=myCode;
@@ -1899,7 +1897,7 @@ for(const b of $('kam').children)b.onclick=()=>{prof.fps=!!+b.dataset.v;store.se
 $('menu').addEventListener('click',e=>{
  const s=e.target.closest('[data-soon]');if(s){$('bosb').textContent=s.dataset.soon.toLocaleUpperCase('tr');$('bosk').hidden=false;return}
  if(e.target.closest('[data-kapat]')||e.target.classList.contains('kat'))$('ayar').hidden=$('bosk').hidden=true});
-$('hsol').onclick=()=>$('level').scrollBy({left:-$('level').clientWidth*.8,behavior:'smooth'});$('hsag').onclick=()=>$('level').scrollBy({left:$('level').clientWidth*.8,behavior:'smooth'});
+
 // tam ekran: yüklenen uygulamada kendiliğinden; tarayıcı ise ilk dokunuşu şart koşar
 const tamMi=()=>!!document.fullscreenElement||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches;
 const tamEkran=()=>{const d=document.documentElement;if(tamMi()||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})};
@@ -1910,12 +1908,10 @@ $('tam').onclick=()=>{tamEkran();$('ayar').hidden=true};
 let gT;new MutationObserver(()=>{clearTimeout(gT);if($('gnote').textContent)gT=setTimeout(()=>$('gnote').textContent='',5000)}).observe($('gnote'),{childList:true});
 let canli=false,duruyor=false,anada=false; // maç var, duraklatma menüsü açık, maç arkada beklerken ana sayfa açık
 function refresh(note){
- const dny=pick.tur==='dunya';
- $('dnykart').hidden=!dny;$('haritalar').hidden=dny;
- const on=pick.mode==='online';$('onl').hidden=!on;$('made').hidden=pick.oda!=='new';$('join').hidden=pick.oda!=='join';
+  const on=pick.mode==='online';$('onl').hidden=!on;$('made').hidden=pick.oda!=='new';$('join').hidden=pick.oda!=='join';
  $('play').firstElementChild.textContent=canli?'YENİ OYUN':'OYUNA GİR';donusYaz();$('play').disabled=on&&!firebaseConfig;$('note').textContent=note||(on&&!firebaseConfig?ONLINE_OFF:'');
 }
-for(const id of['mode','tur','oda','level']){const all=[...$(id).querySelectorAll('[data-v]')];for(const b of all)b.onclick=()=>{pick[id]=b.dataset.v;all.forEach(o=>o.classList.toggle('sel',o===b));refresh()}}
+for(const id of['mode','oda']){const all=[...$(id).querySelectorAll('[data-v]')];for(const b of all)b.onclick=()=>{pick[id]=b.dataset.v;all.forEach(o=>o.classList.toggle('sel',o===b));refresh()}}
 // karakter seçimi ülkeyi ve takımı da belirler
 function ulkeGoster(){document.querySelectorAll('.kahraman').forEach((k,i)=>k.hidden=i!==ulkem());for(const b of $('ulke').children){const v=+b.dataset.ulke===ulkem();b.classList.toggle('sel',v);b.setAttribute('aria-checked',v)}}
 for(const b of $('ulke').children)b.onclick=()=>{prof.ulke=+b.dataset.ulke;store.set(prof);ulkeGoster();refresh()};
@@ -1988,12 +1984,12 @@ let tostT;function tost(t,s=2500){const k=$('tost');k.textContent=t;k.hidden=fal
 const KAYIT='ucanada-kayit';
 function kaydet(){if(!canli||netMode||over)return;const n=harita.nav,y=v=>Math.round(v*100)/100;try{localStorage.setItem(KAYIT,JSON.stringify({v:1,t:Date.now(),level,team:me.team,x:y(me.x),y:y(me.y),z:y(me.z),yaw:y(yaw),hp:me.ko?0:me.hp,mag:me.mag,yedek:me.yedek,money:me.money,kills:me.kills,mins:y(mins),nav:n&&!me.ko?{x:n.hedef.x,z:n.hedef.z,ad:n.ad}:null,arac:level===3&&arac?arac.kayit():null}))}catch(e){}}
 function kayitSil(){try{localStorage.removeItem(KAYIT)}catch(e){}}
-function kayitOku(){try{const k=JSON.parse(localStorage.getItem(KAYIT));return k&&k.v===1&&[0,1,3].includes(k.level)&&[k.x,k.y,k.z,k.hp,k.mag,k.yedek,k.money,k.kills].every(Number.isFinite)?k:null}catch(e){return null}}
+function kayitOku(){try{const k=JSON.parse(localStorage.getItem(KAYIT));return k&&k.v===1&&k.level===3&&[k.x,k.y,k.z,k.hp,k.mag,k.yedek,k.money,k.kills].every(Number.isFinite)?k:null}catch(e){return null}}
 function donusYaz(){const b=$('donus'),k=canli?null:kayitOku();b.hidden=!canli&&!k;if(b.hidden)return;b.firstElementChild.textContent=canli?'OYUNA DÖN':'KALDIĞIN YERDEN DEVAM ET';b.lastElementChild.textContent=canli?YER():''}
 async function kayittanDevam(k){
  if(devamKaydi)return;devamKaydi=k;const eski={...pick};
- pick.mode='bot';pick.tur=k.level===3?'dunya':'takim';if(k.level!==3)pick.level=String(k.level);
- for(const id of['mode','tur','level'])for(const b of $(id).querySelectorAll('[data-v]'))b.classList.toggle('sel',b.dataset.v===pick[id]);
+ pick.mode='bot';pick.tur='dunya';pick.level='3';
+ for(const b of $('mode').querySelectorAll('[data-v]'))b.classList.toggle('sel',b.dataset.v===pick.mode);
  prof.ulke=k.team?1:0;store.set(prof);ulkeGoster();refresh();
  try{await $('play').onclick();if(!canli)return;
   mins=(k.mins||720)%1440;me.money=k.money;me.kills=k.kills;me.mag=Math.max(0,Math.min(SARJOR,k.mag|0));me.yedek=Math.max(0,Math.min(YEDEK,k.yedek|0));mermiYaz();
