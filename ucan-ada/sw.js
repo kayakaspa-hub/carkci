@@ -1,7 +1,7 @@
 // Önce internetteki güncel dosya; internet yoksa son indirilen kopya
-const DEPO='ucan-ada-22';
+const DEPO='ucan-ada-23';
 self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(a=>/^ucan-ada-\d+$/.test(a)&&a!==DEPO).map(a=>caches.delete(a)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||!(u.origin===location.origin&&u.href.startsWith(self.registration.scope)||u.href.includes('/three')))return;

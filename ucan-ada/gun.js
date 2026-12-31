@@ -38,7 +38,7 @@ const F=C(0),gokGece=C(0x070d20),ufukGece=C(0x1b2a48),turuncu=C(0xf0a06a),mor=C(
 c.emisyon(m=>emi.push([m,m.emissive.clone()]));
 function step(dt){const g=S.g,sf=S.safak,gg=sm(-.3,.12,S.el),f=scene.fog.color;
  f.lerp(turuncu,sf*.5).lerp(ufukGece,1-gg);scene.background.copy(f);gokU.ufuk.value.copy(f);gokU.ust.value.lerp(mor,sf*.6).lerp(gokGece,1-gg);
- gokU.gece.value=S.gece;gokU.safak.value=sf;gokU.t.value=(gokU.t.value+dt)%1000;gokU.kut.value=S.gece*(1-sm(-330,160,cam.position.z))*(1-(W.kq||0));W.urfa.levhaM.emissive.setScalar(.12+.3*S.gece);W.urfa.site.gece(S.gece);W.urfa.nevali.gece(S.gece);W.urfa.eski.gece(S.gece,S.lamba);
+ gokU.gece.value=S.gece;gokU.safak.value=sf;gokU.t.value=(gokU.t.value+dt)%1000;gokU.kut.value=S.gece*(1-sm(-330,160,cam.position.z));
  const h0=hemi.intensity,s0=sun.intensity,ks=W.kars;hemi.intensity=ls(ls(.52,.38,ks),h0,g)+.1*(1-sm(.0,.3,Math.abs(S.el)));hemi.color.copy(ayG).lerp(gsF,g);hemi.groundColor.copy(ayY).lerp(gsY,g);
  if(S.gunes){sun.intensity=s0*sm(-.04,.26,S.el)*(1+sf*.25);sun.color.lerp(sicak,sf*.75)}else{sun.intensity=.4*sm(.1,.3,-S.el);sun.color.copy(ayR)}
  rim.intensity*=ls(.35,1,g);rim.color.copy(ayR).lerp(rimR,g);
