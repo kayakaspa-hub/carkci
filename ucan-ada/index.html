@@ -756,7 +756,7 @@ function animate(man,dt,air){
   const w=man.wound;man.spine.rotation.set(Math.sin(man.clock*2.6)*.04*w,0,0);man.neck.rotation.set(-.12*w,mix(.55,Math.sin(man.clock*.9)*.55,w),0)}
  // silah: yürürken/koşarken gövdeye göre sabit taşınır
  const g=man.gun;g.position.copy(CARRY.p).lerp(AIM.p,man.aim);g.quaternion.copy(CARRY.q);
- if(man===mine)g.visible=!me.holster;
+ if(man.yerel)g.visible=!me.holster;
  if(!man.ko&&!kk)g.quaternion.premultiply(new T.Quaternion().setFromEuler(man.spine.rotation).invert()); // gövde eğilse de namlu düz kalır
  g.quaternion.slerp(AIM.q,man.aim);
  g.position.lerp(READY.p,c*up*(1-man.aim));g.quaternion.slerp(READY.q,c*up*(1-man.aim));
@@ -803,7 +803,7 @@ const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('m
 let arac=null,benUid='';const dny={savas:false,sayac:0,yazi:0,skor:[0,0],olum:0,bos:0,sn:0,ping:false,fark:0,kalan:0,HEDEF:10};
 const UNIFORM=0x3d4232,side=t=>t?-1:1;
 const spawn=t=>{const o=level===3?dny.savas?W.halk.savasYeri(t):W.spawn(t):level?{x:(Math.random()-.5)*14,z:side(t)*(BASE-2+Math.random()*7)}:{x:(Math.random()-.5)*30,z:side(t)*(CZ+16+Math.random()*8)};collide(o);return o};
-let mine=stickman(UNIFORM,'Sen',0),others={};
+let mine=stickman(UNIFORM,'Sen',0),others={};mine.yerel=true;
 const BOT_NAMES=['Ali','Ece','Can','Efe','Naz','Mert','Su'];
 function newBot(id,i,team,name){
  const x=(i%4-1.5)*(level?4:8),z=side(team)*(level?BASE+(i<4?-3:2):CZ+(team?18:22));
@@ -1930,7 +1930,7 @@ function clearOthers(){W?.halk?.temizle();for(const id in others){scene.remove(o
 function enter(team,online){
  netMode=online;clearOthers();dnyBitti();setScope(false);if(arac){arac.sifirla()}mins=pick.tur!=='dunya'?720:netMode?((Date.now()+dny.fark)/1000)%1440:devamKaydi?(devamKaydi.mins||480)%1440:480;W?.gun?.saatKoy(mins/60);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
- scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
+ scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);mine.yerel=true;
  Object.assign(me,{team,holster:false,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
  yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;harita.sifirla();cool=0;me.hp=HPMAX;mermiDoldur();setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
  if(!online&&level!==3)makeBots(team);if(level===3){W.halk.savas(false);W.halk.sifirla();if(online)W.halk.hepsiPasif()}
