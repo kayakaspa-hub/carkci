@@ -490,7 +490,7 @@ function nativePose(man,k){
  for(const[name,w,t,gait]of layers){const c=k.clips[name];total+=w;const a=w/total;
   for(const n in c.q){const b=k.bones[n];if(!b)continue;
    // üst beden ve kalça salınımı kısılır; üst beden ayrıca daha yavaş sallanır
-   if(gait){const upper=UPPER.test(n);qc.fromArray(c.q[n].evaluate((upper?k.ucycle:t)*c.dur));if(upper||n==='Hips')qc.slerp(c.mean[n],1-SWAY)}
+   if(gait){const upper=UPPER.test(n);qc.fromArray(c.q[n].evaluate((upper?k.ucycle:t)*c.dur));if(upper||n==='Hips')qc.slerp(c.mean[n],/Shoulder/.test(n)?1-(1-SWAY)*.5:1-SWAY)}
    else qc.fromArray(c.q[n].evaluate(t));
    if(a===1)b.quaternion.copy(qc);else b.quaternion.slerp(qc,a)}
   hip.lerp(c.meanHip,a)} // kalça yüksekliği sabit: karakter zıplamaz
@@ -731,7 +731,7 @@ function animate(man,dt,air){
  const marsh=move*(1-run)*(1-man.hs)*(1-p)*(1-man.air);
  for(const l of man.limbs){
   const sw=Math.sin(ph)*l.s,lift=Math.max(0,Math.cos(ph)*l.s*dir);
-  let hip=-sw*amp*(p>.5?1:man.mf)*dir**0,knee=lift*amp*mix(1.5,2.1,run)+.04+run*.25*move+marsh*lift*.35,side=l.s*.04+sw*amp*man.ms;
+  let hip=-sw*amp*(p>.5?1:man.mf)*dir**0,knee=lift*amp*mix(1.5,2.1,run)*mix(.6,1,run)+.04+run*.25*move+marsh*lift*.35*.6,side=l.s*.04+sw*amp*man.ms;
   hip+=-run*.12*move;
   const still=1-move;
   hip+=c*mix(-.72,l.s<0?.1:-1.5,still);knee+=c*mix(1.25,l.s<0?1.75:1.52,still);side+=c*l.s*mix(.07,.1,still);
@@ -751,8 +751,8 @@ function animate(man,dt,air){
  man.pelvis.rotation.set(p*Math.PI/2,kk?-kk[4]*.5:Math.sin(ph)*amp*.14*SWAY*up,p*Math.sin(ph)*.1*move);
  man.pelvis.position.set(0,mix(1.34,.34,p)+marsh*Math.abs(Math.sin(ph))*.045,-.1*p);
  man.spine.rotation.set(mix(mix(move*(.07+run*.22)*dir+marsh*.1+c*mix(.32,.2,1-move)+man.land*.2,-.3,p)+breathe,kk?kk[3]:0,kk?1:0),
-  kk?kk[4]:-Math.sin(ph)*amp*mix(.2*SWAY,.12,p),
-  -man.turn*.028*move*up+Math.sin(ph*2)*.0+Math.sin(ph)*amp*.04*SWAY*up);
+  kk?kk[4]:-Math.sin(ph)*amp*mix(.2*SWAY,.12,p)*.5,
+  -man.turn*.028*move*up+Math.sin(ph*2)*.0+Math.sin(ph)*amp*.02*SWAY*up);
  man.spine.rotation.x+=man.heal*.42;
  man.neck.rotation.set(mix(-man.spine.rotation.x*.85,-1.18,p),-man.spine.rotation.y*.7,0);
  if(man.ko){ // nefes alıp başını çeviren yaralı
