@@ -147,8 +147,10 @@ canvas{display:block}
 #agos{position:fixed;display:none;left:50%;transform:translateX(-50%);bottom:13px;height:46px;padding:0 14px;gap:9px}.aracta #agos{display:flex}.aracta.ici #agos{display:none}#agos b{font-size:27px;font-weight:800;min-width:30px;text-align:right}#agos small{font-size:13px;opacity:.85}#agos hr{width:1px;height:26px;border:0;margin:0 3px;background:#fff5}#agos svg{width:30px;height:20px}#agos u{display:block;width:62px;height:7px;border-radius:4px;background:#fff3;overflow:hidden}#agos i{display:block;height:100%;background:#6fd03c}#agos.az i{background:#ef5350}
 .aracta #joy:before{left:14px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}.aracta #joy:after{left:auto;right:14px;top:50%;bottom:auto;margin:-5px 0 0;transform:rotate(135deg)}
 @media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#gaz{bottom:34px;height:126px}#fren{bottom:34px}#ain,.aracta #cam{bottom:174px}}
+#silahmenu{position:fixed;left:calc(50% - 68px);bottom:66px;width:172px;display:none;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:#1f252bdd;border:1.5px solid #ffffffb3;z-index:5}#silahmenu button{display:flex;align-items:center;padding:9px 10px;border-radius:8px;background:#ffffff26;color:#fff;font:600 14px system-ui;border:0;text-align:left}
 #elbos{position:fixed;left:50%;top:17vh;width:88vw;aspect-ratio:3/2;transform:translateX(-50%);background:url(el-bos.png) center/100% 100% no-repeat;pointer-events:none;display:none;z-index:3}#elbos.yur{animation:sbh .7s ease-in-out infinite}@keyframes sbh{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-6px) rotate(2deg)}}#kilif{right:32px;bottom:300px;width:54px;height:54px}#kilif svg{width:34px;height:34px}#kilif.on{border-color:#f4c12e;color:#ffd75e}</style></head><body>
 <div id="elbos"></div>
+<div id="silahmenu"></div>
 <div id="wrap" class="menu">
 <div id="view"></div>
 <div id="scope"><b></b></div>
@@ -1854,7 +1856,11 @@ function buildViewmodel(){
 // silahın ağzının dünyadaki yeri (mermi izi buradan çıkar)
 function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),fwd=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
-function handsUpdate(){$('kilif').style.display=arac?.ben||anada?'none':'';if(mine.gun)mine.gun.visible=!me.holster;const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
+const SILAH_SECENEK=[{id:'tufek',ad:'Tüfek'},{id:'bos',ad:'Boş el'}];
+function silahAktif(){return me.holster?'bos':'tufek'}
+function silahMenuAc(a){const m=$('silahmenu');m.style.display=a?'flex':'none';if(!a)return;m.innerHTML='';SILAH_SECENEK.filter(x=>x.id!==silahAktif()).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.ad;b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();me.holster=x.id==='bos';if(me.holster){setScope(false);firing=false}silahMenuAc(false)};m.appendChild(b)})}
+$('mermi').onpointerdown=e=>{e.stopPropagation();if(!playing||me.dead||me.ko||anada||arac?.ben)return;silahMenuAc($('silahmenu').style.display!=='flex')};
+function handsUpdate(){if(!playing||anada||arac?.ben||me.dead||me.ko)$('silahmenu').style.display='none';$('kilif').style.display=arac?.ben||anada?'none':'';if(mine.gun)mine.gun.visible=!me.holster;const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
 function drawViewmodel(dt){
  vmRoot.visible=!me.holster;
  if(!me.fps||scoped||me.dead||!playing||arac?.ben)return;
