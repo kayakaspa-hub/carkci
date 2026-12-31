@@ -136,10 +136,10 @@ canvas{display:block}
 #heal{bottom:78px;background:#1f9d55;color:#fff}#giveup{bottom:22px;background:#10263ccc;color:#fff;font-size:13px}
 #prog{position:fixed;left:50%;top:70%;width:180px;height:14px;margin-left:-90px;display:none;border:2px solid #fff;border-radius:8px;background:#0008;overflow:hidden;pointer-events:none}#prog i{display:block;height:100%;width:0;background:#35d07f}
 @media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#cam,#sc{bottom:213px}
-#kilif{right:21%;top:42%}#joy{bottom:34px}#run{bottom:79px}#back{left:132px;top:112px}}
+#kilif{right:162px;bottom:191px;top:auto}#joy{bottom:34px}#run{bottom:79px}#back{left:132px;top:112px}}
 .down:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 26px #7a0000cc}
-.down #fi,.down #sc,.down #cam,.down #run,.down #aim,.down #cr,.down #j,.down #joy,.down #nav,.down #mermi,.down #sarj,.down #hp,.down #flagbtn,.down #heal{display:none!important}
-.ghost #fi,.ghost #sc,.ghost #cam,.ghost #run,.ghost #nav,.ghost #mermi,.ghost #sarj,.ghost #hp,.ghost #aim,.ghost #flagbtn,.ghost #heal{display:none!important}
+.down #fi,.down #kilif,.down #sc,.down #cam,.down #run,.down #aim,.down #cr,.down #j,.down #joy,.down #nav,.down #mermi,.down #sarj,.down #hp,.down #flagbtn,.down #heal{display:none!important}
+.ghost #fi,.ghost #kilif,.ghost #sc,.ghost #cam,.ghost #run,.ghost #nav,.ghost #mermi,.ghost #sarj,.ghost #hp,.ghost #aim,.ghost #flagbtn,.ghost #heal{display:none!important}
 .aracta #fi,.aracta #j,.aracta #cr,.aracta #sc,.aracta #sarj,.aracta #mermi,.aracta #aim,.aracta #run,.aracta #hp,.aracta #heal,.aracta #guc{display:none!important}
 #bin{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;height:54px;padding:0 24px 0 18px;border:2px solid #ffe2a0;border-radius:14px;background:linear-gradient(#f0b93f,#d9931a);color:#1a1206;font:800 22px "CF",system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 3px 12px #0008;touch-action:none}#bin[hidden]{display:none}#bin svg{width:38px;height:26px}
 .sr_{position:fixed;display:none;box-sizing:border-box;border:2px solid #ffffffb8;border-radius:16px;background:#0d1a2799;color:#fff;place-items:center;align-content:center;gap:5px;font:700 13px "CF",system-ui,sans-serif;letter-spacing:.06em;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}.sr_ svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}.sr_.on{filter:brightness(1.5);transform:scale(.96)}
@@ -1854,7 +1854,7 @@ function buildViewmodel(){
 // silahın ağzının dünyadaki yeri (mermi izi buradan çıkar)
 function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),fwd=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
-function handsUpdate(){const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
+function handsUpdate(){$('kilif').style.display=arac?.ben||anada?'none':'';if(mine.gun)mine.gun.visible=!me.holster;const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
 function drawViewmodel(dt){
  vmRoot.visible=!me.holster;
  if(!me.fps||scoped||me.dead||!playing||arac?.ben)return;
