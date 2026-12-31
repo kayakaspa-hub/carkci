@@ -146,7 +146,8 @@ canvas{display:block}
 #agos{position:fixed;display:none;left:50%;transform:translateX(-50%);bottom:13px;height:46px;padding:0 14px;gap:9px}.aracta #agos{display:flex}.aracta.ici #agos{display:none}#agos b{font-size:27px;font-weight:800;min-width:30px;text-align:right}#agos small{font-size:13px;opacity:.85}#agos hr{width:1px;height:26px;border:0;margin:0 3px;background:#fff5}#agos svg{width:30px;height:20px}#agos u{display:block;width:62px;height:7px;border-radius:4px;background:#fff3;overflow:hidden}#agos i{display:block;height:100%;background:#6fd03c}#agos.az i{background:#ef5350}
 .aracta #joy:before{left:14px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}.aracta #joy:after{left:auto;right:14px;top:50%;bottom:auto;margin:-5px 0 0;transform:rotate(135deg)}
 @media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#gaz{bottom:34px;height:126px}#fren{bottom:34px}#ain,.aracta #cam{bottom:174px}}
-</style></head><body>
+#elbos{position:fixed;left:50%;bottom:-8%;width:min(120vw,180vh);aspect-ratio:3/2;transform:translateX(-50%);background:url(el-bos.png) center/100% 100% no-repeat;pointer-events:none;display:none;z-index:3}#elbos.yur{animation:sbh .7s ease-in-out infinite}@keyframes sbh{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-6px) rotate(2deg)}}#kilif{right:32px;bottom:300px;width:54px;height:54px}#kilif svg{width:34px;height:34px}#kilif.on{border-color:#f4c12e;color:#ffd75e}</style></head><body>
+<div id="elbos"></div>
 <div id="wrap" class="menu">
 <div id="view"></div>
 <div id="scope"><b></b></div>
@@ -162,6 +163,7 @@ canvas{display:block}
 <div id="joy"><svg id="guc" viewBox="0 0 165 165"><circle cx="82.5" cy="82.5" r="75"/><circle cx="82.5" cy="82.5" r="75"/></svg><div id="knob"></div></div><div id="run" class="cam" data-h="1"><img src="simge-yuru.webp" alt=""><img src="simge-hizli.webp" alt=""><img src="simge-kos.webp" alt=""></div>
 <button id="j" class="cam" aria-label="Zıpla"><img src="simge-zipla.webp" alt=""><svg viewBox="0 0 68 68"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 31l6-7 6 7M10 41l6-7 6 7"/></g><ellipse cx="38" cy="59" rx="13" ry="2.2" fill="#fff" opacity=".5"/></svg></button>
 <button id="fi" class="act cam" aria-label="Ateş"><svg viewBox="0 0 64 64"><g transform="rotate(-42 32 32)"><path d="M23.5 27C23.5 15 28 6 32 1c4 5 8.500 14 8.500 26z" fill="url(#dg1)"/><path d="M23 28.500h18V54H23z" fill="url(#dg2)"/><path d="M24.500 55.500h15v2h-15z" fill="#aab2ba"/><path d="M22 58.500h20V63H22z" fill="url(#dg2)"/><path d="M27 32v19" stroke="#fff" stroke-width="2.200" opacity=".9"/></g></svg></button>
+<button id="kilif" class="act cam" aria-label="Silahı sırta al / eline al" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16M7 10v4h10v-4M9 14v4M15 14v4"/></svg></button>
 <button id="sc" class="act cam" aria-label="Dürbün"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="19" stroke-width="3.200"/><path d="M32 5v16M32 43v16M5 32h16M43 32h16" stroke-width="3.6"/></g><circle cx="32" cy="32" r="2.6" fill="currentColor"/></svg></button><button id="cam" class="act cam" aria-label="Kamera değiştir"><svg viewBox="0 0 64 64"><path fill-rule="evenodd" d="M21 13h22l4 7h9a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V25a5 5 0 0 1 5-5h9zM32 24.500a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM32 29.500a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" fill="url(#dg2)"/></svg></button><button id="cr" class="act cam" aria-label="Siper al"><img class="sp" src="simge-siper.webp" alt=""><img class="ay" src="simge-ayak.webp" alt=""></button>
 <button id="bin" hidden aria-label="Araca bin"><svg viewBox="0 0 44 28" fill="currentColor"><path d="M3 18l1-6 9-2 5-7h15l6 7 2 1v9h-3a5.500 5.500 0 00-11 0H17a5.500 5.500 0 00-11 0H3zM19 5l-4 5h8V5zm6 0v5h9l-4-5z"/><circle cx="11.500" cy="21" r="4.200"/><circle cx="32.500" cy="21" r="4.200"/></svg>BİN</button><button id="gaz" class="sr_" aria-label="Gaz"><svg viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4"/><path d="M15 9.8h10M15 16.6h10M15 23.4h10M15 30.2h10"/></svg>GAZ</button><button id="fren" class="sr_" aria-label="Fren ve geri"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4"/><path d="M9 12.8h22M9 17.6h22M9 22.4h22M9 27.2h22"/></svg>FREN</button><button id="ain" class="sr_" aria-label="Araçtan in">İN</button><div id="agos" class="pk"><b id="ahiz">0</b><small>km/s</small><hr><svg viewBox="0 0 44 28" fill="currentColor"><path d="M3 18l1-6 9-2 5-7h15l6 7 2 1v9h-3a5.500 5.500 0 00-11 0H17a5.500 5.500 0 00-11 0H3zM19 5l-4 5h8V5zm6 0v5h9l-4-5z"/><circle cx="11.500" cy="21" r="4.200"/><circle cx="32.500" cy="21" r="4.200"/></svg><u><i id="acu"></i></u><span id="acan">100</span></div><div id="hp" class="pk"><b>+</b><span>100</span><u><i></i></u></div><div id="mermi" class="pk"><svg viewBox="0 0 120 50" ><g fill="url(#dg2)"><path d="M2 17h20v4H2zM20 13h34v11H20zM52 10h34v17H52zM56 5h26v4H56zM86 13h6l22-2v22l-9 1-9-10H86z"/><path d="M56 27h12l3 19-11 2c-2-7-4-14-4-21zM76 27h9l5 14-9 2z"/><path d="M27 24h7v9h-7z"/></g></svg><span><b>20</b><i> / 100</i></span></div><button id="sarj" class="cam" aria-label="Şarjör değiştir"><svg viewBox="0 0 64 64"><g transform="rotate(8 32 32)"><path d="M19 9h26v47H19z" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linejoin="round"/><path d="M16 7h32M17 58h30" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/><path d="M25 17h9c4 0 5 2 5 5M25 26h9c4 0 5 2 5 5M25 35h9c4 0 5 2 5 5M25 44h9c4 0 5 2 5 5" stroke="currentColor" stroke-width="3.200" fill="none"/></g></svg><svg class="hl" viewBox="0 0 68 68"><circle cx="34" cy="34" r="30"/></svg></button><div id="ouch"></div><div id="state"></div><button id="heal">💉 Enerji iğnesi uygula</button><button id="giveup">Vazgeç, izleyici ol</button><div id="prog"><i></i></div><button id="flagbtn">🚩 Bayrağı indir, kendi bayrağını çek</button><div id="win"></div><div id="count"></div><div id="dur" hidden><div class="kt"><h2></h2><p></p><p class="uy" hidden></p><div class="dg" id="d4"><button class="ana" id="ddevam">Devam et</button><button id="dana">Ana sayfa</button><button id="dbitir">Oyunu bitir</button><button id="dcik">Uygulamadan çık</button></div><div class="dg" id="donay" hidden><button id="dhayir">Vazgeç</button><button class="kr" id="devet"></button></div></div></div><div id="aim"><i style="--a:45deg"></i><i style="--a:135deg"></i><i style="--a:225deg"></i><i style="--a:315deg"></i></div><div id="msg"></div>
 </div>
@@ -1223,8 +1225,9 @@ function stepFlags(dt){
  const count=t=>list.filter(p=>p.team===t).length;
  $('info').textContent=me.ko===2&&`👻 İzliyorsun · ayakta: Alderon ${count(0)} – ${count(1)} Siberia`||`Ülken: ${TEAMS[me.team].name} · Alderon ${count(0)} – ${count(1)} Siberia · ${level?(level===2?'Karlı Ada':'S Adası')+': rakip üsse ulaş':'Tünelden geç, rakip kaleye gir'}`;
 }
+$('kilif').onpointerdown=e=>{e.stopPropagation();if(!playing||me.dead||me.ko||anada)return;me.holster=!me.holster;if(me.holster){setScope(false);firing=false}$('kilif').classList.toggle('on',!!me.holster);$('kilif').setAttribute('aria-pressed',String(!!me.holster))};
 function attack(type){
- if(arac?.ben||me.dead||cool>0||healing||(mine.act==='tekme'&&mine.t>0))return;
+ if(arac?.ben||me.dead||cool>0||healing||me.holster||(mine.act==='tekme'&&mine.t>0))return;
  if(type==='ates'){if(degis>0)return;if(!me.mag){if(bosT<=0){bosT=.6;tik(0,3200,.5,.02);sarjorDegistir()}return}}
  cool=scoped?.9:.11;
  me.a=type;me.n++;mine.act=type;mine.t=.5;
@@ -1849,7 +1852,9 @@ function buildViewmodel(){
 // silahın ağzının dünyadaki yeri (mermi izi buradan çıkar)
 function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),fwd=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
+function handsUpdate(){const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
 function drawViewmodel(dt){
+ vmRoot.visible=!me.holster;
  if(!me.fps||scoped||me.dead||!playing||arac?.ben)return;
  if(!vmGun||vmTeam!==me.team||vmMan!==mine)buildViewmodel();
  const sp=Math.min(1,Math.hypot(me.vx,me.vz)/6);vmBob+=dt*(4+sp*6);vmKick=Math.max(0,vmKick-dt*9);vmFlash-=dt;
@@ -1924,7 +1929,7 @@ function enter(team,online){
  netMode=online;clearOthers();dnyBitti();setScope(false);if(arac){arac.sifirla()}mins=pick.tur!=='dunya'?720:netMode?((Date.now()+dny.fark)/1000)%1440:devamKaydi?(devamKaydi.mins||480)%1440:480;W?.gun?.saatKoy(mins/60);setLevel(pick.tur==='dunya'?3:+pick.level);over=0;$('win').style.display='none';
  for(const f of flags){Object.assign(f,{t:0,down:false,left:0,hold:0,stamp:0});f.cloth.position.y=10.6;f.cloth.material.color.setHex(TEAMS[f.team].color)}
  scene.remove(mine.root);mine=stickman(UNIFORM,prof.name,team);
- Object.assign(me,{team,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
+ Object.assign(me,{team,holster:false,...spawn(team),y:0,vy:0,vx:0,vz:0,r:team?0:Math.PI,hp:HPMAX,money:0,kills:0,ko:0,dead:false,st:0,strike:0,safe:4,ground:true});
  yaw=level===3?W.bakis(team):team?Math.PI:0;if(level===3)me.r=yaw+Math.PI;harita.sifirla();cool=0;me.hp=HPMAX;mermiDoldur();setMine(0);grace=netMode?5:2;me.fps=!!prof.fps;pitch=me.fps?.05:.3;applyView();$('cr').classList.remove('on');
  if(!online&&level!==3)makeBots(team);if(level===3){W.halk.savas(false);W.halk.sifirla();if(online)W.halk.hepsiPasif()}
  mine.root.position.set(me.x,0,me.z);mine.root.rotation.y=me.r;
@@ -2134,7 +2139,7 @@ function loop(now){
  // hayalet herkesin adını duvar arkasından da görür; bayılan takım arkadaşında kırmızı artı
  for(const id in others){const p=others[id];p.man.tag.material.depthTest=!ghost;p.man.cross.visible=p.ko===1&&p.team===me.team}
  if(level&&level!==3)for(const c of chunks){const d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z);c.m.visible=d<c.range&&d>=c.min&&(level!==2||d<skySnow.fog[2]+65)};
- updateRafts(dt);mood(dt);stepSnow(dt);stepFx(dt);trackTrails(dt);harita.adim(dt);if(!harita.acik){drawMap();harita.pusula()}harita.ciz();if(!anada){renderer.render(scene,cam);drawViewmodel(dt)}adapt(dt);requestAnimationFrame(loop);
+ updateRafts(dt);mood(dt);stepSnow(dt);stepFx(dt);trackTrails(dt);harita.adim(dt);if(!harita.acik){drawMap();harita.pusula()}harita.ciz();if(!anada){renderer.render(scene,cam);drawViewmodel(dt);handsUpdate()}adapt(dt);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 loadSoldier();
