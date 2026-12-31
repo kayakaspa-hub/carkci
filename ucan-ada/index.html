@@ -147,8 +147,10 @@ canvas{display:block}
 #agos{position:fixed;display:none;left:50%;transform:translateX(-50%);bottom:13px;height:46px;padding:0 14px;gap:9px}.aracta #agos{display:flex}.aracta.ici #agos{display:none}#agos b{font-size:27px;font-weight:800;min-width:30px;text-align:right}#agos small{font-size:13px;opacity:.85}#agos hr{width:1px;height:26px;border:0;margin:0 3px;background:#fff5}#agos svg{width:30px;height:20px}#agos u{display:block;width:62px;height:7px;border-radius:4px;background:#fff3;overflow:hidden}#agos i{display:block;height:100%;background:#6fd03c}#agos.az i{background:#ef5350}
 .aracta #joy:before{left:14px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}.aracta #joy:after{left:auto;right:14px;top:50%;bottom:auto;margin:-5px 0 0;transform:rotate(135deg)}
 @media (max-height:372px) and (orientation:landscape),(max-width:372px) and (orientation:portrait){#gaz{bottom:34px;height:126px}#fren{bottom:34px}#ain,.aracta #cam{bottom:174px}}
+#carki{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;width:min(40vw,230px);z-index:4;display:none;touch-action:none}#carki svg{width:100%;height:auto;display:block}#carki text{font:600 13px system-ui;fill:#fff;text-anchor:middle;dominant-baseline:middle;pointer-events:none}#carkG{transition:transform .18s ease-out}
 #elbos{position:fixed;left:50%;top:17vh;width:88vw;aspect-ratio:3/2;transform:translateX(-50%);background:url(el-bos.png) center/100% 100% no-repeat;pointer-events:none;display:none;z-index:3}#elbos.yur{animation:sbh .7s ease-in-out infinite}@keyframes sbh{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2deg)}50%{transform:translateX(-50%) translateY(-6px) rotate(2deg)}}#kilif{right:32px;bottom:300px;width:54px;height:54px}#kilif svg{width:34px;height:34px}#kilif.on{border-color:#f4c12e;color:#ffd75e}</style></head><body>
 <div id="elbos"></div>
+<div id="carki" aria-label="Silah seçimi"><svg viewBox="0 0 200 104" role="slider" aria-label="Silah çarkı, sürükleyerek değiştir"><defs><clipPath id="carkK"><path d="M0 100A100 100 0 0 1 200 100Z"/></clipPath></defs><path d="M0 100A100 100 0 0 1 200 100Z" fill="#1f252bd9" stroke="#ffffffb3" stroke-width="2"/><g clip-path="url(#carkK)"><g id="carkG"></g></g><line x1="100" y1="1" x2="100" y2="20" stroke="#f4c12e" stroke-width="3"/></svg></div>
 <div id="wrap" class="menu">
 <div id="view"></div>
 <div id="scope"><b></b></div>
@@ -1854,7 +1856,20 @@ function buildViewmodel(){
 // silahın ağzının dünyadaki yeri (mermi izi buradan çıkar)
 function vmMuzzle(){const e=eyePos(),right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),fwd=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  return e.addScaledVector(fwd,1.5).addScaledVector(right,.3).add(new T.Vector3(0,-.25,0))}
-function handsUpdate(){$('kilif').style.display=arac?.ben||anada?'none':'';if(mine.gun)mine.gun.visible=!me.holster;const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
+const SILAHLAR=[{ad:'Tüfek',id:'tufek'},{ad:'Boş el',id:'bos'}],CARK_ADIM=60;
+let carkRot=0,carkDrag=null;
+const carkA=i=>(i-(SILAHLAR.length-1)/2)*CARK_ADIM;
+function carkSecili(){let best=0,bd=1e9;SILAHLAR.forEach((_,i)=>{const a=carkA(i)+carkRot;const d=Math.abs(((a%360)+540)%360-180);if(d<bd){bd=d;best=i}});return best}
+function carkGuncelle(anim){const g=$('carkG');const sec=carkSecili();g.style.transition=anim?'':'none';g.setAttribute('transform',`rotate(${carkRot} 100 100)`);g.querySelectorAll('text').forEach((t,i)=>t.style.fill=i===sec?'#f4c12e':'#fff')}
+function carkCiz(){$('carkG').innerHTML=SILAHLAR.map((s,i)=>`<g transform="rotate(${carkA(i)} 100 100)"><text x="100" y="32">${s.ad}</text></g>`).join('');carkGuncelle(false)}
+function silahUygula(id){const bos=id==='bos';if(bos!==!!me.holster){me.holster=bos;if(bos){setScope(false);firing=false}}}
+function carkSenkron(){if(carkDrag)return;const idx=SILAHLAR.findIndex(s=>(s.id==='bos')===!!me.holster);const hedef=-carkA(idx);if(Math.abs(hedef-carkRot)>.01){carkRot=hedef;carkGuncelle(true)}}
+$('carki').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();carkDrag={x:e.clientX,r:carkRot};$('carkG').style.transition='none';$('carki').setPointerCapture(e.pointerId)});
+$('carki').addEventListener('pointermove',e=>{if(!carkDrag)return;const lim=(SILAHLAR.length-1)*CARK_ADIM/2+CARK_ADIM/2;carkRot=Math.max(-lim,Math.min(lim,carkDrag.r+(e.clientX-carkDrag.x)*.35));carkGuncelle(false)});
+const carkBitir=()=>{if(!carkDrag)return;carkDrag=null;const sec=carkSecili();carkRot=-carkA(sec);carkGuncelle(true);silahUygula(SILAHLAR[sec].id)};
+$('carki').addEventListener('pointerup',carkBitir);$('carki').addEventListener('pointercancel',carkBitir);
+carkCiz();
+function handsUpdate(){const cv=playing&&!anada&&!arac?.ben&&!me.dead&&!me.ko;$('carki').style.display=cv?'block':'none';if(cv)carkSenkron();$('kilif').style.display='none';if(mine.gun)mine.gun.visible=!me.holster;const on=playing&&me.fps&&me.holster&&!me.dead&&!me.ko&&!arac?.ben&&!anada;const el=$('elbos');el.style.display=on?'block':'none';if(on)el.classList.toggle('yur',Math.hypot(me.vx,me.vz)>.5)}
 function drawViewmodel(dt){
  vmRoot.visible=!me.holster;
  if(!me.fps||scoped||me.dead||!playing||arac?.ben)return;
